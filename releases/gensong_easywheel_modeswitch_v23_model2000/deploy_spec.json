@@ -1,0 +1,495 @@
+{
+  "release_name": "gensong_easywheel_modeswitch_v23_model2000",
+  "task": "Mjlab-Gensong-EasyWheel-ModeSwitch",
+  "source_checkpoint": "/home/robot-zhao/work/gensong_mjlab/logs/rsl_rl/gensong_unified_v1/2026-11-23_07-32-37_stage2_doubletap_preload_v23/model_2000.pt",
+  "training_script": "scripts/gensong_modeswitch/train_unified_robust_v23.py",
+  "timing": {
+    "sim_dt_s": 0.005,
+    "decimation": 4,
+    "control_dt_s": 0.02,
+    "control_hz": 50.0
+  },
+  "policy_io": {
+    "input_name": "obs",
+    "input_dim": 444,
+    "input_group_order": [
+      "actor",
+      "obsHistory",
+      "commands"
+    ],
+    "output_name": "actions",
+    "output_dim": 12,
+    "clip_actions": 15.0,
+    "includes_obs_normalizer": true,
+    "onnx_max_abs_err": 3.5762786865234375e-07,
+    "jit_max_abs_err": 2.384185791015625e-07
+  },
+  "observation_layout": {
+    "actor": [
+      {
+        "term": "base_ang_vel",
+        "shape": [
+          3
+        ]
+      },
+      {
+        "term": "proj_gravity",
+        "shape": [
+          3
+        ]
+      },
+      {
+        "term": "joint_pos",
+        "shape": [
+          10
+        ]
+      },
+      {
+        "term": "joint_vel",
+        "shape": [
+          12
+        ]
+      },
+      {
+        "term": "last_action",
+        "shape": [
+          12
+        ]
+      }
+    ],
+    "obsHistory": [
+      {
+        "term": "base_ang_vel",
+        "shape": [
+          30
+        ]
+      },
+      {
+        "term": "proj_gravity",
+        "shape": [
+          30
+        ]
+      },
+      {
+        "term": "joint_pos",
+        "shape": [
+          100
+        ]
+      },
+      {
+        "term": "joint_vel",
+        "shape": [
+          120
+        ]
+      },
+      {
+        "term": "last_action",
+        "shape": [
+          120
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "term": "velocity_commands",
+        "shape": [
+          3
+        ]
+      },
+      {
+        "term": "wheel_mode",
+        "shape": [
+          1
+        ]
+      }
+    ]
+  },
+  "action_layout": {
+    "joint_pos": {
+      "joint_names": [
+        "joint_left_leg_1",
+        "joint_left_leg_2",
+        "joint_left_leg_3",
+        "joint_left_leg_4",
+        "joint_left_leg_5",
+        "joint_right_leg_1",
+        "joint_right_leg_2",
+        "joint_right_leg_3",
+        "joint_right_leg_4",
+        "joint_right_leg_5"
+      ],
+      "dim": 10,
+      "scale": 0.1,
+      "offset": [
+        0.0,
+        0.0,
+        0.16523300111293793,
+        0.676675021648407,
+        -1.1819219589233398,
+        0.0,
+        0.0,
+        -0.16523300111293793,
+        -0.676675021648407,
+        1.1819219589233398
+      ]
+    },
+    "joint_vel": {
+      "joint_names": [
+        "joint_left_wheel_1",
+        "joint_right_wheel_1"
+      ],
+      "dim": 2,
+      "scale": 8.0,
+      "offset": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "recommended_command_limits": {
+    "vx_mps": [
+      -1.0,
+      1.0
+    ],
+    "wz_4w_radps": [
+      -0.6,
+      0.6
+    ],
+    "wz_2w_radps": [
+      -0.8,
+      0.8
+    ],
+    "wheel_mode": {
+      "four_wheel": 0.0,
+      "two_wheel": 1.0
+    }
+  },
+  "actuators": [
+    {
+      "joint_name": "joint_head",
+      "joint_index": 0,
+      "ctrl_id": 0,
+      "kp": 500.0,
+      "kd": 50.0,
+      "force_range": [
+        -100.0,
+        100.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_left_arm_1",
+      "joint_index": 1,
+      "ctrl_id": 3,
+      "kp": 535.0,
+      "kd": 53.5,
+      "force_range": [
+        -107.0,
+        107.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_left_arm_2",
+      "joint_index": 2,
+      "ctrl_id": 4,
+      "kp": 535.0,
+      "kd": 53.5,
+      "force_range": [
+        -107.0,
+        107.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_left_arm_3",
+      "joint_index": 3,
+      "ctrl_id": 7,
+      "kp": 245.0,
+      "kd": 24.5,
+      "force_range": [
+        -49.0,
+        49.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_left_arm_4",
+      "joint_index": 4,
+      "ctrl_id": 8,
+      "kp": 245.0,
+      "kd": 24.5,
+      "force_range": [
+        -49.0,
+        49.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_left_arm_5",
+      "joint_index": 5,
+      "ctrl_id": 11,
+      "kp": 67.5,
+      "kd": 6.75,
+      "force_range": [
+        -13.5,
+        13.5
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_right_arm_1",
+      "joint_index": 6,
+      "ctrl_id": 5,
+      "kp": 535.0,
+      "kd": 53.5,
+      "force_range": [
+        -107.0,
+        107.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_right_arm_2",
+      "joint_index": 7,
+      "ctrl_id": 6,
+      "kp": 535.0,
+      "kd": 53.5,
+      "force_range": [
+        -107.0,
+        107.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_right_arm_3",
+      "joint_index": 8,
+      "ctrl_id": 9,
+      "kp": 245.0,
+      "kd": 24.5,
+      "force_range": [
+        -49.0,
+        49.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_right_arm_4",
+      "joint_index": 9,
+      "ctrl_id": 10,
+      "kp": 245.0,
+      "kd": 24.5,
+      "force_range": [
+        -49.0,
+        49.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_right_arm_5",
+      "joint_index": 10,
+      "ctrl_id": 12,
+      "kp": 67.5,
+      "kd": 6.75,
+      "force_range": [
+        -13.5,
+        13.5
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_waist1",
+      "joint_index": 11,
+      "ctrl_id": 1,
+      "kp": 665.0,
+      "kd": 66.5,
+      "force_range": [
+        -133.0,
+        133.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_waist2",
+      "joint_index": 12,
+      "ctrl_id": 2,
+      "kp": 665.0,
+      "kd": 66.5,
+      "force_range": [
+        -133.0,
+        133.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_left_leg_1",
+      "joint_index": 13,
+      "ctrl_id": 13,
+      "kp": 665.0,
+      "kd": 66.5,
+      "force_range": [
+        -133.0,
+        133.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_left_leg_2",
+      "joint_index": 14,
+      "ctrl_id": 14,
+      "kp": 665.0,
+      "kd": 66.5,
+      "force_range": [
+        -133.0,
+        133.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_left_leg_3",
+      "joint_index": 15,
+      "ctrl_id": 17,
+      "kp": 1335.0,
+      "kd": 133.5,
+      "force_range": [
+        -267.0,
+        267.0
+      ],
+      "default_pos": 0.16523300111293793
+    },
+    {
+      "joint_name": "joint_left_leg_4",
+      "joint_index": 16,
+      "ctrl_id": 19,
+      "kp": 1335.0,
+      "kd": 133.5,
+      "force_range": [
+        -267.0,
+        267.0
+      ],
+      "default_pos": 0.676675021648407
+    },
+    {
+      "joint_name": "joint_left_wheel_1",
+      "joint_index": 17,
+      "ctrl_id": 23,
+      "kp": 1.4,
+      "kd": 1.4,
+      "force_range": [
+        -7.0,
+        7.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_left_leg_5",
+      "joint_index": 18,
+      "ctrl_id": 21,
+      "kp": 67.5,
+      "kd": 6.75,
+      "force_range": [
+        -13.5,
+        13.5
+      ],
+      "default_pos": -1.1819219589233398
+    },
+    {
+      "joint_name": "joint_right_leg_1",
+      "joint_index": 20,
+      "ctrl_id": 15,
+      "kp": 665.0,
+      "kd": 66.5,
+      "force_range": [
+        -133.0,
+        133.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_right_leg_2",
+      "joint_index": 21,
+      "ctrl_id": 16,
+      "kp": 665.0,
+      "kd": 66.5,
+      "force_range": [
+        -133.0,
+        133.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_right_leg_3",
+      "joint_index": 22,
+      "ctrl_id": 18,
+      "kp": 1335.0,
+      "kd": 133.5,
+      "force_range": [
+        -267.0,
+        267.0
+      ],
+      "default_pos": -0.16523300111293793
+    },
+    {
+      "joint_name": "joint_right_leg_4",
+      "joint_index": 23,
+      "ctrl_id": 20,
+      "kp": 1335.0,
+      "kd": 133.5,
+      "force_range": [
+        -267.0,
+        267.0
+      ],
+      "default_pos": -0.676675021648407
+    },
+    {
+      "joint_name": "joint_right_wheel_1",
+      "joint_index": 24,
+      "ctrl_id": 24,
+      "kp": 1.4,
+      "kd": 1.4,
+      "force_range": [
+        -7.0,
+        7.0
+      ],
+      "default_pos": 0.0
+    },
+    {
+      "joint_name": "joint_right_leg_5",
+      "joint_index": 25,
+      "ctrl_id": 22,
+      "kp": 67.5,
+      "kd": 6.75,
+      "force_range": [
+        -13.5,
+        13.5
+      ],
+      "default_pos": 1.1819219589233398
+    }
+  ],
+  "verified_metrics_double_seed": {
+    "switch_all_6_suites": "192/192 (100.0%)",
+    "drive_0p4_strict": "573/576",
+    "drive_0p8_strict": "542/576",
+    "robust_16_cases_total": "861/1024 (84.1%)",
+    "robust_v16_12_subset": "679/768 (88.4%)",
+    "robust_per_case": {
+      "2W_fwd_vel_push_0p40": "64/64",
+      "2W_fwd_vel_push_0p60": "64/64",
+      "2W_fwd_vel_push_0p80": "48/64",
+      "2W_fwd_ext_force_120N": "64/64",
+      "2W_fwd_ext_force_200N": "51/64",
+      "2W_fwd_ext_force_300N": "27/64",
+      "2W_fwd_HeavyDR_Noise_Lag": "64/64",
+      "2W_fwd_HeavyDR_200N_Push": "49/64",
+      "4W_turn_HeavyDR_200N_Push": "60/64",
+      "Switch_4W2W_HeavyDR_150N_Push": "60/64",
+      "2W_fast_0p60_HeavyDR": "64/64",
+      "4W_fast_0p60_HeavyDR": "64/64",
+      "4W_fwd_HeavyDR_220N_SidePush_0p4s": "54/64",
+      "2W_fwd_HeavyDR_220N_SidePush_0p4s": "0/64",
+      "2W_fast_1p00_HeavyDR": "64/64",
+      "4W_fast_1p00_HeavyDR": "64/64"
+    },
+    "video_audit_total_resets": 0
+  }
+}

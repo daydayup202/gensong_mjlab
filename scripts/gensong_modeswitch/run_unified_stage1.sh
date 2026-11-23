@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /home/robot-zhao/work/gensong_mjlab
+export PYTHONUNBUFFERED=1
+.venv/bin/python scripts/gensong_modeswitch/train_unified_stage1.py
+run_dir=$(ls -td logs/rsl_rl/gensong_unified_v1/*_stage1_stationary/ | head -n 1)
+for checkpoint in "${run_dir}"model_*.pt; do
+ label=$(basename "$checkpoint" .pt)
+ for seed in 1234 2026; do
+  .venv/bin/python scripts/gensong_modeswitch/evaluate_unified_stage1.py "$checkpoint" "${run_dir}${label}_eval_${seed}.json" --seed "$seed" --num-envs 32 --phase-steps 300
+ done
+done
+.venv/bin/python - "$run_dir" <<'PY'
+import json, sys
+from pathlib import Path
+run = Path(sys.argv[1]); candidates = []
+for ckpt in sorted(run.glob('model_*.pt')):
+  paths = [run / f'{ckpt.stem}_eval_{seed}.json' for seed in (1234, 2026)]
+  if all(p.exists() for p in paths):
+    counts = [json.loads(p.read_text())['full_cycles_pass_count'] for p in paths]
+    candidates.append({'checkpoint': str(ckpt), 'full_pass_counts': counts, 'minimum': min(counts)})
+if not candidates:
+  raise RuntimeError('No complete evaluations; no stage readiness can be determined')
+best = max(candidates, key=lambda c: (c['minimum'], sum(c['full_pass_counts'])))
+status = {'best': best, 'all': candidates, 'stage2_ready': best['minimum'] >= 29,
+          'criterion': 'At least 29/32 complete 4W-2W-4W-2W-4W phases in each of two seeds; no disturbances.'}
+(run / 'stage1_status.json').write_text(json.dumps(status, indent=2) + '\n')
+print('STAGE1_STATUS=' + json.dumps(status), flush=True)
+PY

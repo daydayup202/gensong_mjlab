@@ -22,6 +22,18 @@ class WheelModeCommand(CommandTerm):
       (self.num_envs, 1), float(cfg.initial_mode), device=self.device, dtype=torch.float32
     )
 
+    self.mode_elapsed = torch.zeros(self.num_envs, device=self.device)
+
+  def set_mode(self, env_ids: torch.Tensor, mode: torch.Tensor | float) -> None:
+    new_mode = torch.as_tensor(mode, device=self.device, dtype=self._mode.dtype).expand(len(env_ids))
+    changed = self._mode[env_ids, 0] != new_mode
+    self._mode[env_ids, 0] = new_mode
+    self.mode_elapsed[env_ids[changed]] = 0.0
+
+  def compute(self, dt: float) -> None:
+    self.mode_elapsed += dt
+    super().compute(dt)
+
   @property
   def command(self) -> torch.Tensor:
     return self._mode
@@ -34,14 +46,15 @@ class WheelModeCommand(CommandTerm):
     # This guarantees every episode starts in four-wheel mode.
     is_reset = self.command_counter[env_ids] == 0
     if is_reset.any():
-      self._mode[env_ids[is_reset], 0] = float(self.cfg.initial_mode)
+      self.set_mode(env_ids[is_reset], float(self.cfg.initial_mode))
+      self.mode_elapsed[env_ids[is_reset]] = 0.0
 
     if (~is_reset).any():
       sample_ids = env_ids[~is_reset]
       samples = (
         torch.rand(len(sample_ids), device=self.device) < self.cfg.two_wheel_probability
       )
-      self._mode[sample_ids, 0] = samples.float()
+      self.set_mode(sample_ids, samples.float())
 
   def _update_command(self) -> None:
     pass
@@ -62,3 +75,26 @@ class WheelModeCommandCfg(CommandTermCfg):
       raise ValueError("two_wheel_probability must be in [0.0, 1.0].")
     if self.initial_mode not in (0.0, 1.0):
       raise ValueError("initial_mode must be either 0.0 (4W) or 1.0 (2W).")
+
+
+from mjlab.tasks.velocity.mdp.velocity_command import UniformVelocityCommand, UniformVelocityCommandCfg
+
+
+class ReturnReplayVelocityCommand(UniformVelocityCommand):
+  def _resample_command(self, env_ids):
+    super()._resample_command(env_ids)
+    if not hasattr(self._env, '_return_transition_mask'):
+      return
+    selected = env_ids[(self.command_counter[env_ids] == 0) & self._env._return_transition_mask[env_ids]]
+    if len(selected):
+      self.vel_command_b[selected] = self._env._return_transition_command[selected]
+      self.vel_command_w[selected] = self.vel_command_b[selected]
+      self.is_standing_env[selected] = False
+      self.is_world_env[selected] = False
+      self.is_forward_env[selected] = False
+
+
+@dataclass(kw_only=True)
+class ReturnReplayVelocityCommandCfg(UniformVelocityCommandCfg):
+  def build(self, env):
+    return ReturnReplayVelocityCommand(self, env)

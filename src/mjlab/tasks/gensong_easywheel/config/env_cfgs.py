@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import inspect
 
 from mjlab.asset_zoo.robots import (
   get_gensong_gs_robot_cfg,
@@ -22,7 +23,9 @@ from mjlab.envs import ManagerBasedRlEnvCfg
 from mjlab.envs import mdp as envs_mdp
 from mjlab.envs.mdp import dr
 from mjlab.envs.mdp.actions import JointPositionActionCfg, JointVelocityActionCfg
+from mjlab.managers.curriculum_manager import CurriculumTermCfg
 from mjlab.managers.event_manager import EventTermCfg
+from mjlab.managers.metrics_manager import MetricsTermCfg
 from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationTermCfg
 from mjlab.managers.reward_manager import RewardTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
@@ -466,4 +469,210 @@ def _apply_play_overrides(cfg: ManagerBasedRlEnvCfg) -> ManagerBasedRlEnvCfg:
   cfg.observations["obsHistory"].enable_corruption = False
   cfg.events.pop("push_robot", None)
   cfg.curriculum = {}
+  return cfg
+
+
+def gensong_easywheel_mode_switch_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Independent from-scratch task for switching between four and two wheels."""
+  cfg = gensong_easywheel_flat_switch_env_cfg(play=play)
+  cfg.commands["wheel_mode"].resampling_time_range = (4.0, 8.0)
+  cfg.terminations.pop("front_wheel_touchdown_in_two_wheel_mode")
+  cfg.rewards["pen_front_wheel_contact_2w"] = RewardTermCfg(
+    func=mdp.front_wheel_contact_in_two_wheel_mode, weight=-2.0,
+    params={"sensor_name": "contact_forces", "body_patterns": _FRONT_WHEEL_BODIES},
+  )
+  cfg.rewards["rew_front_wheel_lift_2w"] = RewardTermCfg(
+    func=mdp.bounded_front_wheel_lift, weight=3.0,
+    params={"body_cfg": SceneEntityCfg("robot", body_names=_FRONT_WHEEL_BODIES)},
+  )
+  cfg.rewards["pen_flat_orientation_l2"] = RewardTermCfg(
+    func=mdp.mode_conditioned_flat_orientation, weight=-2.0,
+  )
+  cfg.rewards["pen_base_height"].weight = -0.2
+  cfg.rewards["pen_action_rate"].weight = -0.15
+  cfg.metrics = {
+    "raw_" + name: MetricsTermCfg(func=term.func, params=term.params.copy())
+    for name, term in cfg.rewards.items()
+    if term is not None and inspect.isfunction(term.func)
+  }
+  if not play:
+    cfg.curriculum["switch_velocity"] = CurriculumTermCfg(func=mdp.switch_velocity_curriculum)
+  return cfg
+
+
+def gensong_easywheel_two_wheel_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Two-wheel balance from a kinematically solved candidate pose."""
+  cfg = gensong_easywheel_flat_env_cfg(play=play)
+  robot = cfg.scene.entities["robot"]
+  robot.init_state.pos = (0.0, 0.0, 1.3243434)
+  robot.init_state.rot = (0.99841828, 0.0, -0.05622226, 0.0)
+  robot.init_state.joint_pos.update({
+    "joint_left_leg_3": 0.165233, "joint_left_leg_4": 0.676675,
+    "joint_left_leg_5": -1.181922, "joint_right_leg_3": -0.165233,
+    "joint_right_leg_4": -0.676675, "joint_right_leg_5": 1.181922,
+  })
+  cfg.actions["joint_pos"].scale = 0.10
+  cfg.events["reset_robot_base"].params["velocity_range"]["pitch"] = (0.0, 0.0)
+  cfg.rewards["two_wheel_clearance"] = RewardTermCfg(
+    func=mdp.two_wheel_clearance, weight=5.0,
+    params={"body_cfg": SceneEntityCfg("robot", body_names=_FRONT_WHEEL_BODIES)},
+  )
+  cfg.rewards["pen_base_height"].weight = -0.2
+  if not play:
+    cfg.curriculum["switch_velocity"] = CurriculumTermCfg(func=mdp.switch_velocity_curriculum)
+  return cfg
+
+
+def gensong_easywheel_guided_switch_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  cfg = gensong_easywheel_mode_switch_env_cfg(play=play)
+  cfg.actions["joint_pos"].scale = {r"joint_.*_leg_[1-4]": 0.15, r"joint_.*_leg_5": 0.6}
+  cfg.actions["joint_pos"].clip = {"joint_left_leg_5": (-1.30, -0.02), "joint_right_leg_5": (0.02, 1.30)}
+  cfg.rewards["pen_base_height"] = RewardTermCfg(func=mdp.mode_conditioned_base_height, weight=-0.2)
+  cfg.rewards["pen_non_wheel_joint_deviation"] = RewardTermCfg(
+    func=mdp.mode_conditioned_joint_deviation, weight=-0.05,
+    params={"asset_cfg": SceneEntityCfg("robot", joint_names=tuple(
+      name for name in GENSONG_NON_WHEEL_JOINTS if not name.endswith("leg_5")
+    ))},
+  )
+  cfg.rewards["two_wheel_pose"] = RewardTermCfg(
+    func=mdp.two_wheel_pose_tracking, weight=4.0,
+    params={"asset_cfg": SceneEntityCfg("robot", joint_names=(
+      "joint_left_leg_3", "joint_left_leg_4",
+      "joint_right_leg_3", "joint_right_leg_4",
+    ), preserve_order=True)},
+  )
+  cfg.rewards["auxiliary_wheel_mode"] = RewardTermCfg(
+    func=mdp.auxiliary_wheel_mode_tracking, weight=5.0,
+    params={"asset_cfg": SceneEntityCfg("robot", joint_names=("joint_left_leg_5", "joint_right_leg_5"), preserve_order=True)},
+  )
+  if not play:
+    cfg.curriculum["adaptive_lift"] = CurriculumTermCfg(func=mdp.adaptive_lift_weight)
+  return cfg
+
+
+def gensong_easywheel_folded_two_wheel_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Two-wheel training with retracted auxiliary hinges and contact-aware clearance."""
+  cfg = gensong_easywheel_two_wheel_env_cfg(play=play)
+  robot = cfg.scene.entities['robot']
+  robot.init_state.pos = (0.0, 0.0, 1.39341554)
+  robot.init_state.rot = (0.99927664, 0.0, 0.03802879, 0.0)
+  robot.init_state.joint_pos.update({
+    'joint_left_leg_3': 0.1054969, 'joint_left_leg_4': 0.07036435, 'joint_left_leg_5': -0.1,
+    'joint_right_leg_3': -0.1054969, 'joint_right_leg_4': -0.07036435, 'joint_right_leg_5': 0.1,
+  })
+  cfg.rewards['two_wheel_clearance'].params['target_height'] = 0.01
+  cfg.rewards['pen_base_height'].params['target_height'] = 1.39341554
+  return cfg
+
+
+def gensong_easywheel_lift_switch_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Train mode switching using the verified raised, non-retracted wheel pose."""
+  cfg = gensong_easywheel_mode_switch_env_cfg(play=play)
+  cfg.actions['joint_pos'].scale = 0.2
+  cfg.commands['wheel_mode'].resampling_time_range = (6.0, 10.0)
+  cfg.rewards['rew_front_wheel_lift_2w'].weight = 8.0
+  cfg.rewards['rew_front_wheel_lift_2w'].params['target_height'] = 0.06
+  cfg.rewards['pen_non_wheel_joint_deviation'] = RewardTermCfg(
+    func=mdp.mode_conditioned_joint_deviation, weight=-0.05,
+    params={'asset_cfg': SceneEntityCfg('robot', joint_names=tuple(
+      n for n in GENSONG_NON_WHEEL_JOINTS if n not in GENSONG_LEG_JOINTS
+    ))},
+  )
+  cfg.rewards['pen_base_height'] = RewardTermCfg(func=mdp.mode_conditioned_base_height, weight=-0.2)
+  # Relax competing movement penalties while the switching policy is learned.
+  cfg.rewards['pen_action_rate'].weight = -0.05
+  cfg.rewards['pen_action_smoothness'].weight = -0.005
+  cfg.rewards['pen_vel_non_wheel_l2'].weight = -0.02
+  cfg.rewards['stand_still'].weight = -0.5
+  cfg.rewards['pen_feet_distance'].params.update(min_feet_distance=0.34, max_feet_distance=0.42)
+  cfg.rewards['pen_joint_vel_wheel_l2'] = None
+  cfg.rewards['lift_pose'] = RewardTermCfg(
+    func=mdp.raised_two_wheel_pose_tracking, weight=5.0,
+    params={'asset_cfg': SceneEntityCfg('robot', joint_names=(
+      'joint_left_leg_3', 'joint_left_leg_4', 'joint_left_leg_5',
+      'joint_right_leg_3', 'joint_right_leg_4', 'joint_right_leg_5',
+    ), preserve_order=True)},
+  )
+  # Build metrics after all reward overrides so curves match this task.
+  cfg.metrics = {
+    'raw_' + name: MetricsTermCfg(func=term.func, params=term.params.copy())
+    for name, term in cfg.rewards.items()
+    if term is not None and inspect.isfunction(term.func)
+  }
+  return cfg
+
+
+def gensong_easywheel_curriculum_two_wheel_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Two-wheel policy trained from solved and intermediate starting poses."""
+  cfg = gensong_easywheel_two_wheel_env_cfg(play=play)
+  cfg.events['reset_curriculum_pose'] = EventTermCfg(
+    func=mdp.reset_two_wheel_curriculum_pose, mode='reset',
+    params={'max_fraction': 0.8, 'focus_min': 0.65, 'focus_probability': 0.5},
+  )
+  return cfg
+
+
+def gensong_easywheel_return_four_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Learn a separate return-to-four-wheel policy from a raised stance."""
+  cfg = gensong_easywheel_two_wheel_env_cfg(play=play)
+  cfg.rewards.pop('two_wheel_clearance')
+  # Oversample negative speed and retain turns throughout return training.
+  cfg.curriculum.pop('switch_velocity', None)
+  cfg.commands['base_velocity'].ranges.lin_vel_x = (-0.5, 0.3)
+  cfg.commands['base_velocity'].ranges.ang_vel_z = (-0.5, 0.5)
+  cfg.commands['base_velocity'].rel_standing_envs = 0.15
+  cfg.rewards['return_effort_near_limit'] = RewardTermCfg(
+    func=mdp.return_leg_effort_near_limit, weight=-0.5,
+    params={'asset_cfg': SceneEntityCfg('robot', joint_names=(
+      'joint_left_leg_3', 'joint_left_leg_4',
+      'joint_right_leg_3', 'joint_right_leg_4',
+    ))},
+  )
+  cfg.rewards['pen_base_height'].params['target_height'] = 1.368
+  cfg.rewards['pen_non_wheel_joint_deviation'] = RewardTermCfg(
+    func=mdp.joint_deviation_l1, weight=-0.05,
+    params={'asset_cfg': SceneEntityCfg('robot', joint_names=tuple(
+      n for n in GENSONG_NON_WHEEL_JOINTS if n not in GENSONG_LEG_JOINTS
+    ))},
+  )
+  cfg.rewards['return_front_clearance'] = RewardTermCfg(
+    func=mdp.return_front_wheel_clearance_penalty, weight=-1.0,
+    params={'body_cfg': SceneEntityCfg('robot', body_names=_FRONT_WHEEL_BODIES)},
+  )
+  cfg.rewards['return_contact'] = RewardTermCfg(
+    func=mdp.return_four_wheel_contact, weight=5.0,
+    params={'sensor_name': 'contact_forces', 'body_patterns': _FRONT_WHEEL_BODIES},
+  )
+  cfg.rewards['return_pose'] = RewardTermCfg(
+    func=mdp.return_four_wheel_pose, weight=3.0,
+    params={'asset_cfg': SceneEntityCfg('robot', joint_names=(
+      'joint_left_leg_3', 'joint_left_leg_4', 'joint_left_leg_5',
+      'joint_right_leg_3', 'joint_right_leg_4', 'joint_right_leg_5',
+    ), preserve_order=True)},
+  )
+  return cfg
+
+
+def gensong_easywheel_return_replay_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Train the return policy from measured post-lift states and nominal resets."""
+  from dataclasses import fields
+  cfg = gensong_easywheel_return_four_env_cfg(play=play)
+  cfg.rewards.pop('return_front_clearance', None)
+  original = cfg.commands['base_velocity']
+  cfg.commands['base_velocity'] = mdp.ReturnReplayVelocityCommandCfg(**{
+    f.name: getattr(original, f.name) for f in fields(original) if f.init
+  })
+  cfg.events['reset_return_transition_states'] = EventTermCfg(
+    func=mdp.reset_return_transition_states, mode='reset',
+    params={'source_dir': 'logs/training/transition_states_v1', 'replay_probability': 0.6, 'turn_probability': 0.6},
+  )
+  return cfg
+
+
+def gensong_easywheel_return_robust_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Return policy from replayed states with small initial-velocity disturbances."""
+  cfg = gensong_easywheel_return_replay_env_cfg(play=play)
+  cfg.events['reset_return_transition_states'].params.update(
+    turn_probability=0.75, velocity_noise_xy=0.1, yaw_rate_noise=0.15,
+  )
   return cfg

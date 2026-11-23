@@ -95,3 +95,33 @@ def ang_vel_curriculum(
     "ang_vel_z_min": float(cmd_cfg.ranges.ang_vel_z[0]),
     "ang_vel_z_max": float(cmd_cfg.ranges.ang_vel_z[1]),
   }
+
+
+def switch_velocity_curriculum(env: ManagerBasedRlEnv, env_ids: torch.Tensor, ramp_steps: int = 12000) -> float:
+  """Gradually expand velocity commands while retaining stationary episodes."""
+  del env_ids
+  fraction = min(max(env.common_step_counter / ramp_steps, 0.0), 1.0)
+  command = env.command_manager.get_term("base_velocity")
+  limit = 0.5 * fraction
+  command.cfg.ranges.lin_vel_x = (-limit, limit)
+  command.cfg.ranges.ang_vel_z = (-limit, limit)
+  command.cfg.rel_standing_envs = 0.03 + 0.47 * (1.0 - fraction)
+  return fraction
+
+
+class adaptive_lift_weight:
+  """Bounded feedback based on episode clearance; updated at episode resets."""
+  def __init__(self, cfg, env):
+    self._reward = env.reward_manager.get_term_cfg('rew_front_wheel_lift_2w')
+    self._last_update = -1000
+
+  def __call__(self, env, env_ids, interval_steps: int = 1000, target: float = 0.15):
+    del env_ids
+    if env.common_step_counter - self._last_update >= interval_steps:
+      sums = env.reward_manager._episode_sums['rew_front_wheel_lift_2w']
+      denom = max(float(self._reward.weight) * env.max_episode_length_s, 1e-6)
+      observed = float((sums / denom).mean().item())
+      factor = 1.1 if observed < target else 0.95
+      self._reward.weight = min(12.0, max(2.0, self._reward.weight * factor))
+      self._last_update = env.common_step_counter
+    return {'weight': self._reward.weight}

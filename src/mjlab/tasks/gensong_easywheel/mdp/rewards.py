@@ -275,3 +275,102 @@ class ActionSmoothnessPenalty(ManagerTermBase):
     penalty = penalty.clone()
     penalty[env.episode_length_buf < 3] = 0.0
     return penalty
+
+
+def mode_conditioned_flat_orientation(env: ManagerBasedRlEnv, command_name: str = "wheel_mode") -> torch.Tensor:
+  """Penalize roll in both modes and pitch only when four wheels are requested."""
+  gravity = env.scene["robot"].data.projected_gravity_b
+  two_wheel = _two_wheel_mode_mask(env, command_name)
+  return gravity[:, 1].square() + (1.0 - two_wheel) * gravity[:, 0].square()
+
+
+def bounded_front_wheel_lift(env: ManagerBasedRlEnv, body_cfg: SceneEntityCfg, target_height: float = 0.12, command_name: str = "wheel_mode") -> torch.Tensor:
+  height = env.scene[body_cfg.name].data.body_link_pos_w[:, body_cfg.body_ids, 2].min(dim=1).values
+  return torch.clamp((height - 0.075) / target_height, min=0.0, max=1.0) * _two_wheel_mode_mask(env, command_name)
+
+
+def front_wheel_contact_in_two_wheel_mode(
+  env: ManagerBasedRlEnv, sensor_name: str, body_patterns: str | tuple[str, ...],
+  force_threshold: float = 1.0, command_name: str = "wheel_mode",
+) -> torch.Tensor:
+  sensor: ContactSensor = env.scene[sensor_name]
+  selected = _contact_body_indices(sensor, body_patterns)
+  if not selected:
+    return torch.zeros(env.num_envs, device=env.device)
+  force = sensor.data.force
+  assert force is not None
+  contact = (torch.norm(force[:, selected], dim=-1) > force_threshold).float().mean(dim=1)
+  return contact * _two_wheel_mode_mask(env, command_name)
+
+
+def two_wheel_clearance(env: ManagerBasedRlEnv, body_cfg: SceneEntityCfg, target_height: float = 0.06) -> torch.Tensor:
+  height = env.scene[body_cfg.name].data.body_link_pos_w[:, body_cfg.body_ids, 2].min(dim=1).values
+  return torch.clamp((height - 0.075) / target_height, min=0.0, max=1.0)
+
+
+def two_wheel_pose_tracking(env: ManagerBasedRlEnv, asset_cfg: SceneEntityCfg, std: float = 0.4) -> torch.Tensor:
+  """Soft guide towards the verified two-wheel pose only when requested."""
+  targets = torch.tensor([0.165233, 0.676675, -0.165233, -0.676675], device=env.device)
+  positions = env.scene[asset_cfg.name].data.joint_pos[:, asset_cfg.joint_ids]
+  return torch.exp(-torch.mean((positions - targets).square(), dim=1) / (std * std)) * _two_wheel_mode_mask(env)
+
+
+def auxiliary_wheel_mode_tracking(env: ManagerBasedRlEnv, asset_cfg: SceneEntityCfg, std: float = 0.3) -> torch.Tensor:
+  """Guide leg5 toward retracted (2W) or deployed (4W) angles."""
+  pos = env.scene[asset_cfg.name].data.joint_pos[:, asset_cfg.joint_ids]
+  mode = _two_wheel_mode_mask(env).unsqueeze(1)
+  deployed = torch.tensor([-1.308996939, 1.308996939], device=env.device)
+  retracted = torch.tensor([-0.1, 0.1], device=env.device)
+  target = deployed * (1.0 - mode) + retracted * mode
+  return 1.0 / (1.0 + torch.mean(torch.abs(pos - target), dim=1) / std)
+
+
+def mode_conditioned_base_height(env: ManagerBasedRlEnv, four_wheel_height: float = 1.368, two_wheel_height: float = 1.3243434, transition_s: float = 2.0) -> torch.Tensor:
+  term = env.command_manager.get_term('wheel_mode')
+  mode = _two_wheel_mode_mask(env)
+  progress = torch.clamp(term.mode_elapsed / transition_s, 0.0, 1.0)
+  target_two = torch.where(mode > 0.5, progress, 1.0 - progress)
+  target = four_wheel_height + (two_wheel_height - four_wheel_height) * target_two
+  return torch.abs(env.scene['robot'].data.root_link_pos_w[:, 2] - target)
+
+
+def mode_conditioned_joint_deviation(env: ManagerBasedRlEnv, asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG) -> torch.Tensor:
+  """Penalize deviation of selected joints; auxiliary hinges use their own targets."""
+  return joint_deviation_l1(env, asset_cfg)
+
+
+def raised_two_wheel_pose_tracking(env: ManagerBasedRlEnv, asset_cfg: SceneEntityCfg, std: float = 0.15) -> torch.Tensor:
+  """Dense guidance toward the previously tested raised-wheel pose in 2W mode."""
+  target = torch.tensor([0.165233, 0.676675, -1.181922, -0.165233, -0.676675, 1.181922], device=env.device)
+  positions = env.scene[asset_cfg.name].data.joint_pos[:, asset_cfg.joint_ids]
+  error = torch.mean(torch.abs(positions - target), dim=1)
+  return torch.exp(-torch.square(error / std)) * _two_wheel_mode_mask(env)
+
+
+def return_four_wheel_contact(env: ManagerBasedRlEnv, sensor_name: str, body_patterns: tuple[str, ...], force_threshold: float = 1.0) -> torch.Tensor:
+  sensor = env.scene[sensor_name]
+  selected = _contact_body_indices(sensor, body_patterns)
+  if not selected:
+    return torch.zeros(env.num_envs, device=env.device)
+  force = sensor.data.force
+  assert force is not None
+  return (torch.norm(force[:, selected], dim=-1) > force_threshold).float().mean(dim=1)
+
+
+def return_four_wheel_pose(env: ManagerBasedRlEnv, asset_cfg: SceneEntityCfg, std: float = 0.25) -> torch.Tensor:
+  positions = env.scene[asset_cfg.name].data.joint_pos[:, asset_cfg.joint_ids]
+  target = torch.tensor([0., .6544984695, -1.308996939, 0., -.6544984695, 1.308996939], device=env.device)
+  return torch.exp(-torch.mean((positions-target).square(), dim=1) / std**2)
+
+
+def return_leg_effort_near_limit(env: ManagerBasedRlEnv, asset_cfg: SceneEntityCfg, limit_nm: float = 267.0, threshold: float = 0.8) -> torch.Tensor:
+  """Penalize sustained leg effort close to the configured motor limit."""
+  forces = env.scene[asset_cfg.name].data.qfrc_actuator[:, asset_cfg.joint_ids].abs()
+  return torch.square(torch.clamp(forces / limit_nm - threshold, min=0.) / (1. - threshold)).mean(dim=1)
+
+
+def return_front_wheel_clearance_penalty(env: ManagerBasedRlEnv, body_cfg: SceneEntityCfg, wheel_radius: float = 0.075, scale: float = 0.05) -> torch.Tensor:
+  """Discourage either front wheel from remaining raised in return mode."""
+  heights = env.scene[body_cfg.name].data.body_link_pos_w[:, body_cfg.body_ids, 2]
+  clearance = torch.clamp((heights - wheel_radius) / scale, min=0., max=2.)
+  return torch.square(clearance).mean(dim=1)

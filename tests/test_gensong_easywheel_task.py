@@ -183,3 +183,79 @@ def test_gensong_easywheel_env_smoke(task_id: str) -> None:
         env.step(action)
       finally:
         env.close()
+
+
+def test_new_switch_task_has_transition_grace_and_independent_registration() -> None:
+  cfg = load_env_cfg("Mjlab-Gensong-EasyWheel-ModeSwitch")
+  assert "front_wheel_touchdown_in_two_wheel_mode" not in cfg.terminations
+  assert cfg.commands["wheel_mode"].resampling_time_range == (4.0, 8.0)
+  assert cfg.observations["commands"].terms["wheel_mode"] is not None
+  assert load_env_cfg(SWITCH_TASK_ID).terminations["front_wheel_touchdown_in_two_wheel_mode"].params.get("grace_period_s") is None
+
+
+def test_wheel_mode_elapsed_resets_only_on_mode_change() -> None:
+  from types import SimpleNamespace
+  from mjlab.tasks.gensong_easywheel.mdp.commands import WheelModeCommand
+
+  command = object.__new__(WheelModeCommand)
+  command._mode = torch.zeros((2, 1))
+  command.mode_elapsed = torch.tensor([3.0, 4.0])
+  command._env = SimpleNamespace(device="cpu")
+  ids = torch.tensor([0, 1])
+  command.set_mode(ids, torch.tensor([1.0, 0.0]))
+  assert command.command[:, 0].tolist() == [1.0, 0.0]
+  assert command.mode_elapsed.tolist() == [0.0, 4.0]
+
+
+def test_new_switch_task_allows_learning_after_touchdown() -> None:
+  cfg = load_env_cfg("Mjlab-Gensong-EasyWheel-ModeSwitch")
+  assert "front_wheel_touchdown_in_two_wheel_mode" not in cfg.terminations
+  assert cfg.rewards["pen_front_wheel_contact_2w"].weight < 0
+
+
+def test_two_wheel_task_has_distinct_initial_pose() -> None:
+  cfg = load_env_cfg("Mjlab-Gensong-EasyWheel-TwoWheel")
+  assert cfg.scene.entities["robot"].init_state.joint_pos["joint_left_leg_3"] > 0.1
+  assert cfg.scene.entities["robot"].init_state.pos[2] < 1.4
+  assert "wheel_mode" not in cfg.commands
+  assert cfg.actions["joint_pos"].scale > 0.03
+
+
+def test_guided_switch_has_separate_auxiliary_wheel_targets() -> None:
+  cfg = load_env_cfg("Mjlab-Gensong-EasyWheel-GuidedSwitch")
+  assert "auxiliary_wheel_mode" in cfg.rewards
+  assert cfg.rewards["auxiliary_wheel_mode"].weight > 0
+  assert len(cfg.rewards["two_wheel_pose"].params["asset_cfg"].joint_names) == 4
+
+
+def test_guided_switch_mode_specific_height_and_leg5_reference() -> None:
+  cfg = load_env_cfg('Mjlab-Gensong-EasyWheel-GuidedSwitch')
+  assert cfg.rewards['pen_base_height'].func.__name__ == 'mode_conditioned_base_height'
+  assert cfg.rewards['pen_non_wheel_joint_deviation'].func.__name__ == 'mode_conditioned_joint_deviation'
+  assert cfg.rewards['auxiliary_wheel_mode'].func.__name__ == 'auxiliary_wheel_mode_tracking'
+
+
+def test_guided_switch_leg5_action_scale_and_limits() -> None:
+  cfg = load_env_cfg('Mjlab-Gensong-EasyWheel-GuidedSwitch')
+  action = cfg.actions['joint_pos']
+  assert action.scale['joint_.*_leg_5'] == 0.6
+  assert action.clip['joint_left_leg_5'] == (-1.30, -0.02)
+  assert action.clip['joint_right_leg_5'] == (0.02, 1.30)
+
+
+def test_folded_two_wheel_initial_targets() -> None:
+  cfg = load_env_cfg('Mjlab-Gensong-EasyWheel-TwoWheelFolded')
+  joints = cfg.scene.entities['robot'].init_state.joint_pos
+  assert joints['joint_left_leg_5'] == -0.1
+  assert joints['joint_right_leg_5'] == 0.1
+  assert cfg.rewards['two_wheel_clearance'].params['target_height'] == 0.01
+
+
+def test_lift_switch_uses_raised_wheel_reference() -> None:
+  cfg = load_env_cfg('Mjlab-Gensong-EasyWheel-LiftSwitch')
+  assert 'auxiliary_wheel_mode' not in cfg.rewards
+  assert cfg.rewards['lift_pose'].weight > 0
+  assert cfg.rewards['lift_pose'].params['asset_cfg'].joint_names == (
+    'joint_left_leg_3', 'joint_left_leg_4', 'joint_left_leg_5',
+    'joint_right_leg_3', 'joint_right_leg_4', 'joint_right_leg_5',
+  )

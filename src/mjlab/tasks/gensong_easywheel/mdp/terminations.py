@@ -61,6 +61,7 @@ def front_wheel_touchdown_in_two_wheel_mode(
   force_threshold: float = 1.0,
   command_name: str = "wheel_mode",
   mode_threshold: float = 0.5,
+  grace_period_s: float = 0.0,
 ) -> torch.Tensor:
   sensor: ContactSensor = env.scene[sensor_name]
   selected = _contact_body_indices(sensor, body_patterns)
@@ -80,4 +81,7 @@ def front_wheel_touchdown_in_two_wheel_mode(
     magnitude = torch.norm(force[:, selected], dim=-1)
     touched = (magnitude > force_threshold).any(dim=-1)
 
-  return touched & two_wheel_mode
+  if grace_period_s <= 0.0:
+    return touched & two_wheel_mode
+  term = env.command_manager.get_term(command_name)
+  return touched & two_wheel_mode & (term.mode_elapsed >= grace_period_s)

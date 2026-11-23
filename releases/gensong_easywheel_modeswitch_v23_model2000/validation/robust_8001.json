@@ -1,0 +1,189 @@
+{
+  "checkpoint": "/home/robot-zhao/work/gensong_mjlab/logs/rsl_rl/gensong_unified_v1/2026-11-23_07-32-37_stage2_doubletap_preload_v23/model_2000.pt",
+  "seed": 8001,
+  "num_envs": 32,
+  "total_alive": 431,
+  "total_possible": 512,
+  "overall_rate": 0.841796875,
+  "v16_12_alive": 341,
+  "v16_12_possible": 384,
+  "v16_12_rate": 0.8880208333333334,
+  "cases": [
+    {
+      "case": "2W_fwd_vel_push_0p40",
+      "alive": 32,
+      "num_envs": 32,
+      "pass_rate": 1.0,
+      "mean_vx": 0.3542028738392724,
+      "recovery_w1_dev": 0.008365852654808097,
+      "recovery_leg_mir": 0.002069280141343673,
+      "recovery_hip_roll": 0.005573480891891651,
+      "recovery_hip_yaw": 0.007718297572702997
+    },
+    {
+      "case": "2W_fwd_vel_push_0p60",
+      "alive": 32,
+      "num_envs": 32,
+      "pass_rate": 1.0,
+      "mean_vx": 0.35278167790836756,
+      "recovery_w1_dev": 0.020008740356812875,
+      "recovery_leg_mir": 0.004596102522272202,
+      "recovery_hip_roll": 0.011642870700193776,
+      "recovery_hip_yaw": 0.011728373226813145
+    },
+    {
+      "case": "2W_fwd_vel_push_0p80",
+      "alive": 24,
+      "num_envs": 32,
+      "pass_rate": 0.75,
+      "mean_vx": 0.34444926910930207,
+      "recovery_w1_dev": 0.019447967047906585,
+      "recovery_leg_mir": 0.00873009658470336,
+      "recovery_hip_roll": 0.01295952255734139,
+      "recovery_hip_yaw": 0.014413804276328948
+    },
+    {
+      "case": "2W_fwd_ext_force_120N",
+      "alive": 32,
+      "num_envs": 32,
+      "pass_rate": 1.0,
+      "mean_vx": 0.35537859201431277,
+      "recovery_w1_dev": 0.010569630770219697,
+      "recovery_leg_mir": 0.002666780929495063,
+      "recovery_hip_roll": 0.007149697591861089,
+      "recovery_hip_yaw": 0.00970786838637044
+    },
+    {
+      "case": "2W_fwd_ext_force_200N",
+      "alive": 26,
+      "num_envs": 32,
+      "pass_rate": 0.8125,
+      "mean_vx": 0.27366020443538824,
+      "recovery_w1_dev": 0.027596390951010914,
+      "recovery_leg_mir": 0.01406235252507031,
+      "recovery_hip_roll": 0.016684447942922512,
+      "recovery_hip_yaw": 0.02594003373136123
+    },
+    {
+      "case": "2W_fwd_ext_force_300N",
+      "alive": 14,
+      "num_envs": 32,
+      "pass_rate": 0.4375,
+      "mean_vx": 0.19413250527448125,
+      "recovery_w1_dev": 0.019823566203316052,
+      "recovery_leg_mir": 0.010642362841301494,
+      "recovery_hip_roll": 0.014292894510759248,
+      "recovery_hip_yaw": 0.01954707497627371
+    },
+    {
+      "case": "2W_fwd_HeavyDR_Noise_Lag",
+      "alive": 32,
+      "num_envs": 32,
+      "pass_rate": 1.0,
+      "mean_vx": 0.36893217629856534,
+      "recovery_w1_dev": 0.0053250543359253145,
+      "recovery_leg_mir": 0.009084401517692539,
+      "recovery_hip_roll": 0.004916078178212047,
+      "recovery_hip_yaw": 0.010386189352720976
+    },
+    {
+      "case": "2W_fwd_HeavyDR_200N_Push",
+      "alive": 27,
+      "num_envs": 32,
+      "pass_rate": 0.84375,
+      "mean_vx": 0.3411895046631495,
+      "recovery_w1_dev": 0.026439123352368674,
+      "recovery_leg_mir": 0.016787353282173473,
+      "recovery_hip_roll": 0.016835329381542072,
+      "recovery_hip_yaw": 0.021176882843590445
+    },
+    {
+      "case": "4W_turn_HeavyDR_200N_Push",
+      "alive": 29,
+      "num_envs": 32,
+      "pass_rate": 0.90625,
+      "mean_vx": 0.030257128826471875,
+      "recovery_w1_dev": 0.012523401125023762,
+      "recovery_leg_mir": 0.08332917615771293,
+      "recovery_hip_roll": 0.021795610669586393,
+      "recovery_hip_yaw": 0.060836359817120766
+    },
+    {
+      "case": "Switch_4W2W_HeavyDR_150N_Push",
+      "alive": 29,
+      "num_envs": 32,
+      "pass_rate": 0.90625,
+      "mean_vx": 0.0021956344915856282,
+      "recovery_w1_dev": 0.01758444828705655,
+      "recovery_leg_mir": 0.01254936194875174,
+      "recovery_hip_roll": 0.01282262440977825,
+      "recovery_hip_yaw": 0.011096079626844989
+    },
+    {
+      "case": "2W_fast_0p60_HeavyDR",
+      "alive": 32,
+      "num_envs": 32,
+      "pass_rate": 1.0,
+      "mean_vx": 0.553944452603658,
+      "recovery_w1_dev": 0.01050210108773576,
+      "recovery_leg_mir": 0.009326497258411514,
+      "recovery_hip_roll": 0.007430044887587428,
+      "recovery_hip_yaw": 0.012164609641250637
+    },
+    {
+      "case": "4W_fast_0p60_HeavyDR",
+      "alive": 32,
+      "num_envs": 32,
+      "pass_rate": 1.0,
+      "mean_vx": 0.5857238736417558,
+      "recovery_w1_dev": 0.01177665094534556,
+      "recovery_leg_mir": 0.0072455377266224886,
+      "recovery_hip_roll": 0.009666893496695491,
+      "recovery_hip_yaw": 0.011635154589182801
+    },
+    {
+      "case": "4W_fwd_HeavyDR_220N_SidePush_0p4s",
+      "alive": 26,
+      "num_envs": 32,
+      "pass_rate": 0.8125,
+      "mean_vx": 0.3843626148170895,
+      "recovery_w1_dev": 0.02251057466492057,
+      "recovery_leg_mir": 0.05556529579270217,
+      "recovery_hip_roll": 0.032442987410144675,
+      "recovery_hip_yaw": 0.07828219905495644
+    },
+    {
+      "case": "2W_fwd_HeavyDR_220N_SidePush_0p4s",
+      "alive": 0,
+      "num_envs": 32,
+      "pass_rate": 0.0,
+      "mean_vx": 0.0,
+      "recovery_w1_dev": 0.0,
+      "recovery_leg_mir": 0.0,
+      "recovery_hip_roll": 0.0,
+      "recovery_hip_yaw": 0.0
+    },
+    {
+      "case": "2W_fast_1p00_HeavyDR",
+      "alive": 32,
+      "num_envs": 32,
+      "pass_rate": 1.0,
+      "mean_vx": 0.9642405867576599,
+      "recovery_w1_dev": 0.028008162954615223,
+      "recovery_leg_mir": 0.010619721530626217,
+      "recovery_hip_roll": 0.017038262945910296,
+      "recovery_hip_yaw": 0.012508104296608103
+    },
+    {
+      "case": "4W_fast_1p00_HeavyDR",
+      "alive": 32,
+      "num_envs": 32,
+      "pass_rate": 1.0,
+      "mean_vx": 0.9933119164572821,
+      "recovery_w1_dev": 0.009330896391636796,
+      "recovery_leg_mir": 0.006930458866473701,
+      "recovery_hip_roll": 0.006440931631045209,
+      "recovery_hip_yaw": 0.008141690037316747
+    }
+  ]
+}
