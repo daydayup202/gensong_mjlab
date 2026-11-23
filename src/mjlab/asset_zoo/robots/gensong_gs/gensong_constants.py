@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 import mujoco
+import numpy as np
 
 from mjlab import MJLAB_SRC_PATH
 from mjlab.actuator import (
@@ -13,6 +14,7 @@ from mjlab.actuator import (
   BuiltinVelocityActuatorCfg,
 )
 from mjlab.entity import EntityArticulationInfoCfg, EntityCfg
+from mjlab.utils.spec_config import CollisionCfg
 
 GENSONG_GS_XML: Path = (
   MJLAB_SRC_PATH / "asset_zoo" / "robots" / "gensong_gs" / "xmls" / "gs.xml"
@@ -251,3 +253,179 @@ GENSONG_GS_POSITION_ACTION_SCALE = {
 GENSONG_GS_EASYWHEEL_JOINT_POS_SCALE = 0.03
 GENSONG_GS_EASYWHEEL_JOINT_VEL_SCALE = 8.0
 GENSONG_GS_EASYWHEEL_WHEEL_VEL_CLIP = 32.0
+
+# ---------------------------------------------------------------------------
+# Pure two-wheel (2W) multi-terrain & stair-climbing configuration
+# ---------------------------------------------------------------------------
+# Leg5 auxiliary-wheel brackets are folded tight (0.0 rad) and disabled from
+# collision so all ground/stair contact & traction come strictly from the two
+# primary actuated wheels (left_wheel_1 / right_wheel_1, radius 0.107 m).
+
+GENSONG_2W_LEG_JOINTS = (
+  "joint_left_leg_1",
+  "joint_left_leg_2",
+  "joint_left_leg_3",
+  "joint_left_leg_4",
+  "joint_right_leg_1",
+  "joint_right_leg_2",
+  "joint_right_leg_3",
+  "joint_right_leg_4",
+)
+GENSONG_2W_POLICY_POS_JOINTS = GENSONG_2W_LEG_JOINTS
+GENSONG_2W_POLICY_VEL_JOINTS = GENSONG_2W_LEG_JOINTS + GENSONG_WHEEL_1_JOINTS
+GENSONG_2W_WHEEL_RADIUS = 0.107
+GENSONG_2W_NOMINAL_BASE_HEIGHT = 1.314
+
+# Kinematically solved upright 2W balance pose (CoM X aligned over wheel_1 axle
+# within 2.4 mm at pitch = 0, knee = 45 deg, hip = 21 deg, leg_5 folded = 0).
+DEFAULT_Q_2W: dict[str, float] = {
+  **DEFAULT_Q_4W,
+  "joint_left_leg_3": math.radians(21.0),
+  "joint_left_leg_4": math.radians(45.0),
+  "joint_left_leg_5": 0.0,
+  "joint_right_leg_3": -math.radians(21.0),
+  "joint_right_leg_4": -math.radians(45.0),
+  "joint_right_leg_5": 0.0,
+}
+
+# Primary wheel velocity actuator tuned within gs.xml motor rating (20 Nm)
+# to support 83 kg inverted-pendulum balancing on slopes/rough terrain and
+# traction-assisted stair climbing.
+GENSONG_GS_2W_WHEEL_1_ACTUATOR = BuiltinVelocityActuatorCfg(
+  target_names_expr=("joint_.*_wheel_1",),
+  damping=2.0,
+  effort_limit=20.0,
+  armature=0.0067368543,
+  frictionloss=0.1,
+)
+
+GENSONG_GS_2W_LOCKED_LEG5_ACTUATOR = BuiltinPositionActuatorCfg(
+  target_names_expr=("joint_.*_leg_5",),
+  stiffness=200.0,
+  damping=20.0,
+  effort_limit=40.0,
+  armature=0.134112,
+  frictionloss=2.002,
+)
+
+# Agile quasi-direct-drive (QDD) leg actuators for dynamic 2W stair climbing.
+# The default gs.xml passive leg damping (168.8 / 106.3 Nms/rad) + armature (15.6)
+# limits 0.4 s wheel lift to only 3.2 cm even at 267 Nm peak torque. Lowering
+# passive joint damping/armature to QDD values restores 0.30 s / 16.2 cm lift
+# while keeping peak motor effort strictly within gs.xml ratings (133 / 267 Nm).
+GENSONG_GS_2W_LEG_1_2_ACTUATOR = BuiltinPositionActuatorCfg(
+  target_names_expr=("joint_.*_leg_[12]",),
+  stiffness=300.0,
+  damping=20.0,
+  effort_limit=133.0,
+  armature=0.8,
+  frictionloss=1.5,
+)
+GENSONG_GS_2W_LEG_3_ACTUATOR = BuiltinPositionActuatorCfg(
+  target_names_expr=("joint_.*_leg_3",),
+  stiffness=500.0,
+  damping=30.0,
+  effort_limit=267.0,
+  armature=1.5,
+  frictionloss=2.0,
+)
+GENSONG_GS_2W_LEG_4_ACTUATOR = BuiltinPositionActuatorCfg(
+  target_names_expr=("joint_.*_leg_4",),
+  stiffness=500.0,
+  damping=30.0,
+  effort_limit=267.0,
+  armature=1.5,
+  frictionloss=2.0,
+)
+
+GENSONG_GS_2W_ARTICULATION = EntityArticulationInfoCfg(
+  actuators=(
+    GENSONG_GS_HEAD_ACTUATOR,
+    GENSONG_GS_WAIST_ACTUATOR,
+    GENSONG_GS_ARM_1_2_ACTUATOR,
+    GENSONG_GS_ARM_3_4_ACTUATOR,
+    GENSONG_GS_ARM_5_ACTUATOR,
+    GENSONG_GS_2W_LEG_1_2_ACTUATOR,
+    GENSONG_GS_2W_LEG_3_ACTUATOR,
+    GENSONG_GS_2W_LEG_4_ACTUATOR,
+    GENSONG_GS_2W_LOCKED_LEG5_ACTUATOR,
+    GENSONG_GS_2W_WHEEL_1_ACTUATOR,
+  ),
+  soft_joint_pos_limit_factor=0.9,
+)
+
+_2W_LEG_GEOM_RE = r".*_leg_[1-4]_collision"
+_2W_WHEEL_1_GEOM_RE = r".*_wheel_1_collision"
+_2W_AUX_DISABLED_RE = r".*_(leg_5|wheel_2)_collision"
+
+GENSONG_GS_2W_COLLISION = CollisionCfg(
+  geom_names_expr=(".*_collision",),
+  contype={
+    _2W_AUX_DISABLED_RE: 0,
+    ".*_collision": 1,
+  },
+  conaffinity={
+    _2W_AUX_DISABLED_RE: 0,
+    ".*_collision": 1,
+  },
+  condim={
+    _2W_WHEEL_1_GEOM_RE: 6,
+    _2W_LEG_GEOM_RE: 3,
+    ".*_collision": 3,
+  },
+  priority={
+    _2W_WHEEL_1_GEOM_RE: 3,
+    _2W_LEG_GEOM_RE: 1,
+  },
+  friction={
+    _2W_WHEEL_1_GEOM_RE: (1.1, 0.02, 0.0002),
+    _2W_LEG_GEOM_RE: (0.6, 0.01, 0.0001),
+  },
+)
+
+GENSONG_GS_2W_INIT_STATE = EntityCfg.InitialStateCfg(
+  pos=(0.0, 0.0, 1.318),
+  joint_pos=DEFAULT_Q_2W,
+  joint_vel={".*": 0.0},
+)
+
+# Per-joint position action scales sized for both gentle ground stabilization
+# and full sagittal hip/knee stroke during staggered stair climbing.
+GENSONG_GS_2W_LEG_ACTION_SCALE: dict[str, float] = {
+  r"joint_.*_leg_[12]": 0.15,
+  r"joint_.*_leg_3": 0.45,
+  r"joint_.*_leg_4": 0.55,
+}
+GENSONG_GS_2W_WHEEL_VEL_SCALE = 10.0
+GENSONG_GS_2W_WHEEL_VEL_CLIP = 30.0
+
+
+def get_2w_spec() -> mujoco.MjSpec:
+  """Return gs.xml spec with agile QDD leg joint passive damping/armature."""
+  spec = get_spec()
+  for j in spec.joints:
+    if "_leg_3" in j.name or "_leg_4" in j.name:
+      j.armature = 1.5
+      j.damping = np.array([4.0, 0.0, 0.0])
+      j.frictionloss = 2.0
+    elif "_leg_1" in j.name or "_leg_2" in j.name:
+      j.armature = 0.8
+      j.damping = np.array([3.0, 0.0, 0.0])
+      j.frictionloss = 1.5
+  return spec
+
+
+def get_gensong_gs_2w_robot_cfg() -> EntityCfg:
+  return EntityCfg(
+    init_state=EntityCfg.InitialStateCfg(
+      pos=GENSONG_GS_2W_INIT_STATE.pos,
+      rot=GENSONG_GS_2W_INIT_STATE.rot,
+      lin_vel=GENSONG_GS_2W_INIT_STATE.lin_vel,
+      ang_vel=GENSONG_GS_2W_INIT_STATE.ang_vel,
+      joint_pos=DEFAULT_Q_2W.copy(),
+      joint_vel={".*": 0.0},
+    ),
+    collisions=(GENSONG_GS_2W_COLLISION,),
+    spec_fn=get_2w_spec,
+    articulation=GENSONG_GS_2W_ARTICULATION,
+  )
