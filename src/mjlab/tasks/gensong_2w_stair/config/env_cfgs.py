@@ -702,7 +702,7 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
   return ManagerBasedRlEnvCfg(
     decimation=4,
     scene=SceneCfg(
-      num_envs=2048,
+      num_envs=4096,
       env_spacing=2.5,
       terrain=TerrainEntityCfg(
         terrain_type="generator",
