@@ -139,15 +139,18 @@ def main() -> None:
   parser.add_argument("--out-dir", type=Path, default=Path("docs/media/gensong_2w_stair"))
   parser.add_argument("--level", type=int, default=5)
   parser.add_argument("--cmd-vx", type=float, default=0.55)
+  parser.add_argument("--terrains", type=str, default="flat,slope_up,stairs_up")
+  parser.add_argument("--prefix", type=str, default="")
   args = parser.parse_args()
 
-  for name in ("flat", "slope_up", "stairs_up"):
+  prefix = f"{args.prefix}_" if args.prefix else ""
+  for name in [t.strip() for t in args.terrains.split(",") if t.strip()]:
     info = render_scenario(
       checkpoint_path=args.checkpoint,
       terrain_name=name,
       terrain_level=args.level,
-      out_mp4=args.out_dir / f"{name}_lvl{args.level}.mp4",
-      out_sheet=args.out_dir / f"{name}_lvl{args.level}_sheet.png",
+      out_mp4=args.out_dir / f"{prefix}{name}_lvl{args.level}.mp4",
+      out_sheet=args.out_dir / f"{prefix}{name}_lvl{args.level}_sheet.png",
       cmd_vx=args.cmd_vx,
     )
     print(info)

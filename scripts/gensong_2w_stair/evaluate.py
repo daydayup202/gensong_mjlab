@@ -67,10 +67,13 @@ def evaluate_checkpoint(
   terrain_level: int = 5,
   eval_seconds: float = 12.0,
   cmd_vx: float = 0.55,
+  with_dr: bool = False,
   device: str = "cuda:0",
   output_json: Path | None = None,
 ) -> dict[str, Any]:
-  env_cfg = load_env_cfg(task_id, play=True)
+  env_cfg = load_env_cfg(task_id, play=not with_dr)
+  if with_dr:
+    env_cfg.curriculum.clear()
   assert env_cfg.scene.terrain is not None
   assert env_cfg.scene.terrain.terrain_generator is not None
   gen = env_cfg.scene.terrain.terrain_generator
@@ -227,6 +230,7 @@ def evaluate_checkpoint(
     "terrain_level": level,
     "cmd_vx": cmd_vx,
     "eval_seconds": eval_seconds,
+    "with_dr": with_dr,
     "terrains": {},
   }
 
@@ -274,6 +278,8 @@ def main() -> None:
   parser.add_argument("--level", type=int, default=5)
   parser.add_argument("--cmd-vx", type=float, default=0.55)
   parser.add_argument("--seconds", type=float, default=12.0)
+  parser.add_argument("--num-envs", type=int, default=16)
+  parser.add_argument("--with-dr", action="store_true")
   parser.add_argument("--output", type=Path, default=None)
   args = parser.parse_args()
 
@@ -282,9 +288,11 @@ def main() -> None:
     ckpt = _find_latest_checkpoint(Path("logs/rsl_rl/gensong_2w_stair"))
   res = evaluate_checkpoint(
     checkpoint_path=ckpt,
+    num_envs_per_terrain=args.num_envs,
     terrain_level=args.level,
     cmd_vx=args.cmd_vx,
     eval_seconds=args.seconds,
+    with_dr=args.with_dr,
     output_json=args.output,
   )
   print(json.dumps(res, indent=2))
