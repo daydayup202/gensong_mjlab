@@ -160,11 +160,11 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
     "base_ang_vel": ObservationTermCfg(
       func=envs_mdp.base_ang_vel,
       scale=0.25,
-      noise=Unoise(n_min=-0.10, n_max=0.10),
+      noise=Unoise(n_min=-0.15, n_max=0.15),
     ),
     "proj_gravity": ObservationTermCfg(
       func=envs_mdp.projected_gravity,
-      noise=Unoise(n_min=-0.03, n_max=0.03),
+      noise=Unoise(n_min=-0.04, n_max=0.04),
     ),
     "joint_pos": ObservationTermCfg(
       func=envs_mdp.joint_pos_rel,
@@ -173,7 +173,7 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
           "robot", joint_names=GENSONG_2W_POLICY_POS_JOINTS, preserve_order=True
         )
       },
-      noise=Unoise(n_min=-0.01, n_max=0.01),
+      noise=Unoise(n_min=-0.015, n_max=0.015),
     ),
     "joint_vel": ObservationTermCfg(
       func=envs_mdp.joint_vel_rel,
@@ -183,7 +183,7 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
         )
       },
       scale=0.05,
-      noise=Unoise(n_min=-0.50, n_max=0.50),
+      noise=Unoise(n_min=-0.75, n_max=0.75),
     ),
     "last_action": ObservationTermCfg(func=envs_mdp.last_action),
   }
@@ -204,7 +204,7 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
         "offset": GENSONG_2W_NOMINAL_BASE_HEIGHT,
       },
       scale=0.5,
-      noise=Unoise(n_min=-0.02, n_max=0.02),
+      noise=Unoise(n_min=-0.03, n_max=0.03),
     ),
   }
 
@@ -355,9 +355,57 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
       mode="startup",
       params={
         "asset_cfg": SceneEntityCfg("robot", geom_names=(r".*_wheel_1_collision",)),
-        "ranges": (0.8, 1.3),
+        "ranges": (0.55, 1.45),
         "operation": "abs",
         "shared_random": True,
+      },
+    ),
+    "trunk_inertia_com_dr": EventTermCfg(
+      func=dr.pseudo_inertia,
+      mode="startup",
+      params={
+        "asset_cfg": SceneEntityCfg("robot", body_names=("body", "waist2")),
+        "alpha_range": (-0.08, 0.08),
+        "t1_range": (-0.035, 0.035),
+        "t2_range": (-0.02, 0.02),
+        "t3_range": (-0.03, 0.03),
+      },
+    ),
+    "leg_inertia_dr": EventTermCfg(
+      func=dr.pseudo_inertia,
+      mode="startup",
+      params={
+        "asset_cfg": SceneEntityCfg(
+          "robot", body_names=(r".*_leg_[1-4]", r".*_wheel_1")
+        ),
+        "alpha_range": (-0.05, 0.05),
+      },
+    ),
+    "effort_limits_dr": EventTermCfg(
+      func=dr.effort_limits,
+      mode="startup",
+      params={
+        "asset_cfg": SceneEntityCfg("robot", actuator_names=(r"joint_.*_leg_[1-4]",)),
+        "effort_limit_range": (0.85, 1.15),
+        "operation": "scale",
+      },
+    ),
+    "joint_damping_dr": EventTermCfg(
+      func=dr.joint_damping,
+      mode="startup",
+      params={
+        "asset_cfg": SceneEntityCfg("robot", joint_names=GENSONG_2W_LEG_JOINTS),
+        "ranges": (0.75, 1.35),
+        "operation": "scale",
+      },
+    ),
+    "joint_friction_dr": EventTermCfg(
+      func=dr.joint_friction,
+      mode="startup",
+      params={
+        "asset_cfg": SceneEntityCfg("robot", joint_names=GENSONG_2W_LEG_JOINTS),
+        "ranges": (0.60, 1.50),
+        "operation": "scale",
       },
     ),
     "actuator_gains_dr": EventTermCfg(
@@ -365,9 +413,17 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
       mode="reset",
       params={
         "asset_cfg": SceneEntityCfg("robot", actuator_names=(r"joint_.*_leg_[1-4]",)),
-        "kp_range": (0.9, 1.1),
-        "kd_range": (0.9, 1.1),
+        "kp_range": (0.82, 1.18),
+        "kd_range": (0.82, 1.18),
         "operation": "scale",
+      },
+    ),
+    "encoder_bias_dr": EventTermCfg(
+      func=dr.encoder_bias,
+      mode="reset",
+      params={
+        "asset_cfg": SceneEntityCfg("robot", joint_names=GENSONG_2W_LEG_JOINTS),
+        "bias_range": (-0.015, 0.015),
       },
     ),
     "reset_robot_base": EventTermCfg(
@@ -380,12 +436,12 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
           "yaw": (-math.pi, math.pi),
         },
         "velocity_range": {
-          "x": (-0.1, 0.1),
-          "y": (-0.05, 0.05),
+          "x": (-0.15, 0.15),
+          "y": (-0.08, 0.08),
           "z": (0.0, 0.0),
-          "roll": (-0.05, 0.05),
-          "pitch": (-0.12, 0.12),
-          "yaw": (-0.1, 0.1),
+          "roll": (-0.08, 0.08),
+          "pitch": (-0.15, 0.15),
+          "yaw": (-0.15, 0.15),
         },
       },
     ),
@@ -393,20 +449,20 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
       func=envs_mdp.reset_joints_by_offset,
       mode="reset",
       params={
-        "position_range": (-0.04, 0.04),
-        "velocity_range": (0.0, 0.0),
+        "position_range": (-0.06, 0.06),
+        "velocity_range": (-0.15, 0.15),
         "asset_cfg": SceneEntityCfg("robot", joint_names=GENSONG_2W_LEG_JOINTS),
       },
     ),
     "push_robot": EventTermCfg(
       func=mdp.push_robot_velocity,
       mode="interval",
-      interval_range_s=(6.0, 12.0),
+      interval_range_s=(4.5, 9.0),
       params={
         "velocity_range": {
-          "x": (-0.35, 0.35),
-          "y": (-0.20, 0.20),
-          "yaw": (-0.25, 0.25),
+          "x": (-0.50, 0.50),
+          "y": (-0.30, 0.30),
+          "yaw": (-0.35, 0.35),
         }
       },
     ),
@@ -438,15 +494,15 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
     ),
     "track_ang_vel_z": RewardTermCfg(
       func=mdp.track_ang_vel_z_exp,
-      weight=3.5,
-      params={"command_name": "base_velocity", "std": 0.30},
+      weight=5.0,
+      params={"command_name": "base_velocity", "std": 0.28},
     ),
     "upright_orientation": RewardTermCfg(
       func=mdp.mode_conditioned_flat_orientation_l2,
-      weight=-6.0,
+      weight=-8.5,
       params={
-        "stair_pitch_free": 0.16,
-        "stair_roll_free": 0.08,
+        "stair_pitch_free": 0.14,
+        "stair_roll_free": 0.05,
         "sensor_name": "terrain_scan",
         "grid_shape": _SCAN_GRID_SHAPE,
       },
@@ -532,6 +588,14 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
         "command_name": "base_velocity",
         "std": 0.35,
         "wheel_radius": GENSONG_2W_WHEEL_RADIUS,
+        "sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
+      },
+    ),
+    "ground_lin_vel_z_l2": RewardTermCfg(
+      func=mdp.ground_lin_vel_z_l2,
+      weight=-0.8,
+      params={
         "sensor_name": "terrain_scan",
         "grid_shape": _SCAN_GRID_SHAPE,
       },
@@ -625,7 +689,7 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
       weight=-1.0,
       params={"command_name": "base_velocity"},
     ),
-    "ang_vel_xy_l2": RewardTermCfg(func=mdp.ang_vel_xy_l2, weight=-0.25),
+    "ang_vel_xy_l2": RewardTermCfg(func=mdp.ang_vel_xy_l2, weight=-0.45),
     "undesired_contacts": RewardTermCfg(
       func=mdp.undesired_contacts,
       weight=-2.0,
@@ -637,15 +701,15 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
     ),
     "action_rate_l2": RewardTermCfg(
       func=mdp.mode_conditioned_action_rate_l2,
-      weight=-0.04,
+      weight=-0.05,
       params={
-        "stair_scale": 0.25,
+        "stair_scale": 0.30,
         "sensor_name": "terrain_scan",
         "grid_shape": _SCAN_GRID_SHAPE,
       },
     ),
     "action_smoothness": RewardTermCfg(
-      func=mdp.ActionSmoothnessPenalty, weight=-0.01
+      func=mdp.ActionSmoothnessPenalty, weight=-0.015
     ),
     "joint_torques_l2": RewardTermCfg(
       func=envs_mdp.joint_torques_l2,
@@ -748,7 +812,9 @@ def gensong_2w_stair_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     cfg.observations["actor"].enable_corruption = False
     cfg.observations["obsHistory"].enable_corruption = False
     cfg.observations["perception"].enable_corruption = False
-    cfg.events.pop("push_robot", None)
+    for key in list(cfg.events.keys()):
+      if key.endswith("_dr") or key == "push_robot":
+        cfg.events.pop(key, None)
     cfg.terminations.pop("out_of_terrain_bounds", None)
     cfg.curriculum = {}
     if cfg.scene.terrain is not None and cfg.scene.terrain.terrain_generator is not None:

@@ -349,6 +349,20 @@ def ground_wheel_drive_alignment(
   return m_ground * moving * torch.exp(-err / max(std, 1.0e-5) ** 2)
 
 
+def ground_lin_vel_z_l2(
+  env: ManagerBasedRlEnv,
+  sensor_name: str = "terrain_scan",
+  grid_shape: tuple[int, int] = (7, 13),
+  asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+  """Penalize vertical bouncing on flat/rough/slope ground without hindering stairs."""
+  asset: Entity = env.scene[asset_cfg.name]
+  m_ground = 1.0 - compute_stair_regime(
+    env, sensor_name=sensor_name, grid_shape=grid_shape
+  )
+  return m_ground * torch.square(asset.data.root_link_lin_vel_b[:, 2])
+
+
 # ---------------------------------------------------------------------------
 # Stair regime rewards (phase-coupled staggered legs + alternating stepping)
 # ---------------------------------------------------------------------------
