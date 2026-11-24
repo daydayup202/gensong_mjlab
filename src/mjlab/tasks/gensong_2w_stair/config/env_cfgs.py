@@ -335,7 +335,7 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
       entity_name="robot",
       heading_command=False,
       heading_control_stiffness=1.0,
-      rel_standing_envs=0.05,
+      rel_standing_envs=0.10,
       rel_heading_envs=0.0,
       debug_vis=True,
       resampling_time_range=(4.0, 10.0),
@@ -355,8 +355,20 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
       mode="startup",
       params={
         "asset_cfg": SceneEntityCfg("robot", geom_names=(r".*_wheel_1_collision",)),
-        "ranges": (0.55, 1.45),
+        "ranges": (0.30, 1.45),
         "operation": "abs",
+        "axes": [0],
+        "shared_random": True,
+      },
+    ),
+    "wheel_roll_spin_friction_dr": EventTermCfg(
+      func=dr.geom_friction,
+      mode="startup",
+      params={
+        "asset_cfg": SceneEntityCfg("robot", geom_names=(r".*_wheel_1_collision",)),
+        "ranges": (0.50, 2.00),
+        "operation": "scale",
+        "axes": [1, 2],
         "shared_random": True,
       },
     ),
@@ -457,12 +469,12 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
     "push_robot": EventTermCfg(
       func=mdp.push_robot_velocity,
       mode="interval",
-      interval_range_s=(4.5, 9.0),
+      interval_range_s=(4.0, 8.0),
       params={
         "velocity_range": {
-          "x": (-0.50, 0.50),
-          "y": (-0.30, 0.30),
-          "yaw": (-0.35, 0.35),
+          "x": (-0.55, 0.55),
+          "y": (-0.35, 0.35),
+          "yaw": (-0.40, 0.40),
         }
       },
     ),
@@ -494,15 +506,16 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
     ),
     "track_ang_vel_z": RewardTermCfg(
       func=mdp.track_ang_vel_z_exp,
-      weight=5.0,
-      params={"command_name": "base_velocity", "std": 0.28},
+      weight=7.0,
+      params={"command_name": "base_velocity", "std": 0.22},
     ),
     "upright_orientation": RewardTermCfg(
       func=mdp.mode_conditioned_flat_orientation_l2,
-      weight=-8.5,
+      weight=-14.0,
       params={
-        "stair_pitch_free": 0.14,
-        "stair_roll_free": 0.05,
+        "stair_pitch_free": 0.10,
+        "stair_roll_free": 0.03,
+        "roll_weight": 2.5,
         "sensor_name": "terrain_scan",
         "grid_shape": _SCAN_GRID_SHAPE,
       },
@@ -686,10 +699,15 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
     # --- Safety, smoothness & regularization ---
     "stand_still": RewardTermCfg(
       func=mdp.stand_still_penalty,
-      weight=-1.0,
+      weight=-2.0,
       params={"command_name": "base_velocity"},
     ),
-    "ang_vel_xy_l2": RewardTermCfg(func=mdp.ang_vel_xy_l2, weight=-0.45),
+    "ang_vel_xy_l2": RewardTermCfg(func=mdp.ang_vel_xy_l2, weight=-0.90),
+    "ang_vel_z_err_l2": RewardTermCfg(
+      func=mdp.ang_vel_z_err_l2,
+      weight=-0.80,
+      params={"command_name": "base_velocity"},
+    ),
     "undesired_contacts": RewardTermCfg(
       func=mdp.undesired_contacts,
       weight=-2.0,
@@ -701,15 +719,15 @@ def _base_2w_stair_env_cfg() -> ManagerBasedRlEnvCfg:
     ),
     "action_rate_l2": RewardTermCfg(
       func=mdp.mode_conditioned_action_rate_l2,
-      weight=-0.05,
+      weight=-0.15,
       params={
-        "stair_scale": 0.30,
+        "stair_scale": 0.45,
         "sensor_name": "terrain_scan",
         "grid_shape": _SCAN_GRID_SHAPE,
       },
     ),
     "action_smoothness": RewardTermCfg(
-      func=mdp.ActionSmoothnessPenalty, weight=-0.015
+      func=mdp.ActionSmoothnessPenalty, weight=-0.05
     ),
     "joint_torques_l2": RewardTermCfg(
       func=envs_mdp.joint_torques_l2,

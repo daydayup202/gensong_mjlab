@@ -111,6 +111,7 @@ def mode_conditioned_flat_orientation_l2(
   env: ManagerBasedRlEnv,
   stair_pitch_free: float = 0.16,
   stair_roll_free: float = 0.08,
+  roll_weight: float = 2.5,
   sensor_name: str = "terrain_scan",
   grid_shape: tuple[int, int] = (7, 13),
   asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
@@ -127,7 +128,7 @@ def mode_conditioned_flat_orientation_l2(
   gy_eff = (1.0 - m_stair) * gy_abs + m_stair * torch.clamp(
     gy_abs - stair_roll_free, min=0.0
   )
-  return torch.square(gx_eff) + 1.5 * torch.square(gy_eff)
+  return torch.square(gx_eff) + roll_weight * torch.square(gy_eff)
 
 
 def relative_base_height_l2(
@@ -206,6 +207,17 @@ def ang_vel_xy_l2(
 ) -> torch.Tensor:
   asset: Entity = env.scene[asset_cfg.name]
   return torch.sum(torch.square(asset.data.root_link_ang_vel_b[:, :2]), dim=1)
+
+
+def ang_vel_z_err_l2(
+  env: ManagerBasedRlEnv,
+  command_name: str = "base_velocity",
+  asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+  """Quadratic yaw-rate tracking error penalty to suppress stair yaw oscillation."""
+  asset: Entity = env.scene[asset_cfg.name]
+  cmd_wz = env.command_manager.get_command(command_name)[:, 2]
+  return torch.square(asset.data.root_link_ang_vel_b[:, 2] - cmd_wz)
 
 
 def undesired_contacts(
