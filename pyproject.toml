@@ -101,7 +101,7 @@ conflicts = [
 # The nightly index (py.mujoco.org) only has dev builds, and PEP 440 ranks
 # 3.6.0.devN < 3.6.0, so the >=3.6.0 floor in [project.dependencies] would
 # reject them. This override loosens the constraint for uv resolution only.
-override-dependencies = ["mujoco>=3.6.0.dev0"]
+override-dependencies = ["mujoco==3.7.0"]
 required-environments = [
   "sys_platform == 'darwin' and platform_machine == 'arm64'",
   "sys_platform == 'linux' and platform_machine == 'x86_64'",
@@ -136,7 +136,7 @@ torch = [
   { index = "pytorch-cu128", extra = "cu128", marker = "sys_platform != 'darwin'" },
   { index = "pytorch-cpu", extra = "cpu", marker = "sys_platform != 'darwin'" },
 ]
-mujoco = { index = "mujoco" }
+# mujoco = { index = "mujoco" }  # nightly 3.7.0.dev expired (404); pinned to PyPI 3.7.0
 mujoco-warp = { git = "https://github.com/google-deepmind/mujoco_warp", rev = "36fc8bef0f12bf8ade95a106b03f00dd1a8a82e9" }
 
 [tool.ruff]
