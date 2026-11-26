@@ -332,7 +332,7 @@
   "hip_amp": 0.36,
   "knee_lift_amp": 0.56,
   "knee_extend_amp": 0.16,
-  "stair_hip_abduction": 0.055,
+  "stair_hip_abduction": 0.075,
   "arm_swing_amp": 0.22,
   "arm_elbow_swing_amp": 0.12,
   "cmd_deadband": 0.05,

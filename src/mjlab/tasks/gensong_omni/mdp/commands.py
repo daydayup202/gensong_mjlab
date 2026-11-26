@@ -472,6 +472,25 @@ class OmniVelocityCommand(UniformVelocityCommand):
     if self.manual_control or len(env_ids) == 0:
       return
     super()._resample_command(env_ids)
+    # On stair patches, dedicate 55% of non-standing envs to crisp straight forward
+    # climb (wz=0) and 30% to forward climb with controlled turns so the policy masters
+    # straight stair heading, stair steering, and high-level terrain curriculum.
+    stair_mask = _terrain_is_stair_mask(self._env, env_ids) & (~self.is_standing_env[env_ids])
+    if stair_mask.any():
+      st_ids = env_ids[stair_mask]
+      u = torch.rand(len(st_ids), device=self.device)
+      straight = u < 0.55
+      turn_fwd = (u >= 0.55) & (u < 0.85)
+      if straight.any():
+        s_ids = st_ids[straight]
+        self.vel_command_b[s_ids, 0] = 0.35 + torch.rand(len(s_ids), device=self.device) * 0.45
+        self.vel_command_b[s_ids, 2] = 0.0
+      if turn_fwd.any():
+        t_ids = st_ids[turn_fwd]
+        self.vel_command_b[t_ids, 0] = 0.35 + torch.rand(len(t_ids), device=self.device) * 0.40
+        self.vel_command_b[t_ids, 2] = (
+          torch.rand(len(t_ids), device=self.device) * 2.0 - 1.0
+        ) * 0.38
     self._apply_mode_constraints(env_ids)
 
   def _update_command(self) -> None:

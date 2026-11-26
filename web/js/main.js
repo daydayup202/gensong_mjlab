@@ -72,7 +72,7 @@ async function main() {
       })
     );
 
-    setLoading(75, "加载 Stage 3 v5 统一全身 RL 策略 (ONNX 2.8 MB)...");
+    setLoading(75, "加载 Stage 3 v8 统一全身 RL 策略 (ONNX 2.8 MB)...");
     const policyBytes = await fetchUint8Array("./assets/policy.onnx");
     const session = await ort.InferenceSession.create(policyBytes, {
       executionProviders: ["wasm"],

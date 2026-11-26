@@ -1,0 +1,71 @@
+task: Mjlab-Gensong-Omni
+source_checkpoint: /home/lairz/gensong_mjlab/logs/rsl_rl/gensong_omni/2026-11-26_13-55-47_stage3_omni_v8_low_entropy_lock_straight_stairs/model_375.pt
+control_hz: 50.0
+obs_dim: 577
+obs_layout:
+  actor: 79
+  obsHistory: 395
+  perception: 94
+  commands: 9
+command_layout:
+- vx
+- vy
+- wz
+- m_4w
+- m_2w
+- m_1w_l
+- m_1w_r
+- h_cmd
+- stair_override
+action_dim: 25
+action_pos_joints:
+- joint_head
+- joint_waist1
+- joint_waist2
+- joint_left_arm_1
+- joint_left_arm_2
+- joint_left_arm_3
+- joint_left_arm_4
+- joint_left_arm_5
+- joint_right_arm_1
+- joint_right_arm_2
+- joint_right_arm_3
+- joint_right_arm_4
+- joint_right_arm_5
+- joint_left_leg_1
+- joint_left_leg_2
+- joint_left_leg_3
+- joint_left_leg_4
+- joint_left_leg_5
+- joint_right_leg_1
+- joint_right_leg_2
+- joint_right_leg_3
+- joint_right_leg_4
+- joint_right_leg_5
+action_vel_joints:
+- joint_left_wheel_1
+- joint_right_wheel_1
+action_pos_scales:
+  joint_head: 0.15
+  joint_waist.*: 0.25
+  joint_.*_arm_1: 0.25
+  joint_.*_arm_2: 0.14
+  joint_.*_arm_3: 0.12
+  joint_.*_arm_4: 0.2
+  joint_.*_arm_5: 0.1
+  joint_.*_leg_[12]: 0.3
+  joint_.*_leg_3: 0.45
+  joint_.*_leg_4: 0.55
+  joint_.*_leg_5: 0.35
+action_vel_scale: 10.0
+action_vel_clip: 30.0
+height_ranges:
+  4w:
+  - 1.18
+  - 1.31
+  2w:
+  - 1.0
+  - 1.34
+  1w:
+  - 1.29
+  - 1.29

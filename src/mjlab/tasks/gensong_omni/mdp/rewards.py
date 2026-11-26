@@ -111,36 +111,166 @@ def omni_track_lin_vel_xy_exp(
   env: ManagerBasedRlEnv,
   command_name: str = "base_velocity",
   mode_command_name: str = "omni_mode",
-  std: float = 0.28,
+  std: float = 0.24,
+  standstill_std: float = 0.06,
+  vy_weight: float = 2.0,
   asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
-  """Track commanded planar velocity in 4W and 2W (relaxed briefly on mode switch)."""
+  """Track commanded planar velocity in 4W and 2W with sharp standstill lock & lateral weight."""
   asset: Entity = env.scene[asset_cfg.name]
   command = _get_cmd(env, command_name)
   m_4w, m_2w, _, _, _ = _mode_masks(env, mode_command_name)
   drive_mode = m_4w + m_2w
-  error = torch.sum(
-    torch.square(command[:, :2] - asset.data.root_link_lin_vel_b[:, :2]), dim=1
+  v_b = asset.data.root_link_lin_vel_b[:, :2]
+  err_x = torch.square(command[:, 0] - v_b[:, 0])
+  err_y = torch.square(command[:, 1] - v_b[:, 1])
+  error = err_x + vy_weight * err_y
+
+  is_standstill = (torch.norm(command[:, :2], dim=1) < 0.04) & (
+    torch.abs(command[:, 2]) < 0.04
+  )
+  std_eff = torch.where(
+    is_standstill,
+    torch.full_like(error, max(standstill_std, 1.0e-4)),
+    torch.full_like(error, max(std, 1.0e-4)),
   )
   elapsed = _mode_elapsed(env, mode_command_name)
   switch_scale = 0.45 + 0.55 * torch.clamp(elapsed / 1.0, 0.0, 1.0)
-  return drive_mode * switch_scale * torch.exp(-error / max(std, 1.0e-6) ** 2)
+  return drive_mode * switch_scale * torch.exp(-error / torch.square(std_eff))
 
 
 def omni_track_ang_vel_z_exp(
   env: ManagerBasedRlEnv,
   command_name: str = "base_velocity",
   mode_command_name: str = "omni_mode",
-  std: float = 0.22,
+  std: float = 0.20,
+  stair_std: float = 0.28,
+  standstill_std: float = 0.06,
+  stair_boost: float = 0.55,
+  sensor_name: str = "terrain_scan",
+  grid_shape: tuple[int, int] = (7, 13),
   asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
-  """Track commanded yaw rate in 4W and 2W."""
+  """Track commanded yaw rate in 4W and 2W.
+
+  Uses sharp standstill_std ONLY during true standstill (|vx|<0.04 & |wz|<0.04),
+  and smooth stair_std during stair climbing so alternating step yaw impulses do
+  not saturate the gradient to zero.
+  """
   asset: Entity = env.scene[asset_cfg.name]
   command = _get_cmd(env, command_name)
   m_4w, m_2w, _, _, _ = _mode_masks(env, mode_command_name)
   drive_mode = m_4w + m_2w
   error = torch.square(command[:, 2] - asset.data.root_link_ang_vel_b[:, 2])
-  return drive_mode * torch.exp(-error / max(std, 1.0e-6) ** 2)
+
+  g_stair = compute_effective_stair_regime(
+    env, mode_command_name=mode_command_name, sensor_name=sensor_name, grid_shape=grid_shape
+  )
+  is_full_standstill = (torch.norm(command[:, :2], dim=1) < 0.04) & (
+    torch.abs(command[:, 2]) < 0.04
+  )
+  moving_std = (1.0 - g_stair) * std + g_stair * stair_std
+  std_eff = torch.where(
+    is_full_standstill,
+    torch.full_like(error, max(standstill_std, 1.0e-4)),
+    moving_std.clamp_min(1.0e-4),
+  )
+  boost = 1.0 + stair_boost * g_stair
+  return drive_mode * boost * torch.exp(-error / torch.square(std_eff))
+
+
+def standstill_vel_lock_exp(
+  env: ManagerBasedRlEnv,
+  wheel_cfg: SceneEntityCfg,
+  command_name: str = "base_velocity",
+  mode_command_name: str = "omni_mode",
+  std_lin: float = 0.08,
+  std_yaw: float = 0.10,
+  std_wheel: float = 1.2,
+  asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+  """Precision positive brake bonus ONLY when cmd == (0, 0) in 4W & 2W."""
+  asset: Entity = env.scene[asset_cfg.name]
+  cmd = _get_cmd(env, command_name)
+  m_4w, m_2w, _, _, _ = _mode_masks(env, mode_command_name)
+  is_standstill = (
+    (torch.norm(cmd[:, :2], dim=1) < 0.04) & (torch.abs(cmd[:, 2]) < 0.04)
+  ).float()
+  elapsed = _mode_elapsed(env, mode_command_name)
+  grace = torch.clamp((elapsed - 0.35) / 0.40, 0.0, 1.0)
+
+  v_xy_sq = torch.sum(torch.square(asset.data.root_link_lin_vel_b[:, :2]), dim=1)
+  wz_sq = torch.square(asset.data.root_link_ang_vel_b[:, 2])
+  w_qd_sq = torch.mean(torch.square(asset.data.joint_vel[:, wheel_cfg.joint_ids]), dim=1)
+  score = torch.exp(
+    -v_xy_sq / max(std_lin, 1.0e-4) ** 2
+    - wz_sq / max(std_yaw, 1.0e-4) ** 2
+    - w_qd_sq / max(std_wheel, 1.0e-4) ** 2
+  )
+  return (m_4w + m_2w) * is_standstill * grace * score
+
+
+class SustainedYawDriftPenalty(ManagerTermBase):
+  """Penalize low-pass-filtered (0.5 s EMA) yaw-rate error to eliminate heading drift.
+
+  Symmetric high-frequency stair step yaw recoils cancel out in the EMA (zero
+  penalty on agile stair stepping), while any sustained heading veer or turn
+  tracking lag is penalized strongly.
+  """
+
+  def __init__(self, cfg: RewardTermCfg, env: ManagerBasedRlEnv):
+    del cfg
+    super().__init__(env)
+    self._ema_wz_err = torch.zeros(env.num_envs, device=env.device, dtype=torch.float32)
+
+  def reset(self, env_ids: torch.Tensor | slice | None = None) -> None:
+    if env_ids is None or isinstance(env_ids, slice):
+      self._ema_wz_err.zero_()
+    else:
+      self._ema_wz_err[env_ids] = 0.0
+
+  def __call__(
+    self,
+    env: ManagerBasedRlEnv,
+    command_name: str = "base_velocity",
+    mode_command_name: str = "omni_mode",
+    tau_s: float = 0.50,
+    stair_mult: float = 1.8,
+    sensor_name: str = "terrain_scan",
+    grid_shape: tuple[int, int] = (7, 13),
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+  ) -> torch.Tensor:
+    asset: Entity = env.scene[asset_cfg.name]
+    cmd_wz = _get_cmd(env, command_name)[:, 2]
+    wz_err = asset.data.root_link_ang_vel_b[:, 2] - cmd_wz
+    alpha = min(1.0, env.step_dt / max(tau_s, 1.0e-3))
+    self._ema_wz_err = (1.0 - alpha) * self._ema_wz_err + alpha * wz_err
+    self._ema_wz_err[env.episode_length_buf < 3] = 0.0
+
+    m_4w, m_2w, _, _, _ = _mode_masks(env, mode_command_name)
+    g_stair = compute_effective_stair_regime(
+      env, mode_command_name=mode_command_name, sensor_name=sensor_name, grid_shape=grid_shape
+    )
+    mult = 1.0 + (stair_mult - 1.0) * g_stair
+    return (m_4w + m_2w) * mult * torch.square(self._ema_wz_err)
+
+
+def lateral_vel_y_l2(
+  env: ManagerBasedRlEnv,
+  mode_command_name: str = "omni_mode",
+  stair_mult: float = 1.6,
+  sensor_name: str = "terrain_scan",
+  grid_shape: tuple[int, int] = (7, 13),
+  asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+  """Penalize lateral crabbing velocity vy in 4W and 2W (amplified on stairs)."""
+  asset: Entity = env.scene[asset_cfg.name]
+  m_4w, m_2w, _, _, _ = _mode_masks(env, mode_command_name)
+  g_stair = compute_effective_stair_regime(
+    env, mode_command_name=mode_command_name, sensor_name=sensor_name, grid_shape=grid_shape
+  )
+  mult = 1.0 + (stair_mult - 1.0) * g_stair
+  return (m_4w + m_2w) * mult * torch.square(asset.data.root_link_lin_vel_b[:, 1])
 
 
 def omni_track_commanded_height(
@@ -450,19 +580,22 @@ def wheel_lateral_span_penalty(
   env: ManagerBasedRlEnv,
   asset_cfg: SceneEntityCfg,
   mode_command_name: str = "omni_mode",
-  min_span: float = 0.34,
-  max_span: float = 0.46,
-  min_w2_span: float = 0.135,
-  stair_extra_span: float = 0.05,
-  stair_weight_mult: float = 2.0,
+  min_span: float = 0.35,
+  max_span: float = 0.47,
+  min_w2_span: float = 0.145,
+  stair_extra_span: float = 0.035,
+  stair_weight_mult: float = 1.5,
+  hard_w1_span: float = 0.32,
+  hard_w2_span: float = 0.115,
   sensor_name: str = "terrain_scan",
   grid_shape: tuple[int, int] = (7, 13),
 ) -> torch.Tensor:
-  """Hard anti-collision lateral wheel spacing barrier in 4W & 2W (released in 1W).
+  """Two-tier anti-collision lateral wheel spacing barrier in 4W & 2W (released in 1W).
 
-  Enforces minimum lateral clearance on BOTH primary wheel_1 (>= 34 cm, >= 39 cm on
-  stairs) and inner auxiliary wheel_2 (>= 13.5 cm, >= 18.5 cm on stairs) WITHOUT
-  calm-gate bypass so legs never pinch together on slopes, rough terrain, or stairs.
+  Soft tier guides comfortable wide stance (>= 35 cm / 38.5 cm on stairs for w1;
+  >= 14.5 cm / 18.0 cm on stairs for w2). Hard inner safety wall fires steeply
+  below (32 cm w1 / 11.5 cm w2) so wheels never pinch together on stairs, rough
+  terrain, or mode transitions without hurting agile stair-climbing clearance.
   Expects asset_cfg.body_ids ordered as (left_w1, right_w1[, left_w2, right_w2]).
   """
   asset: Entity = env.scene[asset_cfg.name]
@@ -478,11 +611,25 @@ def wheel_lateral_span_penalty(
   span_w1 = pos_b[:, 0, 1] - pos_b[:, 1, 1]
   lower_w1 = torch.clamp(min_w1 - span_w1, min=0.0)
   upper_w1 = torch.clamp(span_w1 - max_w1, min=0.0)
-  pen = lower_w1 + 15.0 * torch.square(lower_w1) + 0.5 * upper_w1
+  hard_w1 = torch.clamp(hard_w1_span - span_w1, min=0.0)
+  pen = (
+    lower_w1
+    + 15.0 * torch.square(lower_w1)
+    + 6.0 * hard_w1
+    + 60.0 * torch.square(hard_w1)
+    + 0.5 * upper_w1
+  )
   if pos_b.shape[1] >= 4:
     span_w2 = pos_b[:, 2, 1] - pos_b[:, 3, 1]
     lower_w2 = torch.clamp(min_w2 - span_w2, min=0.0)
-    pen = pen + 1.5 * lower_w2 + 20.0 * torch.square(lower_w2)
+    hard_w2 = torch.clamp(hard_w2_span - span_w2, min=0.0)
+    pen = (
+      pen
+      + 1.5 * lower_w2
+      + 20.0 * torch.square(lower_w2)
+      + 8.0 * hard_w2
+      + 80.0 * torch.square(hard_w2)
+    )
   mult = 1.0 + (stair_weight_mult - 1.0) * g_stair
   return (m_4w + m_2w) * mult * pen
 
@@ -531,21 +678,36 @@ def stand_still_penalty(
   env: ManagerBasedRlEnv,
   command_name: str = "base_velocity",
   mode_command_name: str = "omni_mode",
-  lin_threshold: float = 0.05,
-  ang_threshold: float = 0.05,
+  wheel_cfg: SceneEntityCfg | None = None,
+  lin_threshold: float = 0.04,
+  ang_threshold: float = 0.04,
   asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
+  """Firm zero-velocity standstill brake ONLY during true standstill in 4W & 2W.
+
+  Strictly gated by (m_4w + m_2w) * full_stop so it NEVER penalizes moving
+  straight on stairs (where cmd_wz == 0) or 1W single-wheel balancing.
+  """
   asset: Entity = env.scene[asset_cfg.name]
   cmd = _get_cmd(env, command_name)
+  m_4w, m_2w, _, _, _ = _mode_masks(env, mode_command_name)
   lin_vel = asset.data.root_link_lin_vel_b[:, :2]
   ang_vel = asset.data.root_link_ang_vel_b[:, 2]
-  lin_mask = (torch.norm(cmd[:, :2], dim=1, keepdim=True) < lin_threshold).float()
-  ang_mask = (torch.abs(cmd[:, 2]) < ang_threshold).float()
+  full_stop = (
+    (torch.norm(cmd[:, :2], dim=1) < lin_threshold)
+    & (torch.abs(cmd[:, 2]) < ang_threshold)
+  ).float()
+
   elapsed = _mode_elapsed(env, mode_command_name)
-  grace = torch.clamp((elapsed - 0.8) / 0.6, 0.0, 1.0)
-  return grace * (
-    torch.sum(torch.abs(lin_vel) * lin_mask, dim=1) + torch.abs(ang_vel) * ang_mask
-  )
+  grace = torch.clamp((elapsed - 0.45) / 0.40, 0.0, 1.0)
+
+  lin_pen = torch.sum(3.0 * torch.abs(lin_vel) + 4.0 * torch.square(lin_vel), dim=1)
+  ang_pen = 1.5 * torch.abs(ang_vel) + 2.0 * torch.square(ang_vel)
+  wheel_pen = torch.zeros_like(ang_pen)
+  if wheel_cfg is not None:
+    w_qd = asset.data.joint_vel[:, wheel_cfg.joint_ids]
+    wheel_pen = 0.25 * torch.sum(torch.abs(w_qd), dim=1)
+  return (m_4w + m_2w) * full_stop * grace * (lin_pen + ang_pen + wheel_pen)
 
 
 def ang_vel_xy_l2(
@@ -559,11 +721,19 @@ def ang_vel_xy_l2(
 def ang_vel_z_err_l2(
   env: ManagerBasedRlEnv,
   command_name: str = "base_velocity",
+  mode_command_name: str = "omni_mode",
+  stair_mult: float = 2.2,
+  sensor_name: str = "terrain_scan",
+  grid_shape: tuple[int, int] = (7, 13),
   asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
   asset: Entity = env.scene[asset_cfg.name]
   cmd_wz = _get_cmd(env, command_name)[:, 2]
-  return torch.square(asset.data.root_link_ang_vel_b[:, 2] - cmd_wz)
+  g_stair = compute_effective_stair_regime(
+    env, mode_command_name=mode_command_name, sensor_name=sensor_name, grid_shape=grid_shape
+  )
+  mult = 1.0 + (stair_mult - 1.0) * g_stair
+  return mult * torch.square(asset.data.root_link_ang_vel_b[:, 2] - cmd_wz)
 
 
 def undesired_contacts(
@@ -799,20 +969,24 @@ def ground_wheel_drive_alignment(
   mode_command_name: str = "omni_mode",
   std: float = 0.35,
   wheel_radius: float = GENSONG_2W_WHEEL_RADIUS,
+  half_track: float = 0.19,
   sensor_name: str = "terrain_scan",
   grid_shape: tuple[int, int] = (7, 13),
 ) -> torch.Tensor:
-  """Reward main wheel rolling velocity matching cmd vx on non-stair 4W & 2W ground."""
+  """Reward differential-drive wheel rim velocities matching (cmd_vx, cmd_wz) on ground."""
   asset: Entity = env.scene[asset_cfg.name]
   m_4w, m_2w, _, _, _ = _mode_masks(env, mode_command_name)
   g_stair = compute_effective_stair_regime(
     env, mode_command_name=mode_command_name, sensor_name=sensor_name, grid_shape=grid_shape
   )
   w = asset.data.joint_vel[:, asset_cfg.joint_ids]
-  v_wheel = 0.5 * (w[:, 0] - w[:, 1]) * wheel_radius
-  cmd_vx = _get_cmd(env, command_name)[:, 0]
-  err = torch.square(v_wheel - cmd_vx)
-  moving = _moving_mask(env, command_name=command_name, threshold=0.05)
+  v_l = w[:, 0] * wheel_radius
+  v_r = -w[:, 1] * wheel_radius
+  cmd = _get_cmd(env, command_name)
+  v_l_tgt = cmd[:, 0] - half_track * cmd[:, 2]
+  v_r_tgt = cmd[:, 0] + half_track * cmd[:, 2]
+  err = 0.5 * (torch.square(v_l - v_l_tgt) + torch.square(v_r - v_r_tgt))
+  moving = ((torch.norm(cmd[:, :2], dim=1) > 0.05) | (torch.abs(cmd[:, 2]) > 0.05)).float()
   return (m_4w + m_2w * (1.0 - g_stair)) * moving * torch.exp(-err / max(std, 1.0e-5) ** 2)
 
 
@@ -981,8 +1155,9 @@ def stair_wheel_traction_assist(
   in_contact = (torch.norm(force[:, selected], dim=-1) > force_threshold).float()
   in_air = 1.0 - in_contact
 
-  cmd_vx = _get_cmd(env, command_name)[:, 0:1]
-  stance_align = torch.exp(-torch.square((v_rim - cmd_vx) / 0.45)) * in_contact
+  cmd = _get_cmd(env, command_name)
+  v_tgt = torch.stack((cmd[:, 0] - 0.19 * cmd[:, 2], cmd[:, 0] + 0.19 * cmd[:, 2]), dim=1)
+  stance_align = torch.exp(-torch.square((v_rim - v_tgt) / 0.45)) * in_contact
   stance_score = stance_align.sum(dim=1) / torch.clamp(in_contact.sum(dim=1), min=1.0)
   air_spin_pen = 0.05 * torch.sum(torch.square(w) * in_air, dim=1) / 100.0
 
@@ -1004,19 +1179,27 @@ def stair_forward_progress(
   grid_shape: tuple[int, int] = (7, 13),
   asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
+  """Reward stair progress with gentle non-vanishing heading & lateral alignment bonus."""
   asset: Entity = env.scene[asset_cfg.name]
-  cmd_vx = _get_cmd(env, command_name)[:, 0]
+  cmd = _get_cmd(env, command_name)
+  cmd_vx = cmd[:, 0]
+  cmd_wz = cmd[:, 2]
   actual_vx = asset.data.root_link_lin_vel_b[:, 0]
+  actual_vy = asset.data.root_link_lin_vel_b[:, 1]
+  actual_wz = asset.data.root_link_ang_vel_b[:, 2]
   cmd_mag = torch.abs(cmd_vx)
   moving = (cmd_mag > 0.08).float()
   progress = torch.clamp(actual_vx * torch.sign(cmd_vx), min=-0.2, max=0.8) / torch.clamp(
     cmd_mag, min=0.25
   )
   progress = torch.clamp(progress, min=-0.5, max=1.0)
+  dir_align = 0.45 + 0.55 * torch.exp(
+    -torch.square((actual_wz - cmd_wz) / 0.55) - torch.square(actual_vy / 0.32)
+  )
   g_stair = compute_effective_stair_regime(
     env, mode_command_name=mode_command_name, sensor_name=sensor_name, grid_shape=grid_shape
   )
-  return g_stair * moving * progress
+  return g_stair * moving * dir_align * progress
 
 
 def stair_upward_climb_vel(
@@ -1027,6 +1210,7 @@ def stair_upward_climb_vel(
   grid_shape: tuple[int, int] = (7, 13),
   asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
+  """Reward upward stair climb velocity with gentle heading & lateral alignment preference."""
   asset: Entity = env.scene[asset_cfg.name]
   z_grid = _scan_hit_z_grid(env, sensor_name=sensor_name, grid_shape=grid_shape)
   ny, nx = grid_shape
@@ -1037,10 +1221,17 @@ def stair_upward_climb_vel(
   g_stair = compute_effective_stair_regime(
     env, mode_command_name=mode_command_name, sensor_name=sensor_name, grid_shape=grid_shape
   )
-  cmd_vx = _get_cmd(env, command_name)[:, 0]
+  cmd = _get_cmd(env, command_name)
+  cmd_vx = cmd[:, 0]
+  cmd_wz = cmd[:, 2]
   moving_fwd = (cmd_vx > 0.08).float()
+  actual_vy = asset.data.root_link_lin_vel_b[:, 1]
+  actual_wz = asset.data.root_link_ang_vel_b[:, 2]
+  dir_align = 0.45 + 0.55 * torch.exp(
+    -torch.square((actual_wz - cmd_wz) / 0.55) - torch.square(actual_vy / 0.32)
+  )
   vz = torch.clamp(asset.data.root_link_lin_vel_w[:, 2], min=-0.1, max=0.5)
-  return g_stair * ascending * moving_fwd * vz
+  return g_stair * ascending * moving_fwd * dir_align * vz
 
 
 def stair_cpg_residual_reg(

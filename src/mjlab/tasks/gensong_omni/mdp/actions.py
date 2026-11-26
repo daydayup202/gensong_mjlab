@@ -146,7 +146,7 @@ class OmniWholeBodyPositionActionCfg(JointPositionActionCfg):
   hip_amp: float = 0.36
   knee_lift_amp: float = 0.56
   knee_extend_amp: float = 0.16
-  stair_hip_abduction: float = 0.055
+  stair_hip_abduction: float = 0.075
   arm_swing_amp: float = 0.22
   arm_elbow_swing_amp: float = 0.12
   cmd_deadband: float = 0.05

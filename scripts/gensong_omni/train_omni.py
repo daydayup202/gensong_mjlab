@@ -59,14 +59,14 @@ def build_stage_configs(stage: int, num_envs: int, max_iterations: int, run_name
     # Stage 3: Full Sim2Real DR (0.30-1.45 friction, 0-40ms delay, inertia/CoM, pushes) + polish.
     env_cfg = gensong_omni_env_cfg(play=False, enable_full_dr=True)
     env_cfg.scene.num_envs = num_envs
-    # Tighten smoothness & orientation stability for Sim2Real polish.
+    # Tighten smoothness, heading & orientation stability for Sim2Real polish.
     env_cfg.rewards["upright_orientation"].weight = -14.0
     env_cfg.rewards["ang_vel_xy_l2"].weight = -0.90
-    env_cfg.rewards["ang_vel_z_err_l2"].weight = -0.80
+    env_cfg.rewards["ang_vel_z_err_l2"].weight = -1.10
     env_cfg.rewards["action_rate_l2"].weight = -0.12
     env_cfg.rewards["action_smoothness"].weight = -0.04
     rl_cfg.algorithm.learning_rate = 1.5e-4
-    rl_cfg.algorithm.entropy_coef = 0.0012
+    rl_cfg.algorithm.entropy_coef = 0.0003
     rl_cfg.algorithm.desired_kl = 0.008
     mirror_coeff = 1.2
   else:
