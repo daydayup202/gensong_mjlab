@@ -429,3 +429,296 @@ def get_gensong_gs_2w_robot_cfg() -> EntityCfg:
     spec_fn=get_2w_spec,
     articulation=GENSONG_GS_2W_ARTICULATION,
   )
+
+
+# ---------------------------------------------------------------------------
+# Unified Whole-Body Multi-Mode (4W / 2W / 1W-L / 1W-R) Omni Configuration
+# ---------------------------------------------------------------------------
+# All 25 actuated joints participate in RL training:
+#   - 23 position-controlled joints: head(1) + waist(2) + arms(10) + legs(10)
+#   -  2 velocity-controlled joints: left_wheel_1, right_wheel_1
+# Both primary (wheel_1) and auxiliary (wheel_2) collisions stay enabled so
+# 4W enjoys true physical 4-wheel support while 2W/1W fold leg_5 -> 0.0 rad
+# (parallel to the main shin/wheel, wheel_2 recessed 21-42 mm behind wheel_1).
+
+GENSONG_OMNI_POS_JOINTS = GENSONG_UPPER_BODY_JOINTS + GENSONG_LEG_JOINTS
+GENSONG_OMNI_VEL_JOINTS = GENSONG_OMNI_POS_JOINTS + GENSONG_WHEEL_1_JOINTS
+GENSONG_ARM_JOINTS = (
+  "joint_left_arm_1",
+  "joint_left_arm_2",
+  "joint_left_arm_3",
+  "joint_left_arm_4",
+  "joint_left_arm_5",
+  "joint_right_arm_1",
+  "joint_right_arm_2",
+  "joint_right_arm_3",
+  "joint_right_arm_4",
+  "joint_right_arm_5",
+)
+# Natural human-like arm reference angles (verified in MuJoCo):
+#   arm_2: slight comfortable clearance beside torso (+6 deg L / -6 deg R; ±18 deg in 1W)
+#   arm_4: relaxed human elbow bend (+22 deg in 4W/2W, +24 deg in 1W)
+GENSONG_OMNI_ARM_2_NOMINAL = math.radians(6.0)
+GENSONG_OMNI_ARM_4_NOMINAL = math.radians(22.0)
+GENSONG_OMNI_ARM_2_1W = math.radians(18.0)
+GENSONG_OMNI_ARM_4_1W = math.radians(24.0)
+GENSONG_ALL_WHEEL_BODIES = (
+  "left_wheel_1",
+  "right_wheel_1",
+  "left_wheel_2",
+  "right_wheel_2",
+)
+GENSONG_WHEEL_2_BODIES = ("left_wheel_2", "right_wheel_2")
+GENSONG_OMNI_UNDESIRED_CONTACT_BODIES = (
+  "body",
+  "head",
+  "waist2",
+  "left_arm_2",
+  "left_arm_3",
+  "left_arm_4",
+  "left_arm_5",
+  "right_arm_2",
+  "right_arm_3",
+  "right_arm_4",
+  "right_arm_5",
+  "left_leg_1",
+  "right_leg_1",
+  "left_leg_2",
+  "right_leg_2",
+  "left_leg_3",
+  "right_leg_3",
+  "left_leg_4",
+  "right_leg_4",
+)
+GENSONG_OMNI_ILLEGAL_CONTACT_BODIES = (
+  "body",
+  "head",
+  "waist2",
+  "left_leg_1",
+  "right_leg_1",
+  "left_leg_2",
+  "right_leg_2",
+)
+
+# Verified MuJoCo height-manifold anchor tables (strictly upright torso):
+#   4W: (height_m, left_leg_3, left_leg_4, left_leg_5, left_arm_1)
+GENSONG_OMNI_4W_HEIGHT_ANCHORS: tuple[tuple[float, float, float, float, float], ...] = (
+  (1.1817, 0.72431, 1.37901, -1.30900, 0.92908),
+  (1.2106, 0.61959, 1.27551, -1.30900, 0.63928),
+  (1.2402, 0.49742, 1.15476, -1.30900, 0.30117),
+  (1.2801, 0.27925, 0.93050, -1.30900, 0.00000),
+  (1.3050, 0.00000, 0.65450, -1.30900, 0.00000),
+)
+#   2W (leg_5 = 0.0 rad parallel to shin): (height_m, left_leg_3, left_leg_4)
+GENSONG_OMNI_2W_HEIGHT_ANCHORS: tuple[tuple[float, float, float], ...] = (
+  (1.0019, 0.93375, 1.98968),
+  (1.0579, 0.85521, 1.81514),
+  (1.1212, 0.75049, 1.60570),
+  (1.1792, 0.65450, 1.39626),
+  (1.2396, 0.54105, 1.15192),
+  (1.3137, 0.35779, 0.78540),
+  (1.3508, 0.23562, 0.54105),
+)
+
+GENSONG_OMNI_4W_HEIGHT_RANGE = (1.18, 1.31)
+GENSONG_OMNI_2W_HEIGHT_RANGE = (1.00, 1.34)
+GENSONG_OMNI_2W_STAIR_HEIGHT_RANGE = (1.20, 1.30)
+GENSONG_OMNI_1W_HEIGHT_NOMINAL = 1.315
+GENSONG_OMNI_4W_HEIGHT_NOMINAL = 1.305
+GENSONG_OMNI_2W_HEIGHT_NOMINAL = 1.314
+
+# Verified upright single-wheel balance poses with compact, symmetric human-like arms:
+# CoM lateral offset = 0.6 mm over stance wheel_1, swing wheel_1 lifted ~225 mm,
+# leg_5 folded to 0.0 rad parallel to main wheel, symmetric arms (±18 deg abduction,
+# +24 deg relaxed elbow bend), stance leg_1 = ±5.5 deg (>13.5 deg free soft-limit margin).
+DEFAULT_Q_1W_L: dict[str, float] = {
+  **DEFAULT_Q_2W,
+  "joint_waist2": math.radians(-8.0),
+  "joint_left_arm_2": GENSONG_OMNI_ARM_2_1W,
+  "joint_right_arm_2": -GENSONG_OMNI_ARM_2_1W,
+  "joint_left_arm_4": GENSONG_OMNI_ARM_4_1W,
+  "joint_right_arm_4": GENSONG_OMNI_ARM_4_1W,
+  "joint_left_leg_1": math.radians(5.5),
+  "joint_left_leg_3": 0.35779,
+  "joint_left_leg_4": 0.78540,
+  "joint_left_leg_5": 0.0,
+  "joint_right_leg_1": math.radians(-12.0),
+  "joint_right_leg_3": -math.radians(45.0),
+  "joint_right_leg_4": -math.radians(95.0),
+  "joint_right_leg_5": 0.0,
+}
+
+DEFAULT_Q_1W_R: dict[str, float] = {
+  **DEFAULT_Q_2W,
+  "joint_waist2": math.radians(8.0),
+  "joint_left_arm_2": GENSONG_OMNI_ARM_2_1W,
+  "joint_right_arm_2": -GENSONG_OMNI_ARM_2_1W,
+  "joint_left_arm_4": GENSONG_OMNI_ARM_4_1W,
+  "joint_right_arm_4": GENSONG_OMNI_ARM_4_1W,
+  "joint_left_leg_1": math.radians(12.0),
+  "joint_left_leg_3": math.radians(45.0),
+  "joint_left_leg_4": math.radians(95.0),
+  "joint_left_leg_5": 0.0,
+  "joint_right_leg_1": math.radians(-5.5),
+  "joint_right_leg_3": -0.35779,
+  "joint_right_leg_4": -0.78540,
+  "joint_right_leg_5": 0.0,
+}
+
+# Agile whole-body actuators (strictly within gs.xml torque ratings).
+GENSONG_GS_OMNI_WAIST_ACTUATOR = BuiltinPositionActuatorCfg(
+  target_names_expr=("joint_waist.*",),
+  stiffness=300.0,
+  damping=20.0,
+  effort_limit=133.0,
+  armature=0.5,
+  frictionloss=1.5,
+)
+GENSONG_GS_OMNI_ARM_1_2_ACTUATOR = BuiltinPositionActuatorCfg(
+  target_names_expr=("joint_.*_arm_[12]",),
+  stiffness=220.0,
+  damping=15.0,
+  effort_limit=107.0,
+  armature=0.4,
+  frictionloss=1.5,
+)
+GENSONG_GS_OMNI_ARM_3_4_ACTUATOR = BuiltinPositionActuatorCfg(
+  target_names_expr=("joint_.*_arm_[34]",),
+  stiffness=140.0,
+  damping=10.0,
+  effort_limit=49.0,
+  armature=0.25,
+  frictionloss=1.0,
+)
+GENSONG_GS_OMNI_ARM_5_ACTUATOR = BuiltinPositionActuatorCfg(
+  target_names_expr=("joint_.*_arm_5",),
+  stiffness=67.5,
+  damping=6.75,
+  effort_limit=13.5,
+  armature=0.134112,
+  frictionloss=1.0,
+)
+GENSONG_GS_OMNI_LEG_5_ACTUATOR = BuiltinPositionActuatorCfg(
+  target_names_expr=("joint_.*_leg_5",),
+  stiffness=160.0,
+  damping=12.0,
+  effort_limit=40.0,
+  armature=0.134112,
+  frictionloss=1.0,
+)
+
+GENSONG_GS_OMNI_ARTICULATION = EntityArticulationInfoCfg(
+  actuators=(
+    GENSONG_GS_HEAD_ACTUATOR,
+    GENSONG_GS_OMNI_WAIST_ACTUATOR,
+    GENSONG_GS_OMNI_ARM_1_2_ACTUATOR,
+    GENSONG_GS_OMNI_ARM_3_4_ACTUATOR,
+    GENSONG_GS_OMNI_ARM_5_ACTUATOR,
+    GENSONG_GS_2W_LEG_1_2_ACTUATOR,
+    GENSONG_GS_2W_LEG_3_ACTUATOR,
+    GENSONG_GS_2W_LEG_4_ACTUATOR,
+    GENSONG_GS_OMNI_LEG_5_ACTUATOR,
+    GENSONG_GS_2W_WHEEL_1_ACTUATOR,
+  ),
+  soft_joint_pos_limit_factor=0.92,
+)
+
+_OMNI_WHEEL_1_GEOM_RE = r".*_wheel_1_collision"
+_OMNI_WHEEL_2_GEOM_RE = r".*_wheel_2_collision"
+_OMNI_LEG_5_GEOM_RE = r".*_leg_5_collision"
+_OMNI_LEG_GEOM_RE = r".*_leg_[1-4]_collision"
+
+GENSONG_GS_OMNI_COLLISION = CollisionCfg(
+  geom_names_expr=(".*_collision",),
+  contype={
+    _OMNI_LEG_5_GEOM_RE: 0,
+    ".*_collision": 1,
+  },
+  conaffinity={
+    _OMNI_LEG_5_GEOM_RE: 0,
+    ".*_collision": 1,
+  },
+  condim={
+    _OMNI_WHEEL_1_GEOM_RE: 6,
+    _OMNI_WHEEL_2_GEOM_RE: 3,
+    _OMNI_LEG_GEOM_RE: 3,
+    ".*_collision": 3,
+  },
+  priority={
+    _OMNI_WHEEL_1_GEOM_RE: 3,
+    _OMNI_WHEEL_2_GEOM_RE: 2,
+    _OMNI_LEG_GEOM_RE: 1,
+  },
+  friction={
+    _OMNI_WHEEL_1_GEOM_RE: (1.1, 0.02, 0.0002),
+    _OMNI_WHEEL_2_GEOM_RE: (0.01, 0.005, 0.00005),
+    _OMNI_LEG_GEOM_RE: (0.6, 0.01, 0.0001),
+  },
+)
+
+GENSONG_GS_OMNI_POS_ACTION_SCALE: dict[str, float] = {
+  r"joint_head": 0.15,
+  r"joint_waist.*": 0.25,
+  r"joint_.*_arm_1": 0.25,
+  r"joint_.*_arm_2": 0.14,
+  r"joint_.*_arm_3": 0.12,
+  r"joint_.*_arm_4": 0.20,
+  r"joint_.*_arm_5": 0.10,
+  r"joint_.*_leg_[12]": 0.30,
+  r"joint_.*_leg_3": 0.45,
+  r"joint_.*_leg_4": 0.55,
+  r"joint_.*_leg_5": 0.35,
+}
+GENSONG_GS_OMNI_WHEEL_VEL_SCALE = 10.0
+GENSONG_GS_OMNI_WHEEL_VEL_CLIP = 30.0
+
+
+def get_omni_spec() -> mujoco.MjSpec:
+  """Return gs.xml spec with agile QDD legs & responsive upper-body joints."""
+  spec = get_spec()
+  for j in spec.joints:
+    if "_leg_3" in j.name or "_leg_4" in j.name:
+      j.armature = 1.5
+      j.damping = np.array([4.0, 0.0, 0.0])
+      j.frictionloss = 2.0
+    elif "_leg_1" in j.name or "_leg_2" in j.name:
+      j.armature = 0.8
+      j.damping = np.array([3.0, 0.0, 0.0])
+      j.frictionloss = 1.5
+    elif "_leg_5" in j.name:
+      j.armature = 0.134112
+      j.damping = np.array([1.2, 0.0, 0.0])
+      j.frictionloss = 1.0
+    elif "waist" in j.name:
+      j.armature = 0.5
+      j.damping = np.array([4.0, 0.0, 0.0])
+      j.frictionloss = 1.5
+    elif "_arm_1" in j.name or "_arm_2" in j.name:
+      j.armature = 0.4
+      j.damping = np.array([3.0, 0.0, 0.0])
+      j.frictionloss = 1.5
+    elif "_arm_3" in j.name or "_arm_4" in j.name:
+      j.armature = 0.25
+      j.damping = np.array([2.0, 0.0, 0.0])
+      j.frictionloss = 1.0
+    elif "_arm_5" in j.name:
+      j.armature = 0.134112
+      j.damping = np.array([1.2, 0.0, 0.0])
+      j.frictionloss = 1.0
+  return spec
+
+
+def get_gensong_gs_omni_robot_cfg() -> EntityCfg:
+  return EntityCfg(
+    init_state=EntityCfg.InitialStateCfg(
+      pos=GENSONG_GS_2W_INIT_STATE.pos,
+      rot=GENSONG_GS_2W_INIT_STATE.rot,
+      lin_vel=GENSONG_GS_2W_INIT_STATE.lin_vel,
+      ang_vel=GENSONG_GS_2W_INIT_STATE.ang_vel,
+      joint_pos=DEFAULT_Q_2W.copy(),
+      joint_vel={".*": 0.0},
+    ),
+    collisions=(GENSONG_GS_OMNI_COLLISION,),
+    spec_fn=get_omni_spec,
+    articulation=GENSONG_GS_OMNI_ARTICULATION,
+  )

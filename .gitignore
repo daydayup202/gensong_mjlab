@@ -17,3 +17,9 @@ benchmark_results/
 # Documentation outputs.
 **/_build/*
 **/generated/*
+
+# Intermediate Omni release exports (keep v5 + web assets tracked)
+releases/gensong_omni_v1/
+releases/gensong_omni_v2/
+releases/gensong_omni_v3/
+releases/gensong_omni_v4/
