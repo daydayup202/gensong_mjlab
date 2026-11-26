@@ -41,6 +41,11 @@ def main() -> None:
   parser = argparse.ArgumentParser(description="Export Gensong Omni unified policy.")
   parser.add_argument("--checkpoint", type=str, required=True)
   parser.add_argument("--out-dir", type=str, required=True)
+  parser.add_argument(
+    "--single-file",
+    action="store_true",
+    help="Inline ONNX weights into a single self-contained policy.onnx (ideal for browser ORT).",
+  )
   args = parser.parse_args()
 
   out_dir = Path(args.out_dir)
@@ -74,6 +79,14 @@ def main() -> None:
     dynamic_axes={"obs": {0: "batch"}, "actions": {0: "batch"}},
     opset_version=18,
   )
+  if args.single_file:
+    import onnx
+
+    model_proto = onnx.load(str(onnx_path), load_external_data=True)
+    ext_data = out_dir / "policy.onnx.data"
+    if ext_data.exists():
+      ext_data.unlink()
+    onnx.save_model(model_proto, str(onnx_path), save_as_external_data=False)
 
   # 3. Deployment specification YAML
   spec = {
