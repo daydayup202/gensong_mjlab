@@ -15,7 +15,7 @@
  *   Right Stick X (axis 2) -> Yaw turning rate wz
  */
 
-import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W } from "./omni_controller.js";
+import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W } from "./omni_controller.js?v=12c3";
 
 function applyDeadzone(val, dz = 0.14) {
   if (Math.abs(val) < dz) return 0.0;
@@ -33,12 +33,16 @@ export class InputManager {
       vx: 0.0,
       wz: 0.0,
       stairOverride: false,
+      boost: false,
+      boostLocked: false,
       gamepadConnected: false,
       gamepadName: "",
     };
 
     this._prevButtons = new Array(20).fill(false);
     this._keys = new Set();
+    this._codes = new Set();
+    this._shiftHeld = false;
     this._virtualDrive = new Set();
 
     this._bindKeyboard();
@@ -56,21 +60,38 @@ export class InputManager {
     window.addEventListener("keydown", (e) => {
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
       const k = e.key.toLowerCase();
+      const c = e.code || "";
       this._keys.add(k);
-      if (k === "4") this.setMode(MODE_4W);
-      else if (k === "2") this.setMode(MODE_2W);
-      else if (k === "1") this.setMode(MODE_1W_L);
-      else if (k === "3") this.setMode(MODE_1W_R);
-      else if (k === "t") this.toggleStairOverride();
-      else if (k === "x") this.zeroVelocity();
-      else if (k === " ") {
+      if (c) this._codes.add(c);
+      this._shiftHeld = Boolean(e.shiftKey || c === "ShiftLeft" || c === "ShiftRight");
+      if (k === "4" || c === "Digit4") this.setMode(MODE_4W);
+      else if (k === "2" || c === "Digit2") this.setMode(MODE_2W);
+      else if (k === "1" || c === "Digit1") this.setMode(MODE_1W_L);
+      else if (k === "3" || c === "Digit3") this.setMode(MODE_1W_R);
+      else if (k === "t" || c === "KeyT") this.toggleStairOverride();
+      else if (k === "b" || c === "KeyB") this.toggleBoost();
+      else if (k === "c" || c === "KeyC") this.callbacks.onRecenter?.();
+      else if (k === "v" || c === "KeyV") this.callbacks.onCycleCamera?.();
+      else if (k === "x" || c === "KeyX") this.zeroVelocity();
+      else if (k === " " || c === "Space") {
         e.preventDefault();
         this.callbacks.onReset?.();
       }
     });
     window.addEventListener("keyup", (e) => {
       this._keys.delete(e.key.toLowerCase());
+      if (e.code) this._codes.delete(e.code);
+      this._shiftHeld = Boolean(e.shiftKey);
     });
+    window.addEventListener("blur", () => {
+      this._keys.clear();
+      this._codes.clear();
+      this._shiftHeld = false;
+    });
+  }
+
+  _hasKey(key, code) {
+    return this._keys.has(key) || this._codes.has(code);
   }
 
   setVirtualDrive(dir, active) {
@@ -111,9 +132,16 @@ export class InputManager {
     this.callbacks.onStateChange?.(this.state);
   }
 
+  toggleBoost(forceVal = null) {
+    this.state.boostLocked = forceVal === null ? !this.state.boostLocked : Boolean(forceVal);
+    this.state.boost = this.state.boostLocked || this._keys.has("shift");
+    this.callbacks.onStateChange?.(this.state);
+  }
+
   zeroVelocity() {
     this.state.vx = 0.0;
     this.state.wz = 0.0;
+    this._forceZeroNext = true;
   }
 
   /** Poll browser Gamepad + Keyboard + Virtual buttons each policy tick (dt = 0.02s). */
@@ -130,6 +158,8 @@ export class InputManager {
     let vx = 0.0;
     let wz = 0.0;
     let hDelta = 0.0;
+    let emergencyZero = Boolean(this._forceZeroNext);
+    this._forceZeroNext = false;
 
     if (gp) {
       this.state.gamepadConnected = true;
@@ -142,8 +172,15 @@ export class InputManager {
       if (rising(1)) this.setMode(MODE_2W);
       if (rising(2)) this.setMode(MODE_1W_L);
       if (rising(3)) this.setMode(MODE_1W_R);
-      if (rising(8)) this.zeroVelocity();
-      if (rising(9)) this.callbacks.onReset?.();
+      if (rising(8)) {
+        this.zeroVelocity();
+        emergencyZero = true;
+      }
+      if (rising(9)) {
+        this.zeroVelocity();
+        emergencyZero = true;
+        this.callbacks.onReset?.();
+      }
       if (rising(10)) this.toggleStairOverride();
 
       // Continuous height raise / lower (D-Pad Up/Down or RB/LB)
@@ -154,38 +191,67 @@ export class InputManager {
       const ly = applyDeadzone(-(gp.axes[1] ?? 0.0), 0.14);
       // Right stick X (axis 2: right is +1 -> clockwise -wz)
       const rx = applyDeadzone(-(gp.axes[2] ?? 0.0), 0.14);
+      const gpBoost = Boolean(gp.buttons[7]?.pressed || (gp.buttons[7]?.value ?? 0) > 0.35);
 
-      const maxVxFwd = this.state.mode === MODE_4W ? 0.90 : 0.95;
-      const maxVxRev = 0.65;
-      const maxWz = this.state.mode === MODE_4W ? 0.60 : 0.75;
+      const maxVxFwd = this.state.mode === MODE_4W ? (gpBoost ? 1.15 : 0.90) : gpBoost ? 1.25 : 0.95;
+      const maxVxRev = gpBoost ? 0.85 : 0.65;
+      const maxWz = this.state.mode === MODE_4W ? (gpBoost ? 0.65 : 0.60) : gpBoost ? 0.80 : 0.75;
       vx += ly >= 0 ? ly * maxVxFwd : ly * maxVxRev;
       wz += rx * maxWz;
 
       for (let i = 0; i < Math.min(gp.buttons.length, 20); i++) {
         this._prevButtons[i] = pressed(i);
       }
+      this._gpBoost = gpBoost;
     } else {
       this.state.gamepadConnected = false;
+      this._gpBoost = false;
     }
 
-    // Keyboard & Virtual Drive overlay
-    if (this._keys.has("w") || this._keys.has("arrowup") || this._virtualDrive.has("fwd")) vx += 0.60;
-    if (this._keys.has("s") || this._keys.has("arrowdown") || this._virtualDrive.has("bwd")) vx -= 0.50;
-    if (this._keys.has("q") || this._keys.has("arrowleft") || this._virtualDrive.has("left")) wz += 0.55;
-    if (this._keys.has("e") || this._keys.has("arrowright") || this._virtualDrive.has("right")) wz -= 0.55;
-    if (this._keys.has("r")) hDelta += 0.24 * dt;
-    if (this._keys.has("f")) hDelta -= 0.24 * dt;
+    const shiftDown = Boolean(
+      this._shiftHeld ||
+      this._keys.has("shift") ||
+      this._codes.has("ShiftLeft") ||
+      this._codes.has("ShiftRight")
+    );
+    const boostActive = Boolean(this.state.boostLocked || shiftDown || this._gpBoost);
+    this.state.boost = boostActive;
+
+    // Keyboard & Virtual Drive overlay (Shift / B / Boost chip unlocks high-speed gear)
+    const keyFwd = boostActive ? (this.state.mode === MODE_4W ? 1.15 : 1.25) : 0.60;
+    const keyBwd = boostActive ? 0.85 : 0.50;
+    const keyWz = boostActive ? (this.state.mode === MODE_4W ? 0.65 : 0.80) : 0.55;
+    if (this._hasKey("w", "KeyW") || this._hasKey("arrowup", "ArrowUp") || this._virtualDrive.has("fwd")) vx += keyFwd;
+    if (this._hasKey("s", "KeyS") || this._hasKey("arrowdown", "ArrowDown") || this._virtualDrive.has("bwd")) vx -= keyBwd;
+    if (this._hasKey("q", "KeyQ") || this._hasKey("arrowleft", "ArrowLeft") || this._virtualDrive.has("left")) wz += keyWz;
+    if (this._hasKey("e", "KeyE") || this._hasKey("arrowright", "ArrowRight") || this._virtualDrive.has("right")) wz -= keyWz;
+    if (this._hasKey("r", "KeyR")) hDelta += 0.24 * dt;
+    if (this._hasKey("f", "KeyF")) hDelta -= 0.24 * dt;
 
     if (hDelta !== 0.0) {
       this.setHeight(this.state.targetHeight + hDelta);
     }
 
-    if (this.state.mode === MODE_1W_L || this.state.mode === MODE_1W_R) {
+    if (this.state.mode === MODE_1W_L || this.state.mode === MODE_1W_R || emergencyZero) {
       this.state.vx = 0.0;
       this.state.wz = 0.0;
     } else {
-      this.state.vx = Math.min(Math.max(vx, -0.75), 1.05);
-      this.state.wz = Math.min(Math.max(wz, -0.80), 0.80);
+      const tgtVx = Math.min(Math.max(vx, -0.95), 1.30);
+      const tgtWz = Math.min(Math.max(wz, -0.85), 0.85);
+      // Smooth physically-bounded acceleration/deceleration slew (anti-wheelie & crisp stop)
+      const accelVx = this.state.mode === MODE_4W ? 1.8 : 2.2;
+      const decelVx = 3.2;
+      const rateVx = Math.abs(tgtVx) < Math.abs(this.state.vx) ? decelVx : accelVx;
+      const maxDv = rateVx * dt;
+      const dv = tgtVx - this.state.vx;
+      this.state.vx += Math.max(-maxDv, Math.min(maxDv, dv));
+      if (Math.abs(tgtVx) < 1e-3 && Math.abs(this.state.vx) < 0.015) this.state.vx = 0.0;
+
+      const rateWz = Math.abs(tgtWz) < Math.abs(this.state.wz) ? 4.5 : 3.2;
+      const maxDw = rateWz * dt;
+      const dw = tgtWz - this.state.wz;
+      this.state.wz += Math.max(-maxDw, Math.min(maxDw, dw));
+      if (Math.abs(tgtWz) < 1e-3 && Math.abs(this.state.wz) < 0.015) this.state.wz = 0.0;
     }
     return this.state;
   }

@@ -25,7 +25,10 @@ from mjlab.tasks.gensong_omni.config.env_cfgs import (
   gensong_omni_flat_env_cfg,
 )
 from mjlab.tasks.gensong_omni.config.rl_cfg import gensong_omni_ppo_runner_cfg
-from mjlab.tasks.gensong_omni.mdp.symmetry import gensong_omni_symmetry_augmentation
+from mjlab.tasks.gensong_omni.mdp.symmetry import (
+  gensong_omni_symmetry_augmentation,
+  remap_legacy_v8_checkpoint,
+)
 from mjlab.utils.os import dump_yaml
 from mjlab.utils.torch import configure_torch_backends
 
@@ -59,16 +62,16 @@ def build_stage_configs(stage: int, num_envs: int, max_iterations: int, run_name
     # Stage 3: Full Sim2Real DR (0.30-1.45 friction, 0-40ms delay, inertia/CoM, pushes) + polish.
     env_cfg = gensong_omni_env_cfg(play=False, enable_full_dr=True)
     env_cfg.scene.num_envs = num_envs
-    # Tighten smoothness, heading & orientation stability for Sim2Real polish.
-    env_cfg.rewards["upright_orientation"].weight = -14.0
-    env_cfg.rewards["ang_vel_xy_l2"].weight = -0.90
+    # Tighten smoothness, heading, symmetry & orientation stability for Sim2Real polish.
+    env_cfg.rewards["upright_orientation"].weight = -14.5
+    env_cfg.rewards["ang_vel_xy_l2"].weight = -0.95
     env_cfg.rewards["ang_vel_z_err_l2"].weight = -1.10
     env_cfg.rewards["action_rate_l2"].weight = -0.12
     env_cfg.rewards["action_smoothness"].weight = -0.04
     rl_cfg.algorithm.learning_rate = 1.5e-4
     rl_cfg.algorithm.entropy_coef = 0.0003
     rl_cfg.algorithm.desired_kl = 0.008
-    mirror_coeff = 1.2
+    mirror_coeff = 1.5
   else:
     raise ValueError(f"Unsupported stage {stage}; expected 1, 2, or 3.")
 
@@ -83,7 +86,28 @@ def main() -> None:
   parser.add_argument("--save-interval", type=int, default=200)
   parser.add_argument("--run-name", type=str, default="")
   parser.add_argument("--init-ckpt", type=str, default="")
+  parser.add_argument(
+    "--remap-legacy-action-order",
+    action="store_true",
+    help="Losslessly permute v8 legacy action/last_action weights into GENSONG_OMNI_POS_JOINTS order.",
+  )
   parser.add_argument("--reheat-std", type=float, default=0.0)
+  parser.add_argument(
+    "--max-std",
+    type=float,
+    default=0.0,
+    help="Optional upper clamp on initial actor action std_param for low-noise polish.",
+  )
+  parser.add_argument(
+    "--wheel-max-std",
+    type=float,
+    default=0.0,
+    help="Optional upper clamp on the last 2 wheel velocity std_param dims.",
+  )
+  parser.add_argument("--lr", type=float, default=0.0, help="Optional learning rate override.")
+  parser.add_argument(
+    "--entropy-coef", type=float, default=-1.0, help="Optional entropy_coef override."
+  )
   parser.add_argument("--init-terrain-level", type=int, default=-1)
   parser.add_argument("--device", type=str, default="cuda:0")
   args = parser.parse_args()
@@ -98,6 +122,10 @@ def main() -> None:
     max_iterations=args.max_iterations,
     run_name=run_name,
   )
+  if args.lr > 0.0:
+    rl_cfg.algorithm.learning_rate = args.lr
+  if args.entropy_coef >= 0.0:
+    rl_cfg.algorithm.entropy_coef = args.entropy_coef
   if args.init_terrain_level >= 0 and env_cfg.scene.terrain is not None:
     env_cfg.scene.terrain.max_init_terrain_level = args.init_terrain_level
   rl_cfg.save_interval = args.save_interval
@@ -135,17 +163,36 @@ def main() -> None:
     ckpt_path = Path(args.init_ckpt)
     if not ckpt_path.exists():
       raise FileNotFoundError(f"Init checkpoint not found: {ckpt_path}")
+    load_target = ckpt_path
+    tmp_remapped: Path | None = None
+    if args.remap_legacy_action_order:
+      raw_ckpt = torch.load(str(ckpt_path), map_location="cpu", weights_only=False)
+      remapped_ckpt = remap_legacy_v8_checkpoint(raw_ckpt)
+      tmp_remapped = log_dir / "_remapped_init_ckpt.pt"
+      torch.save(remapped_ckpt, str(tmp_remapped))
+      load_target = tmp_remapped
+      print(
+        f"[INFO] Remapped legacy v8 action/last_action channels from {ckpt_path}",
+        flush=True,
+      )
     runner.load(
-      str(ckpt_path),
+      str(load_target),
       load_cfg={"actor": True, "critic": True},
       strict=True,
       map_location=args.device,
     )
-    if args.reheat_std > 0.0:
+    if tmp_remapped is not None and tmp_remapped.exists():
+      tmp_remapped.unlink()
+    if args.reheat_std > 0.0 or args.max_std > 0.0 or args.wheel_max_std > 0.0:
       with torch.no_grad():
         dist = getattr(runner.alg.actor, "distribution", None)
         if dist is not None and hasattr(dist, "std_param"):
-          dist.std_param.clamp_(min=args.reheat_std)
+          if args.reheat_std > 0.0:
+            dist.std_param.clamp_(min=args.reheat_std)
+          if args.max_std > 0.0:
+            dist.std_param.clamp_(max=args.max_std)
+          if args.wheel_max_std > 0.0:
+            dist.std_param[-2:].clamp_(max=args.wheel_max_std)
     runner.current_learning_iteration = 0
     print(f"[INFO] Warm-started from {ckpt_path}", flush=True)
 

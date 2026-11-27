@@ -541,22 +541,13 @@ export class OmniController {
     for (let i = 0; i < 23; i++) {
       data.ctrl[cfg.pos_act_ids[i]] = posTargets[i];
     }
-    // Write 2 primary wheel velocity actuators
-    // In statically-stable 4W mode with zero command and low residual speed, engage soft
-    // electronic parking brake so the chassis holds rock-still (0.00 m/s) with zero creep.
-    const engage4wBrake =
-      cmdState.mode === MODE_4W &&
-      Math.abs(cmdVx) < 0.01 &&
-      Math.abs(cmdState.wz) < 0.01 &&
-      Math.abs(this.lastVxActual) < 0.15;
+    // Write 2 primary wheel velocity actuators directly from RL policy (no hard speed hack).
     for (let i = 0; i < 2; i++) {
-      const wCmd = engage4wBrake
-        ? 0.0
-        : clamp(
-            this.lastAction[23 + i] * cfg.action_vel_scale,
-            -cfg.action_vel_clip,
-            cfg.action_vel_clip
-          );
+      const wCmd = clamp(
+        this.lastAction[23 + i] * cfg.action_vel_scale,
+        -cfg.action_vel_clip,
+        cfg.action_vel_clip
+      );
       data.ctrl[cfg.wheel_act_ids[i]] = wCmd;
     }
 

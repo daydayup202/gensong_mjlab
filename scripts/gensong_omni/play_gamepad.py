@@ -292,15 +292,33 @@ class OmniGamepadPolicy:
       # Continuous sticks: axis 1 = Left Stick Y (up is -1), axis 3 = Right Stick X (right is +1)
       ly = _apply_deadzone(-self.gamepad.axes.get(1, 0.0))
       rx = _apply_deadzone(-self.gamepad.axes.get(3, self.gamepad.axes.get(2, 0.0)))
+      dt = 0.02
       if self.mode == MODE_4W:
-        self.vx = ly * 0.90
-        self.wz = rx * 0.60
+        tgt_vx = ly * 0.90
+        tgt_wz = rx * 0.60
+        accel_x = 1.8
       elif self.mode == MODE_2W:
-        self.vx = ly * 1.00
-        self.wz = rx * 0.80
+        tgt_vx = ly * 1.00
+        tgt_wz = rx * 0.80
+        accel_x = 2.2
       else:
         self.vx = 0.0
         self.wz = 0.0
+        tgt_vx = 0.0
+        tgt_wz = 0.0
+        accel_x = 3.0
+
+      if self.mode in (MODE_4W, MODE_2W):
+        rate_x = 3.2 if abs(tgt_vx) < abs(self.vx) else accel_x
+        dv = max(-rate_x * dt, min(rate_x * dt, tgt_vx - self.vx))
+        self.vx += dv
+        if abs(tgt_vx) < 1e-3 and abs(self.vx) < 0.015:
+          self.vx = 0.0
+        rate_w = 4.5 if abs(tgt_wz) < abs(self.wz) else 3.2
+        dw = max(-rate_w * dt, min(rate_w * dt, tgt_wz - self.wz))
+        self.wz += dw
+        if abs(tgt_wz) < 1e-3 and abs(self.wz) < 0.015:
+          self.wz = 0.0
 
       # Height control via D-Pad Y (axis 7: up=-1, down=+1) or LB(4)/RB(5)
       dpad_y = self.gamepad.axes.get(7, 0.0)

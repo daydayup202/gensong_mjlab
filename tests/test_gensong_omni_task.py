@@ -13,6 +13,7 @@ from conftest import get_test_device
 
 from mjlab.asset_zoo.robots import get_gensong_gs_omni_robot_cfg
 from mjlab.asset_zoo.robots.gensong_gs.gensong_constants import (
+  GENSONG_ALL_WHEEL_BODIES,
   GENSONG_OMNI_POS_JOINTS,
   GENSONG_WHEEL_1_JOINTS,
 )
@@ -28,9 +29,12 @@ from mjlab.tasks.gensong_omni.mdp.commands import (
   OmniModeCommand,
   OmniVelocityCommand,
 )
+from mjlab.tasks.gensong_omni.mdp.observations import _contact_body_indices_ordered
 from mjlab.tasks.gensong_omni.mdp.symmetry import (
+  build_flat_actor_mirror_index_and_sign,
   gensong_omni_symmetry_augmentation,
   mirror_actions,
+  mirror_flat_actor_obs,
   mirror_obs_td,
 )
 from mjlab.tasks.registry import list_tasks, load_env_cfg
@@ -113,6 +117,27 @@ def test_gensong_omni_env_modes_and_symmetry_involution() -> None:
       try:
         obs, _ = env.reset()
         assert env.action_manager.total_action_dim == 25
+        # Verify position action target order strictly matches GENSONG_OMNI_POS_JOINTS!
+        pos_term = env.action_manager.get_term("joint_pos")
+        assert tuple(pos_term.target_names) == GENSONG_OMNI_POS_JOINTS
+
+        # Verify ordered wheel contact slots strictly match (w1_L, w1_R, w2_L, w2_R)!
+        csensor = env.scene["contact_forces"]
+        sel_wheels = _contact_body_indices_ordered(csensor, GENSONG_ALL_WHEEL_BODIES)
+        primary_names = []
+        for slot in csensor._slots:
+          if slot.primary_name not in primary_names:
+            primary_names.append(slot.primary_name)
+        assert tuple(primary_names[i] for i in sel_wheels) == GENSONG_ALL_WHEEL_BODIES
+
+        # Verify flat 577D gather/sign mirror tables match mirror_flat_actor_obs 1:1.
+        obs_perm, obs_sign, act_perm, act_sign = build_flat_actor_mirror_index_and_sign(device)
+        rnd577 = torch.randn((4, 577), device=device)
+        assert torch.allclose(
+          rnd577[:, obs_perm] * obs_sign, mirror_flat_actor_obs(rnd577), atol=1e-6
+        )
+        rnd25 = torch.randn((4, 25), device=device)
+        assert torch.allclose(rnd25[:, act_perm] * act_sign, mirror_actions(rnd25), atol=1e-6)
         obs_tensors = {k: v for k, v in obs.items() if isinstance(v, torch.Tensor)}
         assert obs_tensors["actor"].shape == (4, 79)
         assert obs_tensors["obsHistory"].shape == (4, 395)

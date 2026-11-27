@@ -159,6 +159,23 @@ class OmniWholeBodyPositionActionCfg(JointPositionActionCfg):
 class OmniWholeBodyPositionAction(JointPositionAction):
   cfg: OmniWholeBodyPositionActionCfg
 
+  def _find_targets(self, cfg) -> tuple[list[int], list[str]]:
+    """Resolve controlled position joints strictly preserving cfg.preserve_order."""
+    actuated_set: set[str] = set()
+    for act in self._entity._actuators:
+      actuated_set.update(act.target_names)
+    actuated_in_natural_order = [
+      name for name in self._entity.joint_names if name in actuated_set
+    ]
+    _, matched_names = self._entity.find_joints(
+      cfg.actuator_names,
+      joint_subset=actuated_in_natural_order,
+      preserve_order=cfg.preserve_order,
+    )
+    name_to_entity_idx = {name: i for i, name in enumerate(self._entity.joint_names)}
+    joint_ids = [name_to_entity_idx[name] for name in matched_names]
+    return joint_ids, matched_names
+
   def __init__(self, cfg: OmniWholeBodyPositionActionCfg, env: ManagerBasedRlEnv):
     super().__init__(cfg=cfg, env=env)
     self._target_names_tuple = tuple(self._target_names)

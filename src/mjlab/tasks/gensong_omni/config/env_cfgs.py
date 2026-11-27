@@ -47,12 +47,14 @@ from mjlab.sim import MujocoCfg, SimulationCfg
 from mjlab.tasks.gensong_omni import mdp
 from mjlab.terrains import TerrainEntityCfg, TerrainGeneratorCfg
 from mjlab.terrains.config import (
+  discrete_obstacles,
   flat,
   hf_pyramid_slope,
   hf_pyramid_slope_inv,
   pyramid_stairs,
   pyramid_stairs_inv,
   random_rough,
+  wave_terrain,
 )
 from mjlab.utils.noise import UniformNoiseCfg as Unoise
 from mjlab.viewer import ViewerConfig
@@ -85,21 +87,23 @@ _HIP_ROLL_YAW_JOINTS = (
 _HEAD_JOINTS = ("joint_head",)
 _WAIST_JOINTS = ("joint_waist1", "joint_waist2")
 
-# 6-column multi-terrain curriculum suite:
+# 8-column multi-terrain curriculum suite:
 #   - flat:         4W + 2W + 1W-L/1W-R + variable height + live switching
-#   - random_rough: 4W + 2W + variable height + live 4W<->2W switching
-#   - slope_up:     4W + 2W + variable height + live 4W<->2W switching
-#   - slope_down:   4W + 2W + variable height + live 4W<->2W switching
+#   - random_rough: 4W + 2W + variable height + live 4W<->2W switching (smooth bumps)
+#   - slope_up:     4W + 2W uphill ramps up to ~17 deg + hill-hold
+#   - slope_down:   4W + 2W downhill ramps up to ~16 deg
 #   - stairs_up:    2W staggered climbing (4-15 cm)
 #   - stairs_down:  2W staggered descent  (4-14 cm)
+#   - cobble_rough: 4W + 2W discrete vertical-step cobblestones (1.0-4.2 cm, matching web park/slopes)
+#   - wave_crests:  4W + 2W continuous uphill->convex crest->downhill waves (ramp crest traversal)
 GENSONG_OMNI_TERRAINS_CFG = TerrainGeneratorCfg(
   size=(10.0, 10.0),
   border_width=15.0,
   num_rows=10,
-  num_cols=6,
+  num_cols=8,
   curriculum=True,
   sub_terrains={
-    "flat": flat(proportion=0.22),
+    "flat": flat(proportion=0.18),
     "random_rough": random_rough(
       proportion=0.13,
       noise_range=(0.01, 0.045),
@@ -107,30 +111,44 @@ GENSONG_OMNI_TERRAINS_CFG = TerrainGeneratorCfg(
       border_width=0.5,
     ),
     "slope_up": hf_pyramid_slope_inv(
-      proportion=0.11,
-      slope_range=(0.05, 0.28),
+      proportion=0.10,
+      slope_range=(0.06, 0.30),
       platform_width=2.0,
       border_width=0.5,
     ),
     "slope_down": hf_pyramid_slope(
-      proportion=0.10,
-      slope_range=(0.05, 0.26),
+      proportion=0.08,
+      slope_range=(0.06, 0.28),
       platform_width=2.0,
       border_width=0.5,
     ),
     "stairs_up": pyramid_stairs_inv(
-      proportion=0.32,
+      proportion=0.20,
       step_height_range=(0.04, 0.15),
       step_width=0.34,
       platform_width=1.4,
       border_width=0.6,
     ),
     "stairs_down": pyramid_stairs(
-      proportion=0.12,
+      proportion=0.08,
       step_height_range=(0.04, 0.14),
       step_width=0.34,
       platform_width=1.4,
       border_width=0.6,
+    ),
+    "cobble_rough": discrete_obstacles(
+      proportion=0.12,
+      obstacle_width_range=(0.35, 0.70),
+      obstacle_height_range=(0.012, 0.044),
+      num_obstacles=55,
+      platform_width=1.4,
+      border_width=0.5,
+    ),
+    "wave_crests": wave_terrain(
+      proportion=0.11,
+      amplitude_range=(0.06, 0.26),
+      num_waves=3,
+      border_width=0.5,
     ),
   },
   add_lights=True,
@@ -406,11 +424,11 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
       mode_command_name="omni_mode",
       heading_command=False,
       heading_control_stiffness=1.0,
-      rel_standing_envs=0.25,
+      rel_standing_envs=0.28,
       rel_forward_envs=0.25,
       rel_heading_envs=0.0,
       debug_vis=True,
-      resampling_time_range=(4.0, 10.0),
+      resampling_time_range=(2.5, 6.5),
       ranges=mdp.OmniVelocityCommandCfg.Ranges(
         lin_vel_x=(-0.7, 0.9),
         lin_vel_y=(0.0, 0.0),
@@ -421,6 +439,9 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
       wz_range_4w=(-0.6, 0.6),
       vx_range_stair=(-0.45, 0.85),
       wz_range_stair=(-0.45, 0.45),
+      stop_after_move_prob=0.38,
+      move_after_stop_prob=0.80,
+      slew_prob=0.45,
       viz=mdp.OmniVelocityCommandCfg.VizCfg(z_offset=1.2, scale=0.5),
     ),
   }
@@ -645,14 +666,29 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     ),
     "standstill_vel_lock": RewardTermCfg(
       func=mdp.standstill_vel_lock_exp,
-      weight=9.0,
+      weight=12.0,
       params={
         "wheel_cfg": wheel1_joint_cfg,
         "command_name": "base_velocity",
         "mode_command_name": "omni_mode",
-        "std_lin": 0.14,
-        "std_yaw": 0.16,
-        "std_wheel": 2.5,
+        "std_lin": 0.035,
+        "std_yaw": 0.055,
+        "std_wheel": 0.50,
+        "capture_std_lin": 0.30,
+        "capture_std_yaw": 0.32,
+        "capture_std_wheel": 4.5,
+      },
+    ),
+    "standstill_pos_lock": RewardTermCfg(
+      func=mdp.StandstillPositionLockPenalty,
+      weight=-12.0,
+      params={
+        "command_name": "base_velocity",
+        "mode_command_name": "omni_mode",
+        "lock_delay_s": 0.85,
+        "lock_speed_thresh": 0.065,
+        "sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
       },
     ),
     "sustained_yaw_drift": RewardTermCfg(
@@ -700,13 +736,13 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     ),
     "upright_orientation": RewardTermCfg(
       func=mdp.omni_upright_orientation_l2,
-      weight=-12.0,
+      weight=-14.0,
       params={
         "mode_command_name": "omni_mode",
         "stair_pitch_free": 0.10,
-        "stair_roll_free": 0.03,
+        "stair_roll_free": 0.04,
         "one_wheel_roll_free": 0.14,
-        "roll_weight": 2.5,
+        "roll_weight": 3.0,
         "sensor_name": "terrain_scan",
         "grid_shape": _SCAN_GRID_SHAPE,
       },
@@ -772,11 +808,27 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     ),
     "head_waist_reg": RewardTermCfg(
       func=mdp.omni_head_waist_reg_l2,
-      weight=-0.35,
+      weight=-2.5,
       params={
         "head_cfg": head_cfg,
         "waist_cfg": waist_cfg,
         "mode_command_name": "omni_mode",
+        "sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
+      },
+    ),
+    "whole_body_symmetry": RewardTermCfg(
+      func=mdp.whole_body_symmetry_penalty,
+      weight=-5.0,
+      params={
+        "leg_cfg": leg_1_4_cfg,
+        "head_cfg": head_cfg,
+        "waist_cfg": waist_cfg,
+        "wheel1_body_cfg": wheel1_body_cfg,
+        "command_name": "base_velocity",
+        "mode_command_name": "omni_mode",
+        "sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
       },
     ),
     "wheel_lateral_span": RewardTermCfg(
@@ -813,34 +865,90 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     "aux_link_mode_track": RewardTermCfg(
       func=mdp.aux_link_mode_tracking,
       weight=3.0,
-      params={"asset_cfg": aux_link_cfg, "mode_command_name": "omni_mode", "std": 0.18},
+      params={
+        "asset_cfg": aux_link_cfg,
+        "mode_command_name": "omni_mode",
+        "std": 0.18,
+        "rough_extra_std": 0.16,
+        "sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
+      },
     ),
     "aux_link_parallel_pen": RewardTermCfg(
       func=mdp.aux_link_parallel_penalty_2w_1w,
       weight=-3.5,
       params={"asset_cfg": aux_link_cfg, "mode_command_name": "omni_mode", "grace_s": 0.65},
     ),
-    # 4W mode (flat, rough, slope_up, slope_down)
+    # 4W mode (flat, rough, cobblestones, wave crests, slope_up, slope_down)
     "four_wheel_preload": RewardTermCfg(
       func=mdp.four_wheel_all_grounded_preload,
-      weight=4.5,
+      weight=6.0,
       params={
         "sensor_name": "contact_forces",
+        "scan_sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
         "mode_command_name": "omni_mode",
-        "min_front_force_n": 12.0,
-        "min_rear_force_n": 20.0,
-        "grace_s": 0.70,
+        "min_front_force_n": 20.0,
+        "min_rear_force_n": 70.0,
+        "grace_s": 0.65,
+      },
+    ),
+    "four_wheel_rear_liftoff": RewardTermCfg(
+      func=mdp.four_wheel_rear_liftoff_penalty,
+      weight=-14.0,
+      params={
+        "contact_sensor_name": "contact_forces",
+        "height_sensor_name": "wheel_height_scan",
+        "mode_command_name": "omni_mode",
+        "min_rear_force_n": 55.0,
+        "grace_s": 0.50,
+      },
+    ),
+    "four_wheel_front_liftoff": RewardTermCfg(
+      func=mdp.four_wheel_front_liftoff_penalty,
+      weight=-11.5,
+      params={
+        "contact_sensor_name": "contact_forces",
+        "height_sensor_name": "wheel_height_scan",
+        "scan_sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
+        "command_name": "base_velocity",
+        "mode_command_name": "omni_mode",
+        "min_front_force_n": 18.0,
+        "grace_s": 0.55,
+      },
+    ),
+    "four_wheel_sagittal_reg": RewardTermCfg(
+      func=mdp.four_wheel_sagittal_pose_reg,
+      weight=-3.5,
+      params={
+        "asset_cfg": sagittal_2w_cfg,
+        "mode_command_name": "omni_mode",
+        "scan_sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
+        "ref_indices": (15, 16, 20, 21),
+        "grace_s": 0.60,
       },
     ),
     "four_wheel_parallel_x": RewardTermCfg(
       func=mdp.four_wheel_parallel_x_penalty,
       weight=-8.0,
-      params={"asset_cfg": wheel1_body_cfg, "mode_command_name": "omni_mode"},
+      params={
+        "asset_cfg": wheel1_body_cfg,
+        "mode_command_name": "omni_mode",
+        "sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
+      },
     ),
     "four_wheel_leg_symmetry": RewardTermCfg(
       func=mdp.four_wheel_leg_symmetry_penalty,
       weight=-2.5,
-      params={"asset_cfg": sagittal_4w_cfg, "mode_command_name": "omni_mode"},
+      params={
+        "asset_cfg": sagittal_4w_cfg,
+        "mode_command_name": "omni_mode",
+        "sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
+      },
     ),
     # 2W normal ground (parallel legs + wheel-dominant drive)
     "two_wheel_ground_parallel_x": RewardTermCfg(
@@ -887,7 +995,7 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     ),
     "ground_wheel_drive_align": RewardTermCfg(
       func=mdp.ground_wheel_drive_alignment,
-      weight=1.5,
+      weight=2.2,
       params={
         "asset_cfg": wheel1_joint_cfg,
         "command_name": "base_velocity",
@@ -970,7 +1078,7 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     ),
     "stair_forward_progress": RewardTermCfg(
       func=mdp.stair_forward_progress,
-      weight=6.0,
+      weight=7.5,
       params={
         "command_name": "base_velocity",
         "mode_command_name": "omni_mode",
@@ -980,7 +1088,7 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     ),
     "stair_upward_climb_vel": RewardTermCfg(
       func=mdp.stair_upward_climb_vel,
-      weight=13.0,
+      weight=15.0,
       params={
         "command_name": "base_velocity",
         "mode_command_name": "omni_mode",
@@ -1043,11 +1151,13 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     # Safety, smoothness & regularization
     "stand_still": RewardTermCfg(
       func=mdp.stand_still_penalty,
-      weight=-8.0,
+      weight=-8.5,
       params={
         "command_name": "base_velocity",
         "mode_command_name": "omni_mode",
         "wheel_cfg": wheel1_joint_cfg,
+        "sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
       },
     ),
     "ang_vel_xy_l2": RewardTermCfg(func=mdp.ang_vel_xy_l2, weight=-0.70),
@@ -1215,7 +1325,7 @@ def gensong_omni_env_cfg(
     ):
       cfg.scene.terrain.terrain_generator.curriculum = False
       cfg.scene.terrain.terrain_generator.num_rows = 5
-      cfg.scene.terrain.terrain_generator.num_cols = 6
+      cfg.scene.terrain.terrain_generator.num_cols = 8
       cfg.scene.terrain.terrain_generator.border_width = 8.0
   return cfg
 

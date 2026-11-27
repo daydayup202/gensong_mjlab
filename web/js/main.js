@@ -5,9 +5,9 @@
 import loadMujoco from "https://cdn.jsdelivr.net/npm/mujoco-js@0.0.7/dist/mujoco_wasm.js";
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.min.mjs";
 
-import { InputManager } from "./gamepad.js";
-import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W, OmniController } from "./omni_controller.js";
-import { MujocoRenderer } from "./renderer.js";
+import { InputManager } from "./gamepad.js?v=12c3";
+import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W, OmniController } from "./omni_controller.js?v=12c3";
+import { MujocoRenderer } from "./renderer.js?v=12c3";
 
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/";
 ort.env.wasm.numThreads = 1; // Single-thread WASM works everywhere without COOP/COEP headers!
@@ -27,7 +27,7 @@ function setLoading(pct, msg) {
 }
 
 async function fetchUint8Array(url) {
-  const resp = await fetch(url);
+  const resp = await fetch(url, { cache: "no-store" });
   if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${url}`);
   return new Uint8Array(await resp.arrayBuffer());
 }
@@ -35,7 +35,7 @@ async function fetchUint8Array(url) {
 async function main() {
   try {
     setLoading(5, "加载机器人与策略配置 (web_config.json)...");
-    const cfgResp = await fetch("./assets/web_config.json");
+    const cfgResp = await fetch("./assets/web_config.json", { cache: "no-store" });
     if (!cfgResp.ok) throw new Error(`Failed to load web_config.json (${cfgResp.status})`);
     const cfg = await cfgResp.json();
 
@@ -72,7 +72,7 @@ async function main() {
       })
     );
 
-    setLoading(75, "加载 Stage 3 v8 统一全身 RL 策略 (ONNX 2.8 MB)...");
+    setLoading(75, "加载 Stage 3 v12c 统一全身 RL 策略 (ONNX 2.8 MB)...");
     const policyBytes = await fetchUint8Array("./assets/policy.onnx");
     const session = await ort.InferenceSession.create(policyBytes, {
       executionProviders: ["wasm"],
@@ -115,12 +115,39 @@ async function main() {
       renderer.snapCameraToRobot(data);
     }
 
+    const CAMERA_MODES = [
+      { id: "chase", label: "追尾跟随", tip: "视角跟随位置与车头转向 (按 V 切换，按 C 回正)" },
+      { id: "position", label: "位置跟随", tip: "仅跟随机器人位移，不自动旋转视角 (按 V 切换)" },
+      { id: "free", label: "自由视角", tip: "关闭自动跟随，完全手动轨道视角 (按 V 切换)" },
+    ];
+    let camModeIdx = 0;
+
+    function applyCameraMode(idx) {
+      camModeIdx = ((idx % CAMERA_MODES.length) + CAMERA_MODES.length) % CAMERA_MODES.length;
+      const cm = CAMERA_MODES[camModeIdx];
+      renderer.setCameraMode(cm.id);
+      const chk = $("chk-follow-cam");
+      chk.checked = cm.id !== "free";
+      const btn = $("btn-toggle-cam");
+      btn.classList.toggle("is-on", cm.id !== "free");
+      btn.setAttribute("aria-pressed", String(cm.id !== "free"));
+      btn.title = cm.tip;
+      const lbl = $("cam-mode-label");
+      if (lbl) lbl.textContent = cm.label;
+    }
+
     const input = new InputManager(cfg, {
       onReset: () => {
         if (model && data) {
           controller.resetRobot(mujoco, model, data, input.state.mode);
           renderer.snapCameraToRobot(data);
         }
+      },
+      onRecenter: () => {
+        if (data) renderer.snapCameraToRobot(data);
+      },
+      onCycleCamera: () => {
+        applyCameraMode(camModeIdx + 1);
       },
       onStateChange: (st) => syncHudFromState(st),
     });
@@ -141,6 +168,16 @@ async function main() {
       $("height-max-label").textContent = `${hi.toFixed(2)} m`;
       $("chk-stair-override").checked = st.stairOverride;
       $("btn-stair-override").setAttribute("aria-pressed", String(st.stairOverride));
+      syncBoostChip(st);
+    }
+
+    function syncBoostChip(st) {
+      const chip = $("btn-boost");
+      const text = $("boost-chip-text");
+      if (!chip || !text) return;
+      chip.setAttribute("aria-pressed", String(Boolean(st.boost)));
+      chip.classList.toggle("state-manual", Boolean(st.boost));
+      text.textContent = st.boostLocked ? "高速锁" : st.boost ? "加速中" : "加速";
     }
 
     // Bind Terrain Tabs
@@ -173,14 +210,11 @@ async function main() {
       btn.setAttribute("aria-pressed", String(chk.checked));
     });
 
-    $("btn-toggle-cam").addEventListener("click", () => {
-      const chk = $("chk-follow-cam");
-      chk.checked = !chk.checked;
-      renderer.followCamera = chk.checked;
-      const btn = $("btn-toggle-cam");
-      btn.classList.toggle("is-on", chk.checked);
-      btn.setAttribute("aria-pressed", String(chk.checked));
+    $("btn-toggle-cam").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      applyCameraMode(camModeIdx + 1);
     });
+    applyCameraMode(0);
 
     const helpPop = $("help-popover");
     $("btn-help").addEventListener("click", () => {
@@ -208,6 +242,11 @@ async function main() {
 
     $("btn-stair-override").addEventListener("click", () => {
       input.toggleStairOverride();
+    });
+
+    $("btn-boost").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      input.toggleBoost();
     });
 
     $("height-slider").addEventListener("input", (e) => {
@@ -318,6 +357,7 @@ async function main() {
       }
 
       // Live velocity command vector scope (-wz -> X right, +vx -> Y up)
+      syncBoostChip(st);
       const normX = Math.max(-1, Math.min(1, -st.wz / 0.8));
       const normY = Math.max(-1, Math.min(1, -st.vx / 1.0));
       $("scope-dot").style.transform = `translate(${(normX * 18).toFixed(1)}px, ${(normY * 18).toFixed(1)}px)`;

@@ -280,7 +280,12 @@ class OmniModeCommand(CommandTerm):
     return clamp_height_for_mode(mode_idx, h, stair_mask=stair_mask)
 
   def _resample_command(self, env_ids: torch.Tensor) -> None:
-    if self.manual_control or len(env_ids) == 0:
+    if len(env_ids) == 0:
+      return
+    if self.manual_control:
+      is_rst = self.command_counter[env_ids] == 0
+      if is_rst.any():
+        self.mode_elapsed[env_ids[is_rst]] = 10.0
       return
     is_reset = self.command_counter[env_ids] == 0
     stair_mask = _terrain_is_stair_mask(self._env, env_ids)
@@ -397,6 +402,10 @@ class OmniVelocityCommand(UniformVelocityCommand):
   - In 1W-L / 1W-R: forces [vx, vy, wz] == [0, 0, 0] (stationary balance only).
   - In 4W: clamps wz to [-max_wz_4w, max_wz_4w] and vx to [-max_vx_4w, max_vx_4w].
   - On stair patches: caps forward/backward speed into safe climbing band.
+  - Tracks ``cmd_zero_elapsed`` (seconds continuously at zero command) for crisp
+    dynamic-to-zero braking & standstill position locking.
+  - Practises frequent ``move -> stop -> move`` transitions and mixed step/slewed
+    acceleration profiles during training.
   - Supports external manual override from gamepad/keyboard.
   """
 
@@ -405,6 +414,15 @@ class OmniVelocityCommand(UniformVelocityCommand):
   def __init__(self, cfg: OmniVelocityCommandCfg, env: ManagerBasedRlEnv):
     super().__init__(cfg, env)
     self.manual_control = False
+    self.cmd_zero_elapsed = torch.full(
+      (self.num_envs,), 5.0, device=self.device, dtype=torch.float32
+    )
+    self._target_vel_b = torch.zeros(
+      (self.num_envs, 3), device=self.device, dtype=torch.float32
+    )
+    self._use_slew_env = torch.zeros(
+      self.num_envs, device=self.device, dtype=torch.bool
+    )
 
   def set_manual_velocity(
     self,
@@ -418,11 +436,15 @@ class OmniVelocityCommand(UniformVelocityCommand):
     self.vel_command_b[env_ids, 0] = float(vx)
     self.vel_command_b[env_ids, 1] = 0.0
     self.vel_command_b[env_ids, 2] = float(wz)
+    self._target_vel_b[env_ids] = self.vel_command_b[env_ids]
+    self._use_slew_env[env_ids] = False
     self.is_standing_env[env_ids] = False
     self.time_left[env_ids] = 1.0e8
+    if abs(float(vx)) >= 0.04 or abs(float(wz)) >= 0.04:
+      self.cmd_zero_elapsed[env_ids] = 0.0
     self._apply_mode_constraints(env_ids)
 
-  def _apply_mode_constraints(self, env_ids: torch.Tensor) -> None:
+  def _apply_mode_constraints_to(self, buf: torch.Tensor, env_ids: torch.Tensor) -> None:
     if self.cfg.mode_command_name not in self._env.command_manager._terms:
       return
     mode_term = self._env.command_manager.get_term(self.cfg.mode_command_name)
@@ -432,20 +454,19 @@ class OmniVelocityCommand(UniformVelocityCommand):
     # 1W mode: strictly zero velocity (hold balance in place).
     is_1w = (mode_idx == MODE_1W_L) | (mode_idx == MODE_1W_R)
     if is_1w.any():
-      ids_1w = env_ids[is_1w]
-      self.vel_command_b[ids_1w] = 0.0
+      buf[env_ids[is_1w]] = 0.0
 
     # 4W mode: clamp vx/wz to safe 4W envelope.
     is_4w = mode_idx == MODE_4W
     if is_4w.any():
       ids_4w = env_ids[is_4w]
-      self.vel_command_b[ids_4w, 0] = torch.clamp(
-        self.vel_command_b[ids_4w, 0],
+      buf[ids_4w, 0] = torch.clamp(
+        buf[ids_4w, 0],
         self.cfg.vx_range_4w[0],
         self.cfg.vx_range_4w[1],
       )
-      self.vel_command_b[ids_4w, 2] = torch.clamp(
-        self.vel_command_b[ids_4w, 2],
+      buf[ids_4w, 2] = torch.clamp(
+        buf[ids_4w, 2],
         self.cfg.wz_range_4w[0],
         self.cfg.wz_range_4w[1],
       )
@@ -454,28 +475,77 @@ class OmniVelocityCommand(UniformVelocityCommand):
     stair_mask = _terrain_is_stair_mask(self._env, env_ids)
     if stair_mask.any():
       ids_st = env_ids[stair_mask]
-      self.vel_command_b[ids_st, 0] = torch.clamp(
-        self.vel_command_b[ids_st, 0],
+      buf[ids_st, 0] = torch.clamp(
+        buf[ids_st, 0],
         self.cfg.vx_range_stair[0],
         self.cfg.vx_range_stair[1],
       )
-      self.vel_command_b[ids_st, 2] = torch.clamp(
-        self.vel_command_b[ids_st, 2],
+      buf[ids_st, 2] = torch.clamp(
+        buf[ids_st, 2],
         self.cfg.wz_range_stair[0],
         self.cfg.wz_range_stair[1],
       )
 
     # Always keep vy = 0 (differential drive).
-    self.vel_command_b[env_ids, 1] = 0.0
+    buf[env_ids, 1] = 0.0
+
+  def _apply_mode_constraints(self, env_ids: torch.Tensor) -> None:
+    self._apply_mode_constraints_to(self.vel_command_b, env_ids)
 
   def _resample_command(self, env_ids: torch.Tensor) -> None:
-    if self.manual_control or len(env_ids) == 0:
+    if len(env_ids) == 0:
       return
+    if self.manual_control:
+      is_rst = self.command_counter[env_ids] == 0
+      if is_rst.any():
+        self.cmd_zero_elapsed[env_ids[is_rst]] = 5.0
+      return
+    is_reset = self.command_counter[env_ids] == 0
+    prev_speed = torch.norm(self.vel_command_b[env_ids, :2], dim=1) + torch.abs(
+      self.vel_command_b[env_ids, 2]
+    )
+    was_moving = (~is_reset) & (prev_speed > 0.08)
+    was_stopped = (~is_reset) & (~was_moving)
+
     super()._resample_command(env_ids)
+
+    # Explicitly exercise frequent move -> stop and stop -> move transitions!
+    if was_moving.any() and self.cfg.stop_after_move_prob > 0.0:
+      mv_ids = env_ids[was_moving]
+      force_stop = (
+        torch.rand(len(mv_ids), device=self.device) < self.cfg.stop_after_move_prob
+      )
+      self.is_standing_env[mv_ids] = torch.where(
+        force_stop, torch.ones_like(force_stop), self.is_standing_env[mv_ids]
+      )
+    if was_stopped.any() and self.cfg.move_after_stop_prob > 0.0:
+      st_prev_ids = env_ids[was_stopped]
+      force_move = (
+        torch.rand(len(st_prev_ids), device=self.device) < self.cfg.move_after_stop_prob
+      )
+      self.is_standing_env[st_prev_ids] = torch.where(
+        force_move, torch.zeros_like(force_move), self.is_standing_env[st_prev_ids]
+      )
+      # Ensure newly-moving envs don't accidentally sample near-zero velocity.
+      woke = st_prev_ids[force_move]
+      if len(woke) > 0:
+        tiny = (self.vel_command_b[woke, 0].abs() < 0.15) & (
+          self.vel_command_b[woke, 2].abs() < 0.15
+        )
+        if tiny.any():
+          t_woke = woke[tiny]
+          sgn = torch.where(
+            torch.rand(len(t_woke), device=self.device) < 0.7, 1.0, -1.0
+          )
+          self.vel_command_b[t_woke, 0] = sgn * (
+            0.30 + 0.45 * torch.rand(len(t_woke), device=self.device)
+          )
+
     # On stair patches, dedicate 55% of non-standing envs to crisp straight forward
-    # climb (wz=0) and 30% to forward climb with controlled turns so the policy masters
-    # straight stair heading, stair steering, and high-level terrain curriculum.
-    stair_mask = _terrain_is_stair_mask(self._env, env_ids) & (~self.is_standing_env[env_ids])
+    # climb (wz=0) and 30% to forward climb with controlled turns.
+    stair_mask = _terrain_is_stair_mask(self._env, env_ids) & (
+      ~self.is_standing_env[env_ids]
+    )
     if stair_mask.any():
       st_ids = env_ids[stair_mask]
       u = torch.rand(len(st_ids), device=self.device)
@@ -483,21 +553,85 @@ class OmniVelocityCommand(UniformVelocityCommand):
       turn_fwd = (u >= 0.55) & (u < 0.85)
       if straight.any():
         s_ids = st_ids[straight]
-        self.vel_command_b[s_ids, 0] = 0.35 + torch.rand(len(s_ids), device=self.device) * 0.45
+        self.vel_command_b[s_ids, 0] = (
+          0.35 + torch.rand(len(s_ids), device=self.device) * 0.45
+        )
         self.vel_command_b[s_ids, 2] = 0.0
       if turn_fwd.any():
         t_ids = st_ids[turn_fwd]
-        self.vel_command_b[t_ids, 0] = 0.35 + torch.rand(len(t_ids), device=self.device) * 0.40
+        self.vel_command_b[t_ids, 0] = (
+          0.35 + torch.rand(len(t_ids), device=self.device) * 0.40
+        )
         self.vel_command_b[t_ids, 2] = (
           torch.rand(len(t_ids), device=self.device) * 2.0 - 1.0
         ) * 0.38
+
+    # Zero out standing envs in target buffer as well.
+    stand_sel = self.is_standing_env[env_ids]
+    if stand_sel.any():
+      self.vel_command_b[env_ids[stand_sel]] = 0.0
+
     self._apply_mode_constraints(env_ids)
+    self._target_vel_b[env_ids] = self.vel_command_b[env_ids]
+
+    # Half of training envs slew commands smoothly (matching gamepad/keyboard ramp),
+    # while half apply instantaneous step commands so policy handles both cleanly.
+    use_slew = (~is_reset) & (
+      torch.rand(len(env_ids), device=self.device) < self.cfg.slew_prob
+    )
+    self._use_slew_env[env_ids] = use_slew
+
+    # Reset envs starting at zero command begin settled (cmd_zero_elapsed = 5.0s);
+    # mid-episode transitions to zero start at 0.0s!
+    if is_reset.any():
+      r_ids = env_ids[is_reset]
+      r_zero = (torch.norm(self.vel_command_b[r_ids, :2], dim=1) < 0.04) & (
+        torch.abs(self.vel_command_b[r_ids, 2]) < 0.04
+      )
+      self.cmd_zero_elapsed[r_ids] = torch.where(
+        r_zero,
+        torch.full((len(r_ids),), 5.0, device=self.device),
+        torch.zeros((len(r_ids),), device=self.device),
+      )
 
   def _update_command(self) -> None:
+    dt = self._env.step_dt
+    prev_cmd = self.vel_command_b.clone()
     if not self.manual_control:
       super()._update_command()
+      all_ids = torch.arange(self.num_envs, device=self.device)
+      self._apply_mode_constraints_to(self._target_vel_b, all_ids)
+      # For slewed envs, ramp prev_cmd toward _target_vel_b; others jump to vel_command_b.
+      if self._use_slew_env.any():
+        s_ids = self._use_slew_env.nonzero(as_tuple=False).squeeze(-1)
+        tgt = self._target_vel_b[s_ids]
+        cur = prev_cmd[s_ids]
+        # Use faster rate when decelerating toward zero than when accelerating.
+        decel_x = tgt[:, 0].abs() < cur[:, 0].abs()
+        rate_x = torch.where(
+          decel_x,
+          torch.full_like(cur[:, 0], self.cfg.slew_decel_lin),
+          torch.full_like(cur[:, 0], self.cfg.slew_accel_lin),
+        )
+        max_dx = rate_x * dt
+        max_dw = self.cfg.slew_ang * dt
+        new_vx = cur[:, 0] + torch.clamp(tgt[:, 0] - cur[:, 0], -max_dx, max_dx)
+        new_wz = cur[:, 2] + torch.clamp(tgt[:, 2] - cur[:, 2], -max_dw, max_dw)
+        self.vel_command_b[s_ids, 0] = new_vx
+        self.vel_command_b[s_ids, 1] = 0.0
+        self.vel_command_b[s_ids, 2] = new_wz
+
     all_ids = torch.arange(self.num_envs, device=self.device)
     self._apply_mode_constraints(all_ids)
+
+    is_zero = (torch.norm(self.vel_command_b[:, :2], dim=1) < 0.04) & (
+      torch.abs(self.vel_command_b[:, 2]) < 0.04
+    )
+    self.cmd_zero_elapsed = torch.where(
+      is_zero,
+      self.cmd_zero_elapsed + dt,
+      torch.zeros_like(self.cmd_zero_elapsed),
+    )
 
 
 @dataclass(kw_only=True)
@@ -509,6 +643,12 @@ class OmniVelocityCommandCfg(UniformVelocityCommandCfg):
   wz_range_4w: tuple[float, float] = (-0.6, 0.6)
   vx_range_stair: tuple[float, float] = (-0.45, 0.85)
   wz_range_stair: tuple[float, float] = (-0.5, 0.5)
+  stop_after_move_prob: float = 0.38
+  move_after_stop_prob: float = 0.80
+  slew_prob: float = 0.45
+  slew_accel_lin: float = 1.8
+  slew_decel_lin: float = 2.8
+  slew_ang: float = 3.2
 
   def build(self, env: ManagerBasedRlEnv) -> OmniVelocityCommand:
     return OmniVelocityCommand(self, env)

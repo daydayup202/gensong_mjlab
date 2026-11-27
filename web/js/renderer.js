@@ -104,7 +104,11 @@ export class MujocoRenderer {
     this.scene.add(this.rayPoints);
 
     this.followCamera = true;
-    this._lastTarget = new THREE.Vector3(0, 0, 1.0);
+    // Camera follow modes: "chase" (position + heading yaw), "position" (XYZ only), "free" (manual orbit)
+    this.cameraMode = "chase";
+    this._followAnchor = new THREE.Vector3(0, 0, 1.0);
+    this._followYaw = 0.0;
+    this._followInitialized = false;
     this._tmpMat4 = new THREE.Matrix4();
     this._floorTex = makeStudioFloorTexture();
 
@@ -303,20 +307,71 @@ export class MujocoRenderer {
       attr.needsUpdate = true;
     }
 
-    // Smooth camera follow (preserves user's orbit offset)
+    // True 100%-displacement smooth camera follow + optional heading-yaw chase rotation
     const rx = data.qpos[0], ry = data.qpos[1], rz = Math.max(data.qpos[2], 0.4);
-    if (this.followCamera) {
-      const dx = rx - this._lastTarget.x;
-      const dy = ry - this._lastTarget.y;
-      const dz = (rz - 0.34) - this._lastTarget.z;
-      this.camera.position.x += dx * 0.12;
-      this.camera.position.y += dy * 0.12;
-      this.camera.position.z += dz * 0.08;
-      this.controls.target.x += dx * 0.12;
-      this.controls.target.y += dy * 0.12;
-      this.controls.target.z += dz * 0.08;
-      this._lastTarget.set(rx, ry, rz - 0.34);
+    const qw = data.qpos[3], qx = data.qpos[4], qy = data.qpos[5], qz = data.qpos[6];
+    const yaw = Math.atan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz));
+    const desiredZ = rz - 0.30;
+
+    if (!this._followInitialized) {
+      this._followAnchor.set(rx, ry, desiredZ);
+      this._followYaw = yaw;
+      this._followInitialized = true;
     }
+
+    if (this.cameraMode !== "free") {
+      // Smoothly move anchor toward robot and apply the exact delta to both camera & orbit target
+      // so 100% of robot motion is tracked (zero drift-off-screen) while preserving user mouse orbit!
+      const prevX = this._followAnchor.x;
+      const prevY = this._followAnchor.y;
+      const prevZ = this._followAnchor.z;
+      const alphaPos = 0.18;
+      const alphaZ = 0.12;
+      this._followAnchor.x += (rx - prevX) * alphaPos;
+      this._followAnchor.y += (ry - prevY) * alphaPos;
+      this._followAnchor.z += (desiredZ - prevZ) * alphaZ;
+
+      const stepX = this._followAnchor.x - prevX;
+      const stepY = this._followAnchor.y - prevY;
+      const stepZ = this._followAnchor.z - prevZ;
+      this.camera.position.x += stepX;
+      this.camera.position.y += stepY;
+      this.camera.position.z += stepZ;
+      this.controls.target.x += stepX;
+      this.controls.target.y += stepY;
+      this.controls.target.z += stepZ;
+
+      if (this.cameraMode === "chase") {
+        // Rotate camera & look-ahead smoothly around the robot's vertical axis as the robot turns
+        let dYaw = yaw - this._followYaw;
+        while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+        while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+        const stepYaw = dYaw * 0.10;
+        this._followYaw += stepYaw;
+        if (Math.abs(stepYaw) > 1e-6) {
+          const c = Math.cos(stepYaw);
+          const s = Math.sin(stepYaw);
+          const ax = this._followAnchor.x;
+          const ay = this._followAnchor.y;
+
+          const cx = this.camera.position.x - ax;
+          const cy = this.camera.position.y - ay;
+          this.camera.position.x = ax + c * cx - s * cy;
+          this.camera.position.y = ay + s * cx + c * cy;
+
+          const tx = this.controls.target.x - ax;
+          const ty = this.controls.target.y - ay;
+          this.controls.target.x = ax + c * tx - s * ty;
+          this.controls.target.y = ay + s * tx + c * ty;
+        }
+      } else {
+        this._followYaw = yaw;
+      }
+    } else {
+      this._followAnchor.set(rx, ry, desiredZ);
+      this._followYaw = yaw;
+    }
+
     this.sunLight.position.set(rx + 7, ry - 9, rz + 15);
     this.sunLight.target.position.set(rx, ry, rz);
     this.sunLight.target.updateMatrixWorld();
@@ -325,15 +380,42 @@ export class MujocoRenderer {
     this.renderer.render(this.scene, this.camera);
   }
 
+  setCameraMode(mode) {
+    this.cameraMode = mode;
+    this.followCamera = mode !== "free";
+  }
+
   /**
-   * 3/4 side-chase studio framing: places the full robot cleanly centered above the bottom deck
-   * while revealing the stairs, slopes, and 91-ray scan grid directly ahead in +X.
+   * Align chase camera behind the robot's current heading yaw (3rd-person slight 3/4 view)
+   * revealing upcoming stairs, slopes, and 91-ray elevation scan grid directly ahead.
    */
   snapCameraToRobot(data) {
-    const rx = data.qpos[0], ry = data.qpos[1], rz = data.qpos[2];
-    this._lastTarget.set(rx, ry, rz - 0.34);
-    this.controls.target.set(rx + 0.85, ry + 0.12, rz - 0.34);
-    this.camera.position.set(rx - 1.55, ry - 3.65, rz + 0.74);
+    const rx = data.qpos[0], ry = data.qpos[1], rz = Math.max(data.qpos[2], 0.4);
+    const qw = data.qpos[3], qx = data.qpos[4], qy = data.qpos[5], qz = data.qpos[6];
+    const yaw = Math.atan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz));
+    const c = Math.cos(yaw);
+    const s = Math.sin(yaw);
+
+    this._followAnchor.set(rx, ry, rz - 0.30);
+    this._followYaw = yaw;
+    this._followInitialized = true;
+
+    // Slight 3/4 rear chase framing in robot heading frame: behind -3.2m, right -1.55m, up +0.85m
+    const camLocalX = -3.20;
+    const camLocalY = -1.55;
+    const tgtLocalX = 0.85;
+    const tgtLocalY = 0.0;
+
+    this.controls.target.set(
+      rx + c * tgtLocalX - s * tgtLocalY,
+      ry + s * tgtLocalX + c * tgtLocalY,
+      rz - 0.30
+    );
+    this.camera.position.set(
+      rx + c * camLocalX - s * camLocalY,
+      ry + s * camLocalX + c * camLocalY,
+      rz + 0.85
+    );
     this.controls.update();
   }
 }

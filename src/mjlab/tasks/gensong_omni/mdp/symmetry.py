@@ -237,6 +237,85 @@ def mirror_obs_td(obs: TensorDict) -> TensorDict:
   return TensorDict(mirrored, batch_size=obs.batch_size, device=obs.device)  # type: ignore[arg-type]
 
 
+def mirror_flat_actor_obs(obs_577: torch.Tensor) -> torch.Tensor:
+  """Mirror flat 577D actor observation [actor(79) | obsHistory(395) | perception(94) | commands(9)]."""
+  a = mirror_actor(obs_577[..., :79])
+  h = mirror_obs_history(obs_577[..., 79:474])
+  p = mirror_perception(obs_577[..., 474:568])
+  c = mirror_commands(obs_577[..., 568:577])
+  return torch.cat([a, h, p, c], dim=-1)
+
+
+def build_flat_actor_mirror_index_and_sign(
+  device: torch.device | str = "cpu",
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+  """Build 1D gather/sign tables (obs_perm[577], obs_sign[577], act_perm[25], act_sign[25])."""
+  dev = torch.device(device)
+  basis = torch.arange(1, 578, dtype=torch.float32, device=dev).unsqueeze(0)
+  mir = mirror_flat_actor_obs(basis).squeeze(0)
+  obs_perm = mir.abs().round().to(torch.long) - 1
+  obs_sign = torch.sign(mir).to(torch.float32)
+  t = _tables(dev)
+  return obs_perm, obs_sign, t["act25_perm"].clone(), t["act25_sign"].clone()
+
+
+# Legacy v8 action order (MuJoCo natural joint order: [head, L_arm_1..5, R_arm_1..5, waist1, waist2, legs, wheels])
+# -> Fixed GENSONG_OMNI_POS_JOINTS + wheels order ([head, waist1, waist2, L_arm_1..5, R_arm_1..5, legs, wheels]).
+LEGACY_V8_TO_POS23_ACT25: tuple[int, ...] = (
+  0,
+  11, 12,
+  1, 2, 3, 4, 5,
+  6, 7, 8, 9, 10,
+  13, 14, 15, 16, 17,
+  18, 19, 20, 21, 22,
+  23, 24,
+)
+
+
+def remap_legacy_v8_checkpoint(ckpt: dict) -> dict:
+  """Losslessly permute legacy v8 actor/critic weights & normalizers to GENSONG_OMNI_POS_JOINTS order."""
+  act_perm = list(LEGACY_V8_TO_POS23_ACT25)
+  actor_in_perm = list(range(577))
+  for i in range(25):
+    actor_in_perm[54 + i] = 54 + act_perm[i]
+  for f in range(HISTORY_LEN):
+    base = 349 + 25 * f
+    for i in range(25):
+      actor_in_perm[base + i] = base + act_perm[i]
+
+  critic_in_perm = list(range(214))
+  for i in range(25):
+    critic_in_perm[63 + i] = 63 + act_perm[i]
+  # Also remap critic wheel_contacts (186..190) from old [w1_L, w2_L, w1_R, w2_R] -> [w1_L, w1_R, w2_L, w2_R].
+  critic_in_perm[186:190] = [186, 188, 187, 189]
+
+  out = dict(ckpt)
+  if "actor_state_dict" in out:
+    asd = {k: v.clone() if isinstance(v, torch.Tensor) else v for k, v in out["actor_state_dict"].items()}
+    idx_in = torch.tensor(actor_in_perm, dtype=torch.long, device=asd["mlp.0.weight"].device)
+    idx_act = torch.tensor(act_perm, dtype=torch.long, device=asd["mlp.0.weight"].device)
+    for nk in ("obs_normalizer._mean", "obs_normalizer._var", "obs_normalizer._std"):
+      if nk in asd:
+        asd[nk] = asd[nk][..., idx_in]
+    asd["mlp.0.weight"] = asd["mlp.0.weight"][:, idx_in]
+    asd["mlp.6.weight"] = asd["mlp.6.weight"][idx_act, :]
+    asd["mlp.6.bias"] = asd["mlp.6.bias"][idx_act]
+    if "distribution.std_param" in asd and asd["distribution.std_param"].numel() == 25:
+      asd["distribution.std_param"] = asd["distribution.std_param"][idx_act]
+    out["actor_state_dict"] = asd
+
+  if "critic_state_dict" in out:
+    csd = {k: v.clone() if isinstance(v, torch.Tensor) else v for k, v in out["critic_state_dict"].items()}
+    idx_cin = torch.tensor(critic_in_perm, dtype=torch.long, device=csd["mlp.0.weight"].device)
+    for nk in ("obs_normalizer._mean", "obs_normalizer._var", "obs_normalizer._std"):
+      if nk in csd:
+        csd[nk] = csd[nk][..., idx_cin]
+    csd["mlp.0.weight"] = csd["mlp.0.weight"][:, idx_cin]
+    out["critic_state_dict"] = csd
+
+  return out
+
+
 def gensong_omni_symmetry_augmentation(
   env,
   obs: TensorDict | None = None,

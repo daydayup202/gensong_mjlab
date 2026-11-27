@@ -567,7 +567,7 @@ def main() -> None:
     "obs_dim": 577,
     "action_dim": 25,
     "history_length": 5,
-    "clip_actions": 100.0,
+    "clip_actions": 10.0,
     "root_body_id": int(root_body_id),
     "spawn_pos": [0.0, 0.0, 1.32],
     "pos_joints": list(GENSONG_OMNI_POS_JOINTS),

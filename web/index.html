@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=12c3" />
   <script type="importmap">
     {
       "imports": {
@@ -63,7 +63,7 @@
           </svg>
         </span>
         <span class="brand-name">Gensong Omni</span>
-        <span class="version-tag">v8</span>
+        <span class="version-tag">v12c</span>
       </div>
 
       <span class="v-divider" aria-hidden="true"></span>
@@ -96,9 +96,9 @@
         <span class="toggle-dot"></span>
         <span>扫描点</span>
       </button>
-      <button id="btn-toggle-cam" class="tool-btn is-on" aria-pressed="true" title="开关平滑跟随相机">
+      <button id="btn-toggle-cam" class="tool-btn is-on" aria-pressed="true" title="切换视角跟随模式：追尾跟随 / 位置跟随 / 自由视角 (V)">
         <span class="toggle-dot"></span>
-        <span>跟随</span>
+        <span id="cam-mode-label">追尾跟随</span>
       </button>
       <button id="btn-help" class="tool-btn icon-only" aria-expanded="false" aria-controls="help-popover" title="查看手柄与键盘按键说明">
         ?
@@ -123,7 +123,7 @@
           <div><dt>左摇杆上下</dt><dd>前进 / 后退速度</dd></div>
           <div><dt>右摇杆左右</dt><dd>原地与行进转向</dd></div>
           <div><dt>十字键 / LB·RB</dt><dd>升降目标机身高度</dd></div>
-          <div><dt>L3 按下</dt><dd>手动爬楼步态锁定</dd></div>
+          <div><dt>L3 / RT</dt><dd>爬楼锁定 / 按住加速冲刺</dd></div>
           <div><dt>Start / Back</dt><dd>复位机器人 / 速度回零</dd></div>
         </dl>
       </div>
@@ -132,6 +132,8 @@
         <dl class="bind-list">
           <div><dt>4 / 2 / 1 / 3</dt><dd>切换 4W / 2W / 1W-L / 1W-R</dd></div>
           <div><dt>W / S / Q / E</dt><dd>前进 / 后退 / 左转 / 右转</dd></div>
+          <div><dt>Shift / B</dt><dd>按住加速 / 切换高速挡 (最高 1.25 m/s)</dd></div>
+          <div><dt>V / C</dt><dd>切换视角跟随模式 / 回正追尾视角</dd></div>
           <div><dt>R / F</dt><dd>升高 / 降低机身高度</dd></div>
           <div><dt>T</dt><dd>切换手动爬楼覆盖</dd></div>
           <div><dt>Space / X</dt><dd>复位机器人 / 速度回零</dd></div>
@@ -199,7 +201,13 @@
     <!-- Zone 3: Compact Drive Pad + Live Vector Scope -->
     <div class="deck-zone deck-drive">
       <div class="zone-head">
-        <span class="zone-label">移动控制</span>
+        <div class="zone-head-left">
+          <span class="zone-label">移动控制</span>
+          <button id="btn-boost" class="stair-chip boost-chip" aria-pressed="false" title="按住 Shift 或点击/按 B 切换高速挡 (4W: 1.15 m/s, 2W: 1.25 m/s)">
+            <span class="stair-dot"></span>
+            <span id="boost-chip-text">加速</span>
+          </button>
+        </div>
         <span id="tel-cmd" class="mono-subtle">0.00 / 0.00</span>
       </div>
       <div class="drive-cluster">
@@ -247,6 +255,6 @@
   <input id="chk-follow-cam" type="checkbox" checked hidden />
   <input id="chk-stair-override" type="checkbox" hidden />
 
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/main.js?v=12c3"></script>
 </body>
 </html>

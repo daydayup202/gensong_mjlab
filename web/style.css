@@ -443,6 +443,11 @@ button:focus-visible, input:focus-visible {
   justify-content: space-between;
   gap: 10px;
 }
+.zone-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .zone-label {
   font-size: 11.5px;
   font-weight: 600;

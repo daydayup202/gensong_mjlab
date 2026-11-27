@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 import torch
@@ -25,6 +26,23 @@ if TYPE_CHECKING:
   from mjlab.envs import ManagerBasedRlEnv
 
 _DEFAULT_ASSET_CFG = SceneEntityCfg("robot")
+
+
+def _contact_body_indices_ordered(
+  sensor: ContactSensor, body_patterns: str | tuple[str, ...]
+) -> list[int]:
+  """Resolve contact sensor primary slot indices preserving exact pattern tuple order."""
+  patterns = (body_patterns,) if isinstance(body_patterns, str) else body_patterns
+  primary_names: list[str] = []
+  for slot in sensor._slots:
+    if slot.primary_name not in primary_names:
+      primary_names.append(slot.primary_name)
+  ordered: list[int] = []
+  for pat in patterns:
+    for idx, name in enumerate(primary_names):
+      if re.fullmatch(pat, name) and idx not in ordered:
+        ordered.append(idx)
+  return ordered
 
 
 def compute_effective_stair_regime(
@@ -111,7 +129,7 @@ def all_four_wheel_contacts_obs(
 ) -> torch.Tensor:
   """Binary contact indicators for all 4 wheels (w1_L, w1_R, w2_L, w2_R), [B, 4]."""
   sensor: ContactSensor = env.scene[sensor_name]
-  selected = _contact_body_indices(sensor, body_patterns)
+  selected = _contact_body_indices_ordered(sensor, body_patterns)
   if not selected:
     return torch.zeros((env.num_envs, len(body_patterns)), device=env.device)
   force = sensor.data.force
@@ -150,6 +168,7 @@ def com_rel_wheels_obs(
 
 __all__ = [
   "_contact_body_indices",
+  "_contact_body_indices_ordered",
   "_scan_hit_z_grid",
   "all_four_wheel_clearance_obs",
   "all_four_wheel_contacts_obs",

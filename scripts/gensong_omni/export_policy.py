@@ -13,6 +13,7 @@ from mjlab.asset_zoo.robots.gensong_gs.gensong_constants import (
   GENSONG_GS_OMNI_POS_ACTION_SCALE,
   GENSONG_GS_OMNI_WHEEL_VEL_CLIP,
   GENSONG_GS_OMNI_WHEEL_VEL_SCALE,
+  GENSONG_OMNI_1W_HEIGHT_NOMINAL,
   GENSONG_OMNI_2W_HEIGHT_RANGE,
   GENSONG_OMNI_4W_HEIGHT_RANGE,
   GENSONG_OMNI_POS_JOINTS,
@@ -22,19 +23,40 @@ from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.tasks.gensong_omni.config.env_cfgs import gensong_omni_flat_env_cfg
 from mjlab.tasks.gensong_omni.config.rl_cfg import gensong_omni_ppo_runner_cfg
+from mjlab.tasks.gensong_omni.mdp.symmetry import (
+  build_flat_actor_mirror_index_and_sign,
+  remap_legacy_v8_checkpoint,
+)
 from mjlab.utils.os import dump_yaml
 
 
 class _StandaloneOmniActor(torch.nn.Module):
-  """Self-contained actor wrapper: flat 577D obs -> obs_normalizer -> MLP -> 25D actions."""
+  """Self-contained actor wrapper: flat 577D obs -> exact L/R equivariant 25D actions."""
 
-  def __init__(self, actor_module):
+  obs_perm: torch.Tensor
+  obs_sign: torch.Tensor
+  act_perm: torch.Tensor
+  act_sign: torch.Tensor
+
+  def __init__(self, actor_module, symmetrize: bool = True):
     super().__init__()
     self.obs_normalizer = actor_module.obs_normalizer
     self.mlp = actor_module.mlp
+    self.symmetrize = symmetrize
+    obs_perm, obs_sign, act_perm, act_sign = build_flat_actor_mirror_index_and_sign("cpu")
+    self.register_buffer("obs_perm", obs_perm, persistent=True)
+    self.register_buffer("obs_sign", obs_sign, persistent=True)
+    self.register_buffer("act_perm", act_perm, persistent=True)
+    self.register_buffer("act_sign", act_sign, persistent=True)
 
   def forward(self, obs: torch.Tensor) -> torch.Tensor:
-    return self.mlp(self.obs_normalizer(obs))
+    if not self.symmetrize:
+      return self.mlp(self.obs_normalizer(obs))
+    obs_mir = obs[:, self.obs_perm] * self.obs_sign
+    act_orig = self.mlp(self.obs_normalizer(obs))
+    act_mir_raw = self.mlp(self.obs_normalizer(obs_mir))
+    act_mir = act_mir_raw[:, self.act_perm] * self.act_sign
+    return 0.5 * (act_orig + act_mir)
 
 
 def main() -> None:
@@ -46,6 +68,16 @@ def main() -> None:
     action="store_true",
     help="Inline ONNX weights into a single self-contained policy.onnx (ideal for browser ORT).",
   )
+  parser.add_argument(
+    "--no-symmetrize",
+    action="store_true",
+    help="Disable exact left-right mirror equivariant wrapper on exported policy.",
+  )
+  parser.add_argument(
+    "--remap-legacy-action-order",
+    action="store_true",
+    help="Remap legacy v8 action/last_action ordering before export.",
+  )
   args = parser.parse_args()
 
   out_dir = Path(args.out_dir)
@@ -56,11 +88,30 @@ def main() -> None:
   rl_cfg = gensong_omni_ppo_runner_cfg()
 
   raw_env = ManagerBasedRlEnv(cfg=cfg, device="cpu")
+  # Verify action target ordering matches GENSONG_OMNI_POS_JOINTS 1:1.
+  pos_targets = tuple(raw_env.action_manager.get_term("joint_pos").target_names)
+  assert pos_targets == GENSONG_OMNI_POS_JOINTS, (
+    f"Action target mismatch: {pos_targets} != {GENSONG_OMNI_POS_JOINTS}"
+  )
+
   env = RslRlVecEnvWrapper(raw_env, clip_actions=rl_cfg.clip_actions)
   runner = MjlabOnPolicyRunner(env, asdict(rl_cfg), device="cpu")
-  runner.load(args.checkpoint, load_cfg={"actor": True}, strict=True, map_location="cpu")
 
-  actor = _StandaloneOmniActor(runner.alg.actor).eval().cpu()
+  load_path = Path(args.checkpoint)
+  tmp_remapped: Path | None = None
+  if args.remap_legacy_action_order:
+    raw_ckpt = torch.load(str(load_path), map_location="cpu", weights_only=False)
+    tmp_remapped = out_dir / "_tmp_remapped_export.pt"
+    torch.save(remap_legacy_v8_checkpoint(raw_ckpt), str(tmp_remapped))
+    load_path = tmp_remapped
+
+  runner.load(str(load_path), load_cfg={"actor": True}, strict=True, map_location="cpu")
+  if tmp_remapped is not None and tmp_remapped.exists():
+    tmp_remapped.unlink()
+
+  actor = _StandaloneOmniActor(
+    runner.alg.actor, symmetrize=not args.no_symmetrize
+  ).eval().cpu()
   dummy = torch.zeros((1, 577), dtype=torch.float32)
 
   # 1. TorchScript export
@@ -92,6 +143,7 @@ def main() -> None:
   spec = {
     "task": "Mjlab-Gensong-Omni",
     "source_checkpoint": str(Path(args.checkpoint).resolve()),
+    "symmetrized": not args.no_symmetrize,
     "control_hz": 50.0,
     "obs_dim": 577,
     "obs_layout": {
@@ -114,11 +166,15 @@ def main() -> None:
     "height_ranges": {
       "4w": list(GENSONG_OMNI_4W_HEIGHT_RANGE),
       "2w": list(GENSONG_OMNI_2W_HEIGHT_RANGE),
-      "1w": [1.29, 1.29],
+      "1w": [GENSONG_OMNI_1W_HEIGHT_NOMINAL, GENSONG_OMNI_1W_HEIGHT_NOMINAL],
     },
   }
   dump_yaml(out_dir / "deploy_spec.yaml", spec)
-  print(f"[INFO] Exported ONNX, TorchScript, and deploy_spec.yaml to {out_dir}", flush=True)
+  print(
+    f"[INFO] Exported ONNX, TorchScript, and deploy_spec.yaml to {out_dir} "
+    f"(symmetrized={not args.no_symmetrize})",
+    flush=True,
+  )
   env.close()
 
 

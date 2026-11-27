@@ -500,14 +500,15 @@ GENSONG_OMNI_ILLEGAL_CONTACT_BODIES = (
   "right_leg_2",
 )
 
-# Verified MuJoCo height-manifold anchor tables (strictly upright torso):
+# Verified MuJoCo height-manifold anchor tables (gravity & PD-sag compensated for level pitch
+# and balanced front/rear wheel load across the physical 4W crouch envelope):
 #   4W: (height_m, left_leg_3, left_leg_4, left_leg_5, left_arm_1)
 GENSONG_OMNI_4W_HEIGHT_ANCHORS: tuple[tuple[float, float, float, float, float], ...] = (
-  (1.1817, 0.72431, 1.37901, -1.30900, 0.92908),
-  (1.2106, 0.61959, 1.27551, -1.30900, 0.63928),
-  (1.2402, 0.49742, 1.15476, -1.30900, 0.30117),
-  (1.2801, 0.27925, 0.93050, -1.30900, 0.00000),
-  (1.3050, 0.00000, 0.65450, -1.30900, 0.00000),
+  (1.1850, 0.84000, 1.30000, -1.30900, 0.90000),
+  (1.2180, 0.66500, 1.14000, -1.30900, 0.62000),
+  (1.2530, 0.45310, 0.95000, -1.30900, 0.34400),
+  (1.2840, 0.26163, 0.80000, -1.30900, 0.15300),
+  (1.3050, 0.07016, 0.65450, -1.30900, 0.00000),
 )
 #   2W (leg_5 = 0.0 rad parallel to shin): (height_m, left_leg_3, left_leg_4)
 GENSONG_OMNI_2W_HEIGHT_ANCHORS: tuple[tuple[float, float, float], ...] = (
