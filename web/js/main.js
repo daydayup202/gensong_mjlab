@@ -5,9 +5,9 @@
 import loadMujoco from "https://cdn.jsdelivr.net/npm/mujoco-js@0.0.7/dist/mujoco_wasm.js";
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.min.mjs";
 
-import { InputManager } from "./gamepad.js?v=12c3";
-import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W, OmniController } from "./omni_controller.js?v=12c3";
-import { MujocoRenderer } from "./renderer.js?v=12c3";
+import { InputManager } from "./gamepad.js?v=13";
+import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W, OmniController } from "./omni_controller.js?v=13";
+import { MujocoRenderer } from "./renderer.js?v=13";
 
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/";
 ort.env.wasm.numThreads = 1; // Single-thread WASM works everywhere without COOP/COEP headers!
@@ -72,7 +72,7 @@ async function main() {
       })
     );
 
-    setLoading(75, "加载 Stage 3 v12c 统一全身 RL 策略 (ONNX 2.8 MB)...");
+    setLoading(75, "加载 Stage 3 v13 统一全身 3m/s RL 策略 (ONNX 2.8 MB)...");
     const policyBytes = await fetchUint8Array("./assets/policy.onnx");
     const session = await ort.InferenceSession.create(policyBytes, {
       executionProviders: ["wasm"],
@@ -175,9 +175,11 @@ async function main() {
       const chip = $("btn-boost");
       const text = $("boost-chip-text");
       if (!chip || !text) return;
-      chip.setAttribute("aria-pressed", String(Boolean(st.boost)));
-      chip.classList.toggle("state-manual", Boolean(st.boost));
-      text.textContent = st.boostLocked ? "高速锁" : st.boost ? "加速中" : "加速";
+      const g = st.effectiveGear ?? (st.boost ? 2 : 0);
+      chip.setAttribute("aria-pressed", String(g > 0));
+      chip.classList.toggle("state-active", g === 1);
+      chip.classList.toggle("state-manual", g === 2);
+      text.textContent = g === 2 ? "极速 3.0" : g === 1 ? "高速 1.6" : "常规 0.7";
     }
 
     // Bind Terrain Tabs
@@ -359,7 +361,7 @@ async function main() {
       // Live velocity command vector scope (-wz -> X right, +vx -> Y up)
       syncBoostChip(st);
       const normX = Math.max(-1, Math.min(1, -st.wz / 0.8));
-      const normY = Math.max(-1, Math.min(1, -st.vx / 1.0));
+      const normY = Math.max(-1, Math.min(1, -st.vx / 3.0));
       $("scope-dot").style.transform = `translate(${(normX * 18).toFixed(1)}px, ${(normY * 18).toFixed(1)}px)`;
 
       $("tel-cmd").textContent = `${st.vx.toFixed(2)} / ${st.wz.toFixed(2)}`;

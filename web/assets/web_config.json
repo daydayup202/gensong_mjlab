@@ -326,7 +326,7 @@
     0.35
   ],
   "action_vel_scale": 10.0,
-  "action_vel_clip": 30.0,
+  "action_vel_clip": 45.0,
   "ref_filter_tau_s": 0.35,
   "period_s": 0.72,
   "hip_amp": 0.36,

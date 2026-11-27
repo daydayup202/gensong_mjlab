@@ -103,9 +103,9 @@ GENSONG_OMNI_TERRAINS_CFG = TerrainGeneratorCfg(
   num_cols=8,
   curriculum=True,
   sub_terrains={
-    "flat": flat(proportion=0.18),
+    "flat": flat(proportion=0.28),
     "random_rough": random_rough(
-      proportion=0.13,
+      proportion=0.08,
       noise_range=(0.01, 0.045),
       noise_step=0.01,
       border_width=0.5,
@@ -117,20 +117,20 @@ GENSONG_OMNI_TERRAINS_CFG = TerrainGeneratorCfg(
       border_width=0.5,
     ),
     "slope_down": hf_pyramid_slope(
-      proportion=0.08,
+      proportion=0.07,
       slope_range=(0.06, 0.28),
       platform_width=2.0,
       border_width=0.5,
     ),
     "stairs_up": pyramid_stairs_inv(
-      proportion=0.20,
+      proportion=0.15,
       step_height_range=(0.04, 0.15),
       step_width=0.34,
       platform_width=1.4,
       border_width=0.6,
     ),
     "stairs_down": pyramid_stairs(
-      proportion=0.08,
+      proportion=0.06,
       step_height_range=(0.04, 0.14),
       step_width=0.34,
       platform_width=1.4,
@@ -145,7 +145,7 @@ GENSONG_OMNI_TERRAINS_CFG = TerrainGeneratorCfg(
       border_width=0.5,
     ),
     "wave_crests": wave_terrain(
-      proportion=0.11,
+      proportion=0.14,
       amplitude_range=(0.06, 0.26),
       num_waves=3,
       border_width=0.5,
@@ -412,7 +412,7 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     "omni_mode": mdp.OmniModeCommandCfg(
       resampling_time_range=(6.0, 11.0),
       debug_vis=False,
-      flat_mode_probs=(0.25, 0.35, 0.20, 0.20),
+      flat_mode_probs=(0.38, 0.38, 0.12, 0.12),
       nonflat_mode_probs=(0.48, 0.52, 0.0, 0.0),
       nominal_height_prob=0.32,
       force_switch_prob=0.65,
@@ -424,24 +424,31 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
       mode_command_name="omni_mode",
       heading_command=False,
       heading_control_stiffness=1.0,
-      rel_standing_envs=0.28,
-      rel_forward_envs=0.25,
+      rel_standing_envs=0.22,
+      rel_forward_envs=0.28,
       rel_heading_envs=0.0,
       debug_vis=True,
-      resampling_time_range=(2.5, 6.5),
+      resampling_time_range=(3.0, 6.8),
       ranges=mdp.OmniVelocityCommandCfg.Ranges(
-        lin_vel_x=(-0.7, 0.9),
+        lin_vel_x=(-0.90, 1.45),
         lin_vel_y=(0.0, 0.0),
-        ang_vel_z=(-0.7, 0.7),
+        ang_vel_z=(-0.75, 0.75),
         heading=None,
       ),
-      vx_range_4w=(-0.8, 0.9),
-      wz_range_4w=(-0.6, 0.6),
+      vx_range_4w=(-0.90, 1.45),
+      wz_range_4w=(-0.65, 0.65),
+      vx_range_slope=(-1.0, 2.0),
+      vx_range_rough=(-0.85, 1.35),
       vx_range_stair=(-0.45, 0.85),
       wz_range_stair=(-0.45, 0.45),
-      stop_after_move_prob=0.38,
-      move_after_stop_prob=0.80,
+      frontier_speed_prob=0.52,
+      centripetal_ay_max=1.35,
+      stop_after_move_prob=0.30,
+      move_after_stop_prob=0.82,
       slew_prob=0.45,
+      slew_accel_lin=2.2,
+      slew_accel_4w=1.45,
+      slew_decel_lin=3.2,
       viz=mdp.OmniVelocityCommandCfg.VizCfg(z_offset=1.2, scale=0.5),
     ),
   }
@@ -452,7 +459,7 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
       func=mdp.reset_omni_state,
       mode="reset",
       params={
-        "flat_mode_probs": (0.25, 0.35, 0.20, 0.20),
+        "flat_mode_probs": (0.38, 0.38, 0.12, 0.12),
         "nonflat_mode_probs": (0.48, 0.52, 0.0, 0.0),
         "nominal_height_prob": 0.45,
         "xy_noise": 0.30,
@@ -641,13 +648,25 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     "keep_balance": RewardTermCfg(func=envs_mdp.is_alive, weight=0.8),
     "track_lin_vel_xy": RewardTermCfg(
       func=mdp.omni_track_lin_vel_xy_exp,
-      weight=11.0,
+      weight=14.0,
       params={
         "command_name": "base_velocity",
         "mode_command_name": "omni_mode",
         "std": 0.24,
         "standstill_std": 0.06,
         "vy_weight": 2.0,
+      },
+    ),
+    "lin_vel_x_err_l1": RewardTermCfg(
+      func=mdp.omni_lin_vel_x_err_l1,
+      weight=-5.0,
+      params={
+        "command_name": "base_velocity",
+        "mode_command_name": "omni_mode",
+        "sensor_name": "terrain_scan",
+        "grid_shape": _SCAN_GRID_SHAPE,
+        "cmd_thresh": 0.25,
+        "max_err_clip": 2.2,
       },
     ),
     "track_ang_vel_z": RewardTermCfg(
@@ -895,12 +914,12 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     ),
     "four_wheel_rear_liftoff": RewardTermCfg(
       func=mdp.four_wheel_rear_liftoff_penalty,
-      weight=-14.0,
+      weight=-20.0,
       params={
         "contact_sensor_name": "contact_forces",
         "height_sensor_name": "wheel_height_scan",
         "mode_command_name": "omni_mode",
-        "min_rear_force_n": 55.0,
+        "min_rear_force_n": 65.0,
         "grace_s": 0.50,
       },
     ),
@@ -995,7 +1014,7 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
     ),
     "ground_wheel_drive_align": RewardTermCfg(
       func=mdp.ground_wheel_drive_alignment,
-      weight=2.2,
+      weight=3.8,
       params={
         "asset_cfg": wheel1_joint_cfg,
         "command_name": "base_velocity",
@@ -1217,10 +1236,18 @@ def _base_omni_env_cfg(enable_full_dr: bool = True) -> ManagerBasedRlEnvCfg:
       func=mdp.omni_velocity_curriculum,
       params={
         "command_name": "base_velocity",
+        "mode_command_name": "omni_mode",
+        "adaptive": True,
+        "init_max_vx": 3.55,
+        "target_max_vx": 3.55,
+        "init_min_vx": -1.65,
+        "target_min_vx": -1.65,
+        "step_delta": 0.25,
+        "track_thresh": 0.85,
+        "surv_thresh": 0.75,
+        "cooldown_steps": 15 * 24,
         "velocity_stages": [
-          {"step": 0, "lin_vel_x": (-0.6, 0.8), "ang_vel_z": (-0.55, 0.55)},
-          {"step": 400 * 24, "lin_vel_x": (-0.75, 0.95), "ang_vel_z": (-0.7, 0.7)},
-          {"step": 900 * 24, "lin_vel_x": (-0.85, 1.1), "ang_vel_z": (-0.8, 0.8)},
+          {"step": 0, "lin_vel_x": (-1.65, 3.55), "vx_range_4w": (-1.65, 3.55), "ang_vel_z": (-0.80, 0.80)},
         ],
       },
     ),
@@ -1319,6 +1346,11 @@ def gensong_omni_env_cfg(
         act.delay_hold_prob = 0.0
     cfg.terminations.pop("out_of_terrain_bounds", None)
     cfg.curriculum = {}
+    vel_cmd_cfg = cfg.commands.get("base_velocity")
+    if isinstance(vel_cmd_cfg, mdp.OmniVelocityCommandCfg):
+      vel_cmd_cfg.ranges.lin_vel_x = (-1.65, 3.55)
+      vel_cmd_cfg.vx_range_4w = (-1.65, 3.55)
+      vel_cmd_cfg.ranges.ang_vel_z = (-0.80, 0.80)
     if (
       cfg.scene.terrain is not None
       and cfg.scene.terrain.terrain_generator is not None

@@ -180,14 +180,50 @@ def omni_track_lin_vel_xy_exp(
   is_standstill = (torch.norm(command[:, :2], dim=1) < 0.04) & (
     torch.abs(command[:, 2]) < 0.04
   )
-  move_score = torch.exp(-error / max(std, 1.0e-4) ** 2)
-  lock_score = 0.35 * move_score + 0.65 * torch.exp(
+  # Speed-adaptive dual-scale Gaussian tracking: preserves sharp low-speed & standstill lock
+  # while keeping strong non-vanishing gradient up to 3.0+ m/s sprint speeds.
+  cmd_speed = torch.norm(command[:, :2], dim=1)
+  std_tight = torch.clamp(std + 0.04 * cmd_speed, min=max(std, 1.0e-4))
+  std_wide = torch.clamp(0.45 + 0.25 * cmd_speed, min=0.45)
+  move_score = 0.60 * torch.exp(-error / torch.square(std_tight)) + 0.40 * torch.exp(
+    -error / torch.square(std_wide)
+  )
+  lock_score = 0.35 * torch.exp(-error / max(std, 1.0e-4) ** 2) + 0.65 * torch.exp(
     -error / max(standstill_std, 1.0e-4) ** 2
   )
   score = torch.where(is_standstill, lock_score, move_score)
   elapsed = _mode_elapsed(env, mode_command_name)
   switch_scale = 0.45 + 0.55 * torch.clamp(elapsed / 1.0, 0.0, 1.0)
   return drive_mode * switch_scale * score
+
+
+def omni_lin_vel_x_err_l1(
+  env: ManagerBasedRlEnv,
+  command_name: str = "base_velocity",
+  mode_command_name: str = "omni_mode",
+  sensor_name: str = "terrain_scan",
+  grid_shape: tuple[int, int] = (7, 13),
+  cmd_thresh: float = 0.25,
+  max_err_clip: float = 2.2,
+  asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+  """Bounded non-vanishing L1 forward-speed error penalty for moving non-stair 4W & 2W envs.
+
+  Eliminates Gaussian tail plateaus when tracking high speeds (1.5 - 3.2 m/s) while
+  staying strictly zero at standstill (|cmd_vx| <= cmd_thresh) and during stair climbing.
+  """
+  asset: Entity = env.scene[asset_cfg.name]
+  cmd_vx = _get_cmd(env, command_name)[:, 0]
+  act_vx = asset.data.root_link_lin_vel_b[:, 0]
+  m_4w, m_2w, _, _, _ = _mode_masks(env, mode_command_name)
+  g_stair = compute_effective_stair_regime(
+    env, mode_command_name=mode_command_name, sensor_name=sensor_name, grid_shape=grid_shape
+  )
+  active = (m_4w + m_2w * (1.0 - g_stair)) * (torch.abs(cmd_vx) > cmd_thresh).float()
+  elapsed = _mode_elapsed(env, mode_command_name)
+  switch_scale = 0.45 + 0.55 * torch.clamp(elapsed / 1.0, 0.0, 1.0)
+  err_l1 = torch.clamp(torch.abs(cmd_vx - act_vx), 0.0, max_err_clip)
+  return active * switch_scale * err_l1
 
 
 def omni_track_ang_vel_z_exp(
@@ -328,8 +364,9 @@ class StandstillPositionLockPenalty(ManagerTermBase):
 
     zero_t = _cmd_zero_elapsed(env, command_name)
     speed = torch.norm(v_b, dim=1)
+    # Do not latch mid-braking from 3 m/s; wait until speed drops below 0.25 m/s (or < lock_speed_thresh).
     should_latch = valid & (~self._locked) & (
-      (zero_t >= lock_delay_s) | (speed < lock_speed_thresh)
+      (speed < lock_speed_thresh) | ((zero_t >= lock_delay_s) & (speed < 0.25))
     )
     if should_latch.any():
       self._anchor_xy[should_latch] = asset.data.root_link_pos_w[should_latch, :2]
@@ -496,7 +533,22 @@ def omni_upright_orientation_l2(
   gx_abs = torch.abs(g_b[:, 0])
   gy_abs = torch.abs(g_b[:, 1])
 
-  pitch_free = g_stair * stair_pitch_free
+  # Allow natural inverted-pendulum forward/backward acceleration lean in 2W at high speed (>0.85 m/s)
+  # while keeping standstill & low-speed posture strictly upright (0 extra deadband <= 0.85 m/s).
+  cmd_vx_abs = torch.abs(_get_cmd(env, "base_velocity")[:, 0])
+  speed_pitch_free_2w = m_2w * torch.clamp((cmd_vx_abs - 0.85) * 0.065, 0.0, 0.16)
+  # On smooth flat ground during 4W high-speed sprint (>1.0 m/s), allow natural forward brace
+  # up to ~6.5-7.5 deg to counter acceleration wheelie torque; keep strict 2.6 deg guard on rough/crests.
+  speed_pitch_free_4w = (
+    m_4w * smooth_ground * torch.clamp((cmd_vx_abs - 1.0) * 0.055, 0.0, 0.115)
+  )
+  nosedown_free_4w = 0.045 + smooth_ground * 0.085 * torch.clamp(
+    (cmd_vx_abs - 1.0) / 1.8, 0.0, 1.0
+  )
+
+  pitch_free = torch.maximum(
+    g_stair * stair_pitch_free, torch.maximum(speed_pitch_free_2w, speed_pitch_free_4w)
+  )
   roll_free = g_stair * stair_roll_free + m_1w * one_wheel_roll_free
   gx_eff = torch.clamp(gx_abs - pitch_free, min=0.0)
   gy_eff = torch.clamp(gy_abs - roll_free, min=0.0)
@@ -513,7 +565,7 @@ def omni_upright_orientation_l2(
     * torch.square(torch.clamp(-g_b[:, 0] - 0.055, min=0.0))
   )
   nose_down_extra = (
-    m_4w * four_wheel_nosedown_guard * torch.square(torch.clamp(g_b[:, 0] - 0.045, min=0.0))
+    m_4w * four_wheel_nosedown_guard * torch.square(torch.clamp(g_b[:, 0] - nosedown_free_4w, min=0.0))
   )
   return (
     torch.square(gx_eff)
@@ -655,8 +707,11 @@ def arm_human_posture_reg_l2(
   a2_ref = (1.0 - m_1w) * GENSONG_OMNI_ARM_2_NOMINAL + m_1w * GENSONG_OMNI_ARM_2_1W
   a4_ref = (1.0 - m_1w) * GENSONG_OMNI_ARM_4_NOMINAL + m_1w * GENSONG_OMNI_ARM_4_1W
 
-  # Relax shoulder-pitch posture penalty during active stair climbing so arms swing naturally.
-  a1_weight = 0.70 * (1.0 - 0.65 * g_stair * moving)
+  # Relax shoulder-pitch posture penalty during active stair climbing & high-speed sprinting
+  # so arms counterbalance pitch naturally at 2-3 m/s without fighting posture reg.
+  cmd_vx_abs = torch.abs(_get_cmd(env, command_name)[:, 0])
+  hi_spd_arm_relax = 0.50 * torch.clamp((cmd_vx_abs - 1.4) / 1.4, 0.0, 1.0)
+  a1_weight = 0.70 * (1.0 - torch.maximum(0.65 * g_stair * moving, hi_spd_arm_relax))
   err_a1 = torch.square(ql[:, 0] - a1_ref) + torch.square(qr[:, 0] + a1_ref)
   err_a2 = torch.square(ql[:, 1] - a2_ref) + torch.square(qr[:, 1] + a2_ref)
   err_a3 = torch.square(ql[:, 2]) + torch.square(qr[:, 2])
@@ -1209,9 +1264,19 @@ def four_wheel_front_liftoff_penalty(
 
   height_sensor: TerrainHeightSensor = env.scene[height_sensor_name]
   raw_clear_w2 = height_sensor.data.heights[:, 2:4] - wheel_2_radius
-  clear_smooth = torch.clamp(raw_clear_w2 - clear_deadband_m, min=0.0)
+  # Cap geometric clearance penalty at 80 mm so exploratory high-speed wheelies produce a
+  # clean bounded gradient instead of a -1000/step critic-destroying cliff.
+  clear_smooth = torch.clamp(raw_clear_w2 - clear_deadband_m, 0.0, 0.08)
   lift_pen_smooth = 18.0 * clear_smooth + 240.0 * torch.square(clear_smooth)
-  per_wheel_smooth = 0.35 * torch.square(unload) + 0.45 * in_air + lift_pen_smooth
+  # During high-speed 4W sprint (>1.0 m/s), relax the soft contact-force unload term so dynamic
+  # longitudinal weight transfer does not create a penalty wall against accelerating to 3 m/s,
+  # while keeping the geometric clearance wheelie guard (lift_pen_smooth) strictly enforced!
+  cmd_vx = _get_cmd(env, command_name)[:, 0]
+  hi_spd_frac = torch.clamp((torch.abs(cmd_vx) - 1.0) / 1.5, 0.0, 1.0).unsqueeze(1)
+  force_term_scale = 1.0 - 0.65 * hi_spd_frac
+  per_wheel_smooth = (
+    force_term_scale * (0.35 * torch.square(unload) + 0.45 * in_air) + lift_pen_smooth
+  )
 
   # On rough terrain, 75mm passive caster wheels naturally unload/bounce briefly over 3-4cm bumps.
   # Only penalize genuine wheelies (> 24mm clearance above rough terrain).
@@ -1224,11 +1289,10 @@ def four_wheel_front_liftoff_penalty(
   sg = smooth_ground.unsqueeze(1)
   per_wheel = sg * per_wheel_smooth + (1.0 - sg) * per_wheel_rough
 
-  cmd_vx = _get_cmd(env, command_name)[:, 0]
   fwd_boost = (
     1.0
-    + 0.45 * (cmd_vx > 0.05).float()
-    + 0.35 * (cmd_vx > 0.45).float()
+    + 0.40 * (cmd_vx > 0.05).float()
+    + 0.25 * ((cmd_vx > 0.45) & (cmd_vx <= 1.25)).float()
   )
   elapsed = _mode_elapsed(env, mode_command_name)
   settled = torch.clamp((elapsed - grace_s) / 0.35, 0.0, 1.0)
@@ -1258,6 +1322,8 @@ def four_wheel_sagittal_pose_reg(
   )
   h_cmd = _get_cmd(env, mode_command_name)[:, 4]
   crouch_ok = torch.clamp((h_cmd - 1.245) / 0.025, 0.20, 1.0)
+  cmd_vx_abs = torch.abs(_get_cmd(env, "base_velocity")[:, 0])
+  hi_spd_relax = 1.0 - 0.65 * smooth_ground * torch.clamp((cmd_vx_abs - 1.15) / 1.5, 0.0, 1.0)
   terrain_scale = 0.15 + 0.85 * smooth_ground
   elapsed = _mode_elapsed(env, mode_command_name)
   settled = torch.clamp((elapsed - grace_s) / 0.35, 0.0, 1.0)
@@ -1266,6 +1332,7 @@ def four_wheel_sagittal_pose_reg(
     * settled
     * terrain_scale
     * crouch_ok
+    * hi_spd_relax
     * _lateral_calm_gate(env)
     * torch.sum(torch.square(q - q_ref), dim=1)
   )
@@ -1430,7 +1497,13 @@ def ground_wheel_drive_alignment(
   v_l_tgt = cmd[:, 0] - half_track * cmd[:, 2]
   v_r_tgt = cmd[:, 0] + half_track * cmd[:, 2]
   err = 0.5 * (torch.square(v_l - v_l_tgt) + torch.square(v_r - v_r_tgt))
-  return (m_4w + m_2w * (1.0 - g_stair)) * torch.exp(-err / max(std, 1.0e-5) ** 2)
+  cmd_abs = torch.abs(cmd[:, 0])
+  std_tight = torch.clamp(std + 0.12 * cmd_abs, min=max(std, 1.0e-5))
+  std_wide = torch.clamp(0.65 + 0.40 * cmd_abs, min=0.65)
+  score = 0.55 * torch.exp(-err / torch.square(std_tight)) + 0.45 * torch.exp(
+    -err / torch.square(std_wide)
+  )
+  return (m_4w + m_2w * (1.0 - g_stair)) * score
 
 
 def ground_lin_vel_z_l2(

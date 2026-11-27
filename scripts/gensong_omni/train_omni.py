@@ -194,6 +194,9 @@ def main() -> None:
           if args.wheel_max_std > 0.0:
             dist.std_param[-2:].clamp_(max=args.wheel_max_std)
     runner.current_learning_iteration = 0
+    # Reset env common_step_counter so warm-start curricula begin cleanly at step 0
+    # rather than inheriting a large counter from an earlier training stage.
+    raw_env.common_step_counter = 0
     print(f"[INFO] Warm-started from {ckpt_path}", flush=True)
 
   runner.learn(num_learning_iterations=rl_cfg.max_iterations, init_at_random_ep_len=True)

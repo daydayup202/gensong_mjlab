@@ -15,7 +15,13 @@
  *   Right Stick X (axis 2) -> Yaw turning rate wz
  */
 
-import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W } from "./omni_controller.js?v=12c3";
+import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W } from "./omni_controller.js?v=13";
+
+const SPEED_GEARS = [
+  { id: 0, label: "常规", fwd4w: 0.70, fwd2w: 0.75, bwd: 0.55, wz: 0.55 },
+  { id: 1, label: "高速 1.6", fwd4w: 1.65, fwd2w: 1.75, bwd: 1.05, wz: 0.70 },
+  { id: 2, label: "极速 3.0", fwd4w: 3.35, fwd2w: 3.38, bwd: 1.55, wz: 0.80 },
+];
 
 function applyDeadzone(val, dz = 0.14) {
   if (Math.abs(val) < dz) return 0.0;
@@ -33,6 +39,8 @@ export class InputManager {
       vx: 0.0,
       wz: 0.0,
       stairOverride: false,
+      speedGear: 0, // 0: 常规 0.7 m/s, 1: 高速 1.6 m/s, 2: 极速 3.0 m/s
+      effectiveGear: 0,
       boost: false,
       boostLocked: false,
       gamepadConnected: false,
@@ -133,8 +141,16 @@ export class InputManager {
   }
 
   toggleBoost(forceVal = null) {
-    this.state.boostLocked = forceVal === null ? !this.state.boostLocked : Boolean(forceVal);
-    this.state.boost = this.state.boostLocked || this._keys.has("shift");
+    if (forceVal === null) {
+      this.state.speedGear = (this.state.speedGear + 1) % SPEED_GEARS.length;
+    } else if (typeof forceVal === "number") {
+      this.state.speedGear = ((forceVal % SPEED_GEARS.length) + SPEED_GEARS.length) % SPEED_GEARS.length;
+    } else {
+      this.state.speedGear = forceVal ? 2 : 0;
+    }
+    this.state.boostLocked = this.state.speedGear > 0;
+    this.state.effectiveGear = this._shiftHeld ? 2 : this.state.speedGear;
+    this.state.boost = this.state.effectiveGear > 0;
     this.callbacks.onStateChange?.(this.state);
   }
 
@@ -193,9 +209,10 @@ export class InputManager {
       const rx = applyDeadzone(-(gp.axes[2] ?? 0.0), 0.14);
       const gpBoost = Boolean(gp.buttons[7]?.pressed || (gp.buttons[7]?.value ?? 0) > 0.35);
 
-      const maxVxFwd = this.state.mode === MODE_4W ? (gpBoost ? 1.15 : 0.90) : gpBoost ? 1.25 : 0.95;
-      const maxVxRev = gpBoost ? 0.85 : 0.65;
-      const maxWz = this.state.mode === MODE_4W ? (gpBoost ? 0.65 : 0.60) : gpBoost ? 0.80 : 0.75;
+      const gpGear = SPEED_GEARS[gpBoost ? 2 : Math.max(1, this.state.speedGear)];
+      const maxVxFwd = this.state.mode === MODE_4W ? gpGear.fwd4w : gpGear.fwd2w;
+      const maxVxRev = gpGear.bwd;
+      const maxWz = gpGear.wz;
       vx += ly >= 0 ? ly * maxVxFwd : ly * maxVxRev;
       wz += rx * maxWz;
 
@@ -214,13 +231,15 @@ export class InputManager {
       this._codes.has("ShiftLeft") ||
       this._codes.has("ShiftRight")
     );
-    const boostActive = Boolean(this.state.boostLocked || shiftDown || this._gpBoost);
-    this.state.boost = boostActive;
+    const effGearIdx = shiftDown || this._gpBoost ? 2 : this.state.speedGear;
+    const gear = SPEED_GEARS[effGearIdx];
+    this.state.effectiveGear = effGearIdx;
+    this.state.boost = effGearIdx > 0;
 
-    // Keyboard & Virtual Drive overlay (Shift / B / Boost chip unlocks high-speed gear)
-    const keyFwd = boostActive ? (this.state.mode === MODE_4W ? 1.15 : 1.25) : 0.60;
-    const keyBwd = boostActive ? 0.85 : 0.50;
-    const keyWz = boostActive ? (this.state.mode === MODE_4W ? 0.65 : 0.80) : 0.55;
+    // Keyboard & Virtual Drive overlay (Shift holds 3.0 m/s sprint; B / chip cycles 0.7 / 1.6 / 3.0 m/s)
+    const keyFwd = this.state.mode === MODE_4W ? gear.fwd4w : gear.fwd2w;
+    const keyBwd = gear.bwd;
+    const keyWz = gear.wz;
     if (this._hasKey("w", "KeyW") || this._hasKey("arrowup", "ArrowUp") || this._virtualDrive.has("fwd")) vx += keyFwd;
     if (this._hasKey("s", "KeyS") || this._hasKey("arrowdown", "ArrowDown") || this._virtualDrive.has("bwd")) vx -= keyBwd;
     if (this._hasKey("q", "KeyQ") || this._hasKey("arrowleft", "ArrowLeft") || this._virtualDrive.has("left")) wz += keyWz;
@@ -236,11 +255,14 @@ export class InputManager {
       this.state.vx = 0.0;
       this.state.wz = 0.0;
     } else {
-      const tgtVx = Math.min(Math.max(vx, -0.95), 1.30);
-      const tgtWz = Math.min(Math.max(wz, -0.85), 0.85);
-      // Smooth physically-bounded acceleration/deceleration slew (anti-wheelie & crisp stop)
-      const accelVx = this.state.mode === MODE_4W ? 1.8 : 2.2;
-      const decelVx = 3.2;
+      const tgtVx = Math.min(Math.max(vx, -1.65), 3.45);
+      // Centripetal rollover guard matching training: |vx * wz| <= 1.35 m/s^2 at high speed
+      const speedRef = Math.max(Math.abs(this.state.vx), Math.abs(tgtVx), 0.5);
+      const wzCap = Math.min(0.85, Math.max(0.35, 1.35 / speedRef));
+      const tgtWz = Math.min(Math.max(wz, -wzCap), wzCap);
+      // Smooth physically-bounded acceleration/deceleration slew (matches training 4W 1.45 / 2W 2.1 m/s^2)
+      const accelVx = this.state.mode === MODE_4W ? 1.45 : 2.1;
+      const decelVx = 3.0;
       const rateVx = Math.abs(tgtVx) < Math.abs(this.state.vx) ? decelVx : accelVx;
       const maxDv = rateVx * dt;
       const dv = tgtVx - this.state.vx;

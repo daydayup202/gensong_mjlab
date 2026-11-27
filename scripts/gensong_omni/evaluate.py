@@ -334,6 +334,12 @@ def main() -> None:
   )
   cfg.scene.num_envs = args.num_envs
   cfg.episode_length_s = 35.0
+  cfg.curriculum = {}
+  vel_cmd_cfg = cfg.commands.get("base_velocity")
+  if vel_cmd_cfg is not None and hasattr(vel_cmd_cfg, "vx_range_4w"):
+    vel_cmd_cfg.ranges.lin_vel_x = (-1.60, 3.30)  # type: ignore[attr-defined]
+    vel_cmd_cfg.vx_range_4w = (-1.60, 3.30)  # type: ignore[attr-defined]
+    vel_cmd_cfg.ranges.ang_vel_z = (-0.80, 0.80)  # type: ignore[attr-defined]
   if not args.flat_only and cfg.scene.terrain and cfg.scene.terrain.terrain_generator:
     cfg.scene.terrain.terrain_generator.num_rows = 10
     cfg.scene.terrain.terrain_generator.num_cols = 8
@@ -397,6 +403,30 @@ def main() -> None:
       (200, MODE_4W, 1.305, 0.0, 0.0, 0.0),
     ],
     total_steps=380, terrain_col=flat_col, terrain_level=args.level,
+  )
+  results["flat_4w_sprint_3ms"] = _eval_scenario(
+    env, policy, "flat_4w_sprint_3ms",
+    [
+      (0, MODE_4W, 1.305, 0.0, 0.0, 0.0),
+      (25, MODE_4W, 1.305, 1.0, 0.0, 0.0),
+      (50, MODE_4W, 1.305, 2.0, 0.0, 0.0),
+      (75, MODE_4W, 1.305, 3.0, 0.0, 0.0),
+      (225, MODE_4W, 1.305, 1.5, 0.0, 0.0),
+      (255, MODE_4W, 1.305, 0.0, 0.0, 0.0),
+    ],
+    total_steps=420, terrain_col=flat_col, terrain_level=args.level,
+  )
+  results["flat_2w_sprint_3ms"] = _eval_scenario(
+    env, policy, "flat_2w_sprint_3ms",
+    [
+      (0, MODE_2W, 1.314, 0.0, 0.0, 0.0),
+      (25, MODE_2W, 1.314, 1.0, 0.0, 0.0),
+      (50, MODE_2W, 1.314, 2.0, 0.0, 0.0),
+      (75, MODE_2W, 1.314, 3.0, 0.0, 0.0),
+      (225, MODE_2W, 1.314, 1.5, 0.0, 0.0),
+      (255, MODE_2W, 1.314, 0.0, 0.0, 0.0),
+    ],
+    total_steps=420, terrain_col=flat_col, terrain_level=args.level,
   )
   results["flat_4w_multi_start_stop_rev"] = _eval_scenario(
     env, policy, "flat_4w_multi_start_stop_rev",

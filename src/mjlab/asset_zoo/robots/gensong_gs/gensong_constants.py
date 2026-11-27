@@ -671,7 +671,8 @@ GENSONG_GS_OMNI_POS_ACTION_SCALE: dict[str, float] = {
   r"joint_.*_leg_5": 0.35,
 }
 GENSONG_GS_OMNI_WHEEL_VEL_SCALE = 10.0
-GENSONG_GS_OMNI_WHEEL_VEL_CLIP = 30.0
+# R=0.107m -> 3.0 m/s needs 28.04 rad/s + 10 rad/s torque headroom (20Nm / kv=2.0) + turning delta.
+GENSONG_GS_OMNI_WHEEL_VEL_CLIP = 45.0
 
 
 def get_omni_spec() -> mujoco.MjSpec:

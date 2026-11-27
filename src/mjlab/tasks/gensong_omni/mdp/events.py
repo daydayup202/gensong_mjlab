@@ -170,6 +170,19 @@ def reset_omni_state(
   roll = (torch.rand(n, device=dev) * 2.0 - 1.0) * tilt_scale
   pitch = (torch.rand(n, device=dev) * 2.0 - 1.0) * tilt_scale
   yaw = (torch.rand(n, device=dev) * 2.0 - 1.0) * math.pi
+  # On flat terrain columns (100m long along X), align 80% of driving spawns roughly along +-X
+  # so high-speed 3 m/s sprint episodes enjoy long uninterrupted straight runways.
+  align_flat = flat_mask & (is_1w.squeeze(1) < 0.5) & (torch.rand(n, device=dev) < 0.80)
+  if align_flat.any():
+    n_af = int(align_flat.sum().item())
+    base_dir = torch.where(
+      torch.rand(n_af, device=dev) < 0.5,
+      torch.zeros(n_af, device=dev),
+      torch.full((n_af,), math.pi, device=dev),
+    )
+    yaw_af = base_dir + (torch.rand(n_af, device=dev) * 2.0 - 1.0) * math.radians(16.0)
+    yaw = yaw.clone()
+    yaw[align_flat] = yaw_af
   root[:, 3:7] = quat_mul(
     quat_from_euler_xyz(roll, pitch, yaw),
     torch.tensor([1.0, 0.0, 0.0, 0.0], device=dev).expand(n, -1),
