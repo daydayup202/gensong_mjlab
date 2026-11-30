@@ -1,0 +1,406 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="gensong_wheel_v3">
+  <include file="../gsrobot_description/mjcf/common/skybox.xml" />
+  <include file="../gsrobot_description/mjcf/common/visual.xml" />
+  <include file="../gsrobot_description/mjcf/common/materials.xml" />
+  <compiler angle="radian" meshdir="." />
+  <statistic center="0.55 0 0.9" extent="3.0" />
+  
+  <visual>
+    <global azimuth="70" elevation="-30" fovy="45" />
+  </visual>
+  
+  <option timestep="0.002" integrator="implicitfast" noslip_iterations="1" noslip_tolerance="1e-6" />
+  <default>
+    <default class="robot_visual">
+      <geom contype="0" conaffinity="0" group="1" />
+    </default>
+    <default class="robot_collision">
+      <geom contype="1" conaffinity="1" group="5" friction="1 0.01 0.001" condim="3" margin="0.001" solref="0.005 1" solimp="0.99 0.999 0.00001" rgba="0.2 0.8 0.2 0.15" />
+    </default>
+    
+    <default class="v3_wheel_motor_10nm">
+      <joint armature="0.00681686" damping="0.0100" frictionloss="0.09598" />
+    </default>
+    <default class="v3_motor_169nm">
+      <joint armature="2.813" damping="18.96" frictionloss="7.12" />
+    </default>
+    <default class="v3_motor_84nm">
+      <joint armature="0.9026" damping="12.63" frictionloss="6.35" />
+    </default>
+    <default class="v3_motor_50nm">
+      <joint armature="0.4276" damping="6.56" frictionloss="3.31" />
+    </default>
+    <default class="v3_motor_30nm">
+      <joint armature="0.2322" damping="3.67" frictionloss="1.72" />
+    </default>
+    <default class="v3_wrist_motor_9_6nm">
+      <joint armature="0.0601" damping="2.13" frictionloss="0.897" />
+    </default>
+  </default>
+  <asset>
+    <mesh name="robot_mesh_base_link" file="meshes/base_link.STL" />
+    <mesh name="robot_mesh_left_wheel_drive_link" file="meshes/left_wheel_drive_link.STL" />
+    <mesh name="robot_mesh_right_wheel_drive_link" file="meshes/right_wheel_drive_link.STL" />
+    <mesh name="robot_mesh_left_wheel_driven_link" file="meshes/left_wheel_driven_link.STL" />
+    <mesh name="robot_mesh_right_wheel_driven_link" file="meshes/right_wheel_driven_link.STL" />
+    <mesh name="robot_mesh_ankle_link" file="meshes/ankle_link.STL" />
+    <mesh name="robot_mesh_knee_link" file="meshes/knee_link.STL" />
+    <mesh name="robot_mesh_hip_pitch_link" file="meshes/hip_pitch_link.STL" />
+    <mesh name="robot_mesh_hip_roll_link" file="meshes/hip_roll_link.STL" />
+    <mesh name="robot_mesh_waist_link" file="meshes/waist_link.STL" />
+    <mesh name="robot_mesh_camera_head_link" file="meshes/camera_head_link.STL" />
+    <mesh name="robot_mesh_left_shoulder_pitch_link" file="meshes/left_shoulder_pitch_link.STL" />
+    <mesh name="robot_mesh_left_shoulder_roll_link" file="meshes/left_shoulder_roll_link.STL" />
+    <mesh name="robot_mesh_left_shoulder_yaw_link" file="meshes/left_shoulder_yaw_link.STL" />
+    <mesh name="robot_mesh_left_elbow_link" file="meshes/left_elbow_link.STL" />
+    <mesh name="robot_mesh_left_wrist_roll_link" file="meshes/left_wrist_roll_link.STL" />
+    <mesh name="robot_mesh_left_wrist_yaw_link" file="meshes/left_wrist_yaw_link.STL" />
+    <mesh name="robot_mesh_left_plate_link" file="meshes/left_plate_V2_link.STL" />
+    <mesh name="robot_mesh_right_shoulder_pitch_link" file="meshes/right_shoulder_pitch_link.STL" />
+    <mesh name="robot_mesh_right_shoulder_roll_link" file="meshes/right_shoulder_roll_link.STL" />
+    <mesh name="robot_mesh_right_shoulder_yaw_link" file="meshes/right_shoulder_yaw_link.STL" />
+    <mesh name="robot_mesh_right_elbow_link" file="meshes/right_elbow_link.STL" />
+    <mesh name="robot_mesh_right_wrist_roll_link" file="meshes/right_wrist_roll_link.STL" />
+    <mesh name="robot_mesh_right_wrist_yaw_link" file="meshes/right_wrist_yaw_link.STL" />
+    <mesh name="robot_mesh_right_plate_link" file="meshes/right_plate_V2_link.STL" />
+    <mesh name="transport_box_visual" file="box_554x456x360(1).obj" />
+  </asset>
+  <actuator>
+    <motor name="left_wheel_drive_joint_motor" joint="left_wheel_drive_joint" ctrllimited="true" ctrlrange="-169 169" gear="5" />
+    <motor name="right_wheel_drive_joint_motor" joint="right_wheel_drive_joint" ctrllimited="true" ctrlrange="-169 169" gear="5" />
+    <motor name="ankle_joint_motor" joint="ankle_joint" ctrllimited="true" ctrlrange="-169 169" gear="1" />
+    <motor name="knee_joint_motor" joint="knee_joint" ctrllimited="true" ctrlrange="-169 169" gear="1" />
+    <motor name="hip_pitch_joint_motor" joint="hip_pitch_joint" ctrllimited="true" ctrlrange="-169 169" gear="1" />
+    <motor name="hip_roll_joint_motor" joint="hip_roll_joint" ctrllimited="true" ctrlrange="-50 50" gear="1" />
+    <motor name="waist_joint_motor" joint="waist_joint" ctrllimited="true" ctrlrange="-50 50" gear="1" />
+    <motor name="left_shoulder_pitch_joint_motor" joint="left_shoulder_pitch_joint" ctrllimited="true" ctrlrange="-84 84" gear="1" />
+    <motor name="left_shoulder_roll_joint_motor" joint="left_shoulder_roll_joint" ctrllimited="true" ctrlrange="-84 84" gear="1" />
+    <motor name="left_shoulder_yaw_joint_motor" joint="left_shoulder_yaw_joint" ctrllimited="true" ctrlrange="-30 30" gear="1" />
+    <motor name="left_elbow_joint_motor" joint="left_elbow_joint" ctrllimited="true" ctrlrange="-50 50" gear="1" />
+    <motor name="left_wrist_roll_joint_motor" joint="left_wrist_roll_joint" ctrllimited="true" ctrlrange="-9.6 9.6" gear="1" />
+    <motor name="left_wrist_yaw_joint_motor" joint="left_wrist_yaw_joint" ctrllimited="true" ctrlrange="-9.6 9.6" gear="1" />
+    <motor name="left_plate_joint_motor" joint="left_plate_joint" ctrllimited="true" ctrlrange="-9.6 9.6" gear="1" />
+    <motor name="right_shoulder_pitch_joint_motor" joint="right_shoulder_pitch_joint" ctrllimited="true" ctrlrange="-84 84" gear="1" />
+    <motor name="right_shoulder_roll_joint_motor" joint="right_shoulder_roll_joint" ctrllimited="true" ctrlrange="-84 84" gear="1" />
+    <motor name="right_shoulder_yaw_joint_motor" joint="right_shoulder_yaw_joint" ctrllimited="true" ctrlrange="-30 30" gear="1" />
+    <motor name="right_elbow_joint_motor" joint="right_elbow_joint" ctrllimited="true" ctrlrange="-50 50" gear="1" />
+    <motor name="right_wrist_roll_joint_motor" joint="right_wrist_roll_joint" ctrllimited="true" ctrlrange="-9.6 9.6" gear="1" />
+    <motor name="right_wrist_yaw_joint_motor" joint="right_wrist_yaw_joint" ctrllimited="true" ctrlrange="-9.6 9.6" gear="1" />
+    <motor name="right_plate_joint_motor" joint="right_plate_joint" ctrllimited="true" ctrlrange="-9.6 9.6" gear="1" />
+  </actuator>
+  <sensor>
+    <accelerometer name="BodyAcc" site="imu" />
+    <velocimeter name="BodyVel" site="imu" />
+    <gyro name="BodyGyro" site="imu" />
+    <framepos name="BodyPos" objtype="site" objname="imu" />
+    <framequat name="BodyQuat" objtype="site" objname="imu" />
+    <framequat name="imu_quat" objtype="body" objname="base_link" />
+    <gyro name="imu_gyro" site="imu" />
+    <accelerometer name="imu_accel" site="imu" />
+  </sensor>
+  <contact>
+    
+    <exclude body1="left_elbow_link" body2="left_wrist_yaw_link" />
+    <exclude body1="right_elbow_link" body2="right_wrist_yaw_link" />
+  </contact>
+  <worldbody>
+    <body name="source_pallet_body" pos="1.0 -0.05 0">
+      <geom name="source_pallet_deck_collision" type="box" pos="0 0 0.1455" size="0.5 0.6 0.0175" contype="1" conaffinity="1" group="5" priority="2" friction="2.5 0.3 0.01" condim="3" margin="0" rgba="0.42 0.25 0.11 0.2" />
+      <geom name="source_pallet_deck_visual_0" type="box" pos="-0.4 0 0.1455" size="0.09 0.6 0.0175" contype="0" conaffinity="0" rgba="0.55 0.34 0.16 1" />
+      <geom name="source_pallet_deck_visual_1" type="box" pos="-0.2 0 0.1455" size="0.09 0.6 0.0175" contype="0" conaffinity="0" rgba="0.62 0.40 0.20 1" />
+      <geom name="source_pallet_deck_visual_2" type="box" pos="0 0 0.1455" size="0.09 0.6 0.0175" contype="0" conaffinity="0" rgba="0.55 0.34 0.16 1" />
+      <geom name="source_pallet_deck_visual_3" type="box" pos="0.2 0 0.1455" size="0.09 0.6 0.0175" contype="0" conaffinity="0" rgba="0.62 0.40 0.20 1" />
+      <geom name="source_pallet_deck_visual_4" type="box" pos="0.4 0 0.1455" size="0.09 0.6 0.0175" contype="0" conaffinity="0" rgba="0.55 0.34 0.16 1" />
+      <geom name="source_pallet_runner_0" type="box" pos="0 -0.5 0.064" size="0.5 0.05 0.064" contype="1" conaffinity="1" group="5" priority="2" friction="2.5 0.3 0.01" condim="3" rgba="0.42 0.25 0.11 1" />
+      <geom name="source_pallet_runner_1" type="box" pos="0 0 0.064" size="0.5 0.05 0.064" contype="1" conaffinity="1" group="5" priority="2" friction="2.5 0.3 0.01" condim="3" rgba="0.48 0.29 0.13 1" />
+      <geom name="source_pallet_runner_2" type="box" pos="0 0.5 0.064" size="0.5 0.05 0.064" contype="1" conaffinity="1" group="5" priority="2" friction="2.5 0.3 0.01" condim="3" rgba="0.42 0.25 0.11 1" />
+    </body>
+    <body name="destination_pallet_body" pos="1.0 -3.05 0">
+      <geom name="destination_pallet_deck_collision" type="box" pos="0 0 0.1455" size="0.5 0.6 0.0175" contype="1" conaffinity="1" group="5" priority="2" friction="2.5 0.3 0.01" condim="3" margin="0" rgba="0.42 0.25 0.11 0.2" />
+      <geom name="destination_pallet_deck_visual_0" type="box" pos="-0.4 0 0.1455" size="0.09 0.6 0.0175" contype="0" conaffinity="0" rgba="0.55 0.34 0.16 1" />
+      <geom name="destination_pallet_deck_visual_1" type="box" pos="-0.2 0 0.1455" size="0.09 0.6 0.0175" contype="0" conaffinity="0" rgba="0.62 0.40 0.20 1" />
+      <geom name="destination_pallet_deck_visual_2" type="box" pos="0 0 0.1455" size="0.09 0.6 0.0175" contype="0" conaffinity="0" rgba="0.55 0.34 0.16 1" />
+      <geom name="destination_pallet_deck_visual_3" type="box" pos="0.2 0 0.1455" size="0.09 0.6 0.0175" contype="0" conaffinity="0" rgba="0.62 0.40 0.20 1" />
+      <geom name="destination_pallet_deck_visual_4" type="box" pos="0.4 0 0.1455" size="0.09 0.6 0.0175" contype="0" conaffinity="0" rgba="0.55 0.34 0.16 1" />
+      <geom name="destination_pallet_runner_0" type="box" pos="0 -0.5 0.064" size="0.5 0.05 0.064" contype="1" conaffinity="1" group="5" priority="2" friction="2.5 0.3 0.01" condim="3" rgba="0.42 0.25 0.11 1" />
+      <geom name="destination_pallet_runner_1" type="box" pos="0 0 0.064" size="0.5 0.05 0.064" contype="1" conaffinity="1" group="5" priority="2" friction="2.5 0.3 0.01" condim="3" rgba="0.48 0.29 0.13 1" />
+      <geom name="destination_pallet_runner_2" type="box" pos="0 0.5 0.064" size="0.5 0.05 0.064" contype="1" conaffinity="1" group="5" priority="2" friction="2.5 0.3 0.01" condim="3" rgba="0.42 0.25 0.11 1" />
+    </body>
+    <geom name="floor" size="0 0 0.01" type="plane" material="grid" contype="1" conaffinity="1" priority="1" friction="2.0 0.3 0.01" condim="3" />
+    <body name="mocap" mocap="true" pos="0 0 1.0">
+      <geom name="mocap_vis" type="sphere" size="0.08" rgba="0 1 0 1" contype="0" conaffinity="0" mass="0" />
+    </body>
+    <body name="base_link" pos="0 -0.05 0" gravcomp="1">
+      <joint name="base_x" type="slide" axis="1 0 0" />
+      <joint name="base_y" type="slide" axis="0 1 0" />
+      <joint name="base_yaw" type="hinge" axis="0 0 1" />
+      <inertial pos="-0.065195 -0.000427 0.085479" mass="92.043" fullinertia="1.918315 4.217476 5.647053 -0.00369 0.066172 -0.002015" />
+      <geom name="base_link_visual_0" type="mesh" mesh="robot_mesh_base_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      <site name="imu" pos="0 0 0.1" size="0.01" />
+      <body name="left_wheel_drive_link" pos="-0.225 0.2917 0.1">
+        <joint name="left_wheel_drive_joint" class="v3_wheel_motor_10nm" type="hinge" axis="0 -1 0" actuatorfrcrange="-10 10" />
+        <inertial pos="0 -0.050952 -5e-06" mass="1.2298" fullinertia="0.0043004 0.0074383 0.0043003 0 0 -0.0000004" />
+        <geom name="left_wheel_drive_link_visual_0" type="mesh" mesh="robot_mesh_left_wheel_drive_link" class="robot_visual" rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
+        <geom name="left_wheel_drive_link_collision_0" pos="0 -0.0509 0" quat="0.707105482511 0.707108079859 0 0" type="cylinder" size="0.10 0.0345" class="robot_collision" />
+      </body>
+      <body name="right_wheel_drive_link" pos="-0.225 -0.2917 0.1">
+        <joint name="right_wheel_drive_joint" class="v3_wheel_motor_10nm" type="hinge" axis="0 1 0" actuatorfrcrange="-10 10" />
+        <inertial pos="0 0.050952 -5e-06" mass="1.2298" fullinertia="0.0043004 0.0074383 0.0043003 0 0 0.0000004" />
+        <geom name="right_wheel_drive_link_visual_0" type="mesh" mesh="robot_mesh_right_wheel_drive_link" class="robot_visual" rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
+        <geom name="right_wheel_drive_link_collision_0" pos="0 0.0509 0" quat="0.707105482511 0.707108079859 0 0" type="cylinder" size="0.10 0.0345" class="robot_collision" />
+      </body>
+      <body name="left_wheel_driven_link" pos="0.266 0.2565 0.075">
+        <joint name="left_wheel_driven_joint" type="hinge" axis="0 1 0" />
+        <inertial pos="2.4e-06 0 2.2e-06" mass="0.51" fullinertia="0.00081431 0.001449 0.0008143 0 0 0" />
+        <geom name="left_wheel_driven_link_visual_0" type="mesh" mesh="robot_mesh_left_wheel_driven_link" class="robot_visual" rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
+        
+        <geom name="left_wheel_driven_link_collision_0" quat="0.707105482511 0.707108079859 0 0" type="cylinder" size="0.075 0.025" class="robot_collision" priority="2" condim="1" margin="0" />
+      </body>
+      <body name="right_wheel_driven_link" pos="0.266 -0.2565 0.075">
+        <joint name="right_wheel_driven_joint" type="hinge" axis="0 -1 0" />
+        <inertial pos="1.7e-06 0 2.8e-06" mass="0.51" fullinertia="0.00081431 0.001449 0.0008143 0 0 0" />
+        <geom name="right_wheel_driven_link_visual_0" type="mesh" mesh="robot_mesh_right_wheel_driven_link" class="robot_visual" rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
+        <geom name="right_wheel_driven_link_collision_0" quat="0.707105482511 0.707108079859 0 0" type="cylinder" size="0.075 0.025" class="robot_collision" priority="2" condim="1" margin="0" />
+      </body>
+      <body name="ankle_link" pos="0.188 0 0.139">
+        <joint name="ankle_joint" class="v3_motor_169nm" type="hinge" axis="0 -1 0" range="0 1.1432" actuatorfrcrange="-169 169" />
+        <inertial pos="-0.0077514 -0.0080145 0.2190434" mass="14.5622385" fullinertia="0.6424971 0.6263268 0.0568006 0.0002277 0.0189468 -0.0001720" />
+        <geom name="ankle_link_visual_0" type="mesh" mesh="robot_mesh_ankle_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        <geom name="ankle_link_collision_0" pos="0 0 0.22" type="cylinder" size="0.06 0.08" class="robot_collision" />
+        <body name="knee_link" pos="-0.011 0 0.435">
+          <joint name="knee_joint" class="v3_motor_169nm" type="hinge" axis="0 -1 0" range="-2.4871 0" actuatorfrcrange="-169 169" />
+          <inertial pos="0.0196441 -0.0028593 0.2093673" mass="4.0307451" fullinertia="0.1026814 0.0764556 0.0445247 -0.0001276 -0.0001756 -0.0006321" />
+          <geom name="knee_link_visual_0" type="mesh" mesh="robot_mesh_knee_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+          <geom name="knee_link_collision_0" pos="0 0 0.05" type="cylinder" size="0.06 0.06" class="robot_collision" />
+          <body name="hip_pitch_link" pos="0.011 0 0.375">
+            <joint name="hip_pitch_joint" class="v3_motor_169nm" type="hinge" axis="0 -1 0" range="-1.5708 1.3439" actuatorfrcrange="-169 169" />
+            <inertial pos="0.0016993 -0.0115824 0.0026359" mass="5.4197095" fullinertia="0.0196286 0.0168787 0.0223452 -0.0001057 0.0000164 -0.0001653" />
+            <geom name="hip_pitch_link_visual_0" type="mesh" mesh="robot_mesh_hip_pitch_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+            <body name="hip_roll_link">
+              <joint name="hip_roll_joint" class="v3_motor_50nm" type="hinge" axis="1 0 0" range="-0.17453 0.17453" actuatorfrcrange="-50 50" />
+              <inertial pos="-0.0351187 -2.89e-05 0.0801115" mass="2.9495457" fullinertia="0.0187245 0.0297896 0.0142409 0.0000106 -0.0083138 0.0000141" />
+              <geom name="hip_roll_link_visual_0" type="mesh" mesh="robot_mesh_hip_roll_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+              <body name="waist_link" pos="0 0 0.1975">
+                <joint name="waist_joint" class="v3_motor_50nm" type="hinge" axis="0 0 1" range="-2.0944 3.1416" actuatorfrcrange="-50 50" />
+                <inertial pos="0.0004261 0.0006152 0.2514486" mass="13.5416375" fullinertia="0.2297619 0.1771853 0.0906555 -0.0004845 0.0024648 0.0008125" />
+                <geom name="waist_link_visual_0" type="mesh" mesh="robot_mesh_waist_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                <geom name="waist_link_collision_0" pos="0 0 0.035" type="cylinder" size="0.08 0.14" class="robot_collision" />
+                <body name="camera_head_link" pos="0.078142 0.00015 0.55339">
+                  <inertial pos="-0.071684 -2.675e-05 -0.057635" mass="0.54512" fullinertia="0.0030918 0.0035052 0.0012614 -2.02E-06 -0.00012518 -3.75E-06" />
+                  <geom name="camera_head_link_visual_0" type="mesh" mesh="robot_mesh_camera_head_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                  <geom name="camera_head_link_collision_0" pos="-0.05 0 0" type="sphere" size="0.10" class="robot_collision" />
+                  <camera name="gensong_rgb_camera" pos="0.02 0 0" xyaxes="0 -1 0 0.70710678 0 0.70710678" resolution="640 480" focalpixel="785.77 785.19" principalpixel="2.89 9.74" sensorsize="1.6 1" />
+                  <camera name="gensong_depth_camera" pos="0.02 0 0" xyaxes="0 -1 0 0.70710678 0 0.70710678" resolution="640 480" focalpixel="785.77 785.19" principalpixel="2.89 9.74" sensorsize="1.6 1" />
+                </body>
+                <body name="left_shoulder_pitch_link" pos="0 0.1198 0.31">
+                  <joint name="left_shoulder_pitch_joint" class="v3_motor_84nm" type="hinge" axis="0 1 0" range="-3.1416 3.1416" actuatorfrcrange="-84 84" />
+                  <inertial pos="-0.0084306 0.07665641 -0.00912431" mass="2.10687277" fullinertia="0.00415914 0.00311439 0.00417595 4.654E-05 -4.3E-07 0.00028392" />
+                  <geom name="left_shoulder_pitch_link_visual_0" type="mesh" mesh="robot_mesh_left_shoulder_pitch_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                  <geom name="left_shoulder_pitch_link_collision_0" pos="0 0.03 0" type="sphere" size="0.05" class="robot_collision" />
+                  <body name="left_shoulder_roll_link" pos="0 0.088 -0.012">
+                    <joint name="left_shoulder_roll_joint" class="v3_motor_84nm" type="hinge" axis="-1 0 0" range="-3.39 0.10" actuatorfrcrange="-84 84" />
+                    <inertial pos="-0.00279311 0 -0.08976527" mass="1.12998896" fullinertia="0.00307578 0.00294323 0.00101905 0 0.00023146 0" />
+                    <geom name="left_shoulder_roll_link_visual_0" type="mesh" mesh="robot_mesh_left_shoulder_roll_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                    <body name="left_shoulder_yaw_link" pos="0 0 -0.1385">
+                      <joint name="left_shoulder_yaw_joint" class="v3_motor_30nm" type="hinge" axis="0 0 -1" range="-3.1416 3.1416" actuatorfrcrange="-30 30" />
+                      <inertial pos="-0.00087518 0.00579601 -0.14283169" mass="1.3170296" fullinertia="0.00374889 0.00384475 0.00112868 3.06E-06 5.712E-05 2.507E-05" />
+                      <geom name="left_shoulder_yaw_link_visual_0" type="mesh" mesh="robot_mesh_left_shoulder_yaw_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                      <geom name="left_shoulder_yaw_link_collision_0" type="cylinder" size="0.03 0.075" class="robot_collision" />
+                      <body name="left_elbow_link" pos="0 0 -0.1615">
+                        <joint name="left_elbow_joint" class="v3_motor_50nm" type="hinge" axis="0 1 0" range="-0.7854 1.5708" actuatorfrcrange="-50 50" />
+                        <inertial pos="0.07380172 0.00609791 -0.00796592" mass="0.80721186" fullinertia="0.00075615 0.00179371 0.0019266 0.0003063 0.00011085 -3.865E-05" />
+                        <geom name="left_elbow_link_visual_0" type="mesh" mesh="robot_mesh_left_elbow_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                        <geom name="left_elbow_link_collision_0" pos="0.1 0 0" quat="0.707105482511 0 0.707108079859 0" type="cylinder" size="0.03 0.075" class="robot_collision" />
+                        <body name="left_wrist_roll_link" pos="0.1334 0 -0.01" quat="0.707106896726 0.707106665647 0 0">
+                          <joint name="left_wrist_roll_joint" class="v3_wrist_motor_9_6nm" type="hinge" axis="1 0 0" range="-1.5708 1.5708" actuatorfrcrange="-9.6 9.6" />
+                          <inertial pos="0.01390708 0.02117335 0" mass="0.13095935" fullinertia="0.00010258 0.00011207 0.00012495 -0.00003095 0 0" />
+                          <geom name="left_wrist_roll_link_visual_0" type="mesh" mesh="robot_mesh_left_wrist_roll_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                          <geom name="left_wrist_roll_link_collision_0" type="mesh" mesh="robot_mesh_left_wrist_roll_link" class="robot_collision" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                          <body name="left_wrist_yaw_link" pos="0.0415 0.037 0">
+                            <joint name="left_wrist_yaw_joint" class="v3_wrist_motor_9_6nm" type="hinge" axis="0 1 0" range="-1.5708 1.5708" actuatorfrcrange="-9.6 9.6" />
+                            <inertial pos="0.03149999 -0.03592089 0.00092911" mass="1.10449022" fullinertia="0.00064650 0.00168338 0.00168338 0.00002997 -0.00002997 0.00000095" />
+                            <geom name="left_wrist_yaw_link_visual_0" type="mesh" mesh="robot_mesh_left_wrist_yaw_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                            <geom name="left_wrist_yaw_link_collision_0" type="mesh" mesh="robot_mesh_left_wrist_yaw_link" class="robot_collision" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                            <body name="left_plate_link" pos="0.030 -0.03685 0.03785" quat="0.70710679066 0.707106771713 0 0">
+                              <joint name="left_plate_joint" class="v3_wrist_motor_9_6nm" type="hinge" axis="0 -1 0" range="-1.5708 1.5708" actuatorfrcrange="-9.6 9.6" />
+                              <inertial pos="0.1151004600655371 0.00043390600061976 -9.14166381482673E-09" mass="0.212716241643847" fullinertia="0.000324279077701201 0.00123522491516817 0.00091672351947879 1.42741419805157E-06 -2.74385101782415E-11 -1.28738268271513E-11" />
+                              <geom name="left_plate_link_visual_0" pos="0.133 0.006 0" type="mesh" mesh="robot_mesh_left_plate_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                              <geom name="left_plate_link_collision_0" pos="0.133 0.006 0" type="mesh" mesh="robot_mesh_left_plate_link" class="robot_collision" />
+                              <body name="left_plate_tool0" pos="0.25622 0 0">
+                                <inertial pos="0 0 0" mass="0.001" fullinertia="0.000001 0.000001 0.000001 0 0 0" />
+                                <geom name="suction_left_collision" pos="-0.139719758 0.00778880582 0" type="box" size="0.1165 0.0015 0.075" contype="4" conaffinity="1" group="5" friction="2.4 0.1 0.01" condim="3" margin="0" solref="0.001 1" solimp="0.98 0.995 0.001" rgba="0.95 0.83 0.10 0.35" />
+                                <geom name="left_grasp_pad_visual" type="box" pos="-0.139719758 0.00778880582 0" size="0.1165 0.0015 0.075" contype="0" conaffinity="0" group="1" rgba="0.12 0.28 0.35 1" />
+                                <geom name="experimental_left_pad_visual" pos="-0.139719758 0.00778880582 0" type="box" size="0.1165 0.0015 0.075" contype="0" conaffinity="0" group="1" mass="0" rgba="0.95 0.83 0.10 0.75" />
+                                <site name="suction_left_site" pos="-0.139719758 0.00928880582 0" quat="0.70710678 -0.70710678 0 0" size="0.007" rgba="1 0.85 0 1" />
+                                <geom name="left_flat_pad_collision" pos="-0.139719758 0.00778880582 0" type="box" size="0.1165 0.0015 0.075" contype="0" conaffinity="0" group="5" friction="1.8 0.1 0.01" condim="3" margin="0" rgba="0.08 0.75 0.25 0.35" />
+                              </body>
+
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+                <body name="right_shoulder_pitch_link" pos="0 -0.1198 0.31">
+                  <joint name="right_shoulder_pitch_joint" class="v3_motor_84nm" type="hinge" axis="0 -1 0" range="-3.1416 3.1416" actuatorfrcrange="-84 84" />
+                  <inertial pos="-0.0084306 -0.07665646 -0.00912431" mass="2.10687285" fullinertia="0.00415915 0.00311439 0.00417595 -4.654E-05 -4.3E-07 -0.00028393" />
+                  <geom name="right_shoulder_pitch_link_visual_0" type="mesh" mesh="robot_mesh_right_shoulder_pitch_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                  <geom name="right_shoulder_pitch_link_collision_0" pos="0 -0.03 0" type="sphere" size="0.05" class="robot_collision" />
+                  <body name="right_shoulder_roll_link" pos="0 -0.088 -0.012">
+                    <joint name="right_shoulder_roll_joint" class="v3_motor_84nm" type="hinge" axis="-1 0 0" range="-0.10 3.39" actuatorfrcrange="-84 84" />
+                    <inertial pos="-0.00279311 0 -0.08976527" mass="1.12998896" fullinertia="0.00307578 0.00294323 0.00101905 0 0.00023146 0" />
+                    <geom name="right_shoulder_roll_link_visual_0" type="mesh" mesh="robot_mesh_right_shoulder_roll_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                    <body name="right_shoulder_yaw_link" pos="0 0 -0.1385">
+                      <joint name="right_shoulder_yaw_joint" class="v3_motor_30nm" type="hinge" axis="0 0 -1" range="-3.1416 3.1416" actuatorfrcrange="-30 30" />
+                      <inertial pos="-0.00087518 -0.005796 -0.14283168" mass="1.31702964" fullinertia="0.00374889 0.00384475 0.00112868 -3.06E-06 5.712E-05 -2.507E-05" />
+                      <geom name="right_shoulder_yaw_link_visual_0" type="mesh" mesh="robot_mesh_right_shoulder_yaw_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                      <geom name="right_shoulder_yaw_link_collision_0" type="cylinder" size="0.03 0.075" class="robot_collision" />
+                      <body name="right_elbow_link" pos="0 0 -0.1615">
+                        <joint name="right_elbow_joint" class="v3_motor_50nm" type="hinge" axis="0 1 0" range="-0.7854 1.5708" actuatorfrcrange="-50 50" />
+                        <inertial pos="0.07380172 -0.00609791 -0.00796592" mass="0.80721187" fullinertia="0.00075615 0.00179371 0.0019266 -0.00030629 0.00011085 3.865E-05" />
+                        <geom name="right_elbow_link_visual_0" type="mesh" mesh="robot_mesh_right_elbow_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                        <geom name="right_elbow_link_collision_0" pos="0.1 0 0" quat="0.707105482511 0 0.707108079859 0" type="cylinder" size="0.03 0.075" class="robot_collision" />
+                        <body name="right_wrist_roll_link" pos="0.1334 0 -0.01" quat="0.707106896726 -0.707106665647 0 0">
+                          <joint name="right_wrist_roll_joint" class="v3_wrist_motor_9_6nm" type="hinge" axis="1 0 0" range="-1.5708 1.5708" actuatorfrcrange="-9.6 9.6" />
+                          <inertial pos="0.01390708 -0.02117335 0" mass="0.13095935" fullinertia="0.00010258 0.00011207 0.00012495 0.00003095 0 0" />
+                          <geom name="right_wrist_roll_link_visual_0" type="mesh" mesh="robot_mesh_right_wrist_roll_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                          <geom name="right_wrist_roll_link_collision_0" type="mesh" mesh="robot_mesh_right_wrist_roll_link" class="robot_collision" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                          <body name="right_wrist_yaw_link" pos="0.0415 -0.037 0">
+                            <joint name="right_wrist_yaw_joint" class="v3_wrist_motor_9_6nm" type="hinge" axis="0 -1 0" range="-1.5708 1.5708" actuatorfrcrange="-9.6 9.6" />
+                            <inertial pos="0.03149999 0.03592089 0.00099022" mass="1.10449030" fullinertia="0.00064678 0.00168366 0.00168338 -0.00002997 -0.00003210 -0.00000102" />
+                            <geom name="right_wrist_yaw_link_visual_0" type="mesh" mesh="robot_mesh_right_wrist_yaw_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                            <geom name="right_wrist_yaw_link_collision_0" type="mesh" mesh="robot_mesh_right_wrist_yaw_link" class="robot_collision" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                            <body name="right_plate_link" pos="0.030 0.03685 0.03785" quat="0.70710679066 -0.707106771713 0 0">
+                              <joint name="right_plate_joint" class="v3_wrist_motor_9_6nm" type="hinge" axis="0 1 0" range="-1.5708 1.5708" actuatorfrcrange="-9.6 9.6" />
+                              <inertial pos="0.1151004600655368 -0.00043390600061959 9.14166403687133E-09" mass="0.212716241643846" fullinertia="0.0003242790777012 0.00123522491516816 0.000916723519478787 -1.42741419806142E-06 2.7438503231698E-11 -1.28738286675057E-11" />
+                              <geom name="right_plate_link_visual_0" pos="0.133 -0.006 0" type="mesh" mesh="robot_mesh_right_plate_link" class="robot_visual" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+                              <geom name="right_plate_link_collision_0" pos="0.133 -0.006 0" type="mesh" mesh="robot_mesh_right_plate_link" class="robot_collision" />
+                              <body name="right_plate_tool0" pos="0.25622 0 0">
+                                <inertial pos="0 0 0" mass="0.001" fullinertia="0.000001 0.000001 0.000001 0 0 0" />
+                                <geom name="suction_right_collision" pos="-0.139719758 -0.00778880582 0" type="box" size="0.1165 0.0015 0.075" contype="4" conaffinity="1" group="5" friction="2.4 0.1 0.01" condim="3" margin="0" solref="0.001 1" solimp="0.98 0.995 0.001" rgba="0.95 0.83 0.10 0.35" />
+                                <geom name="right_grasp_pad_visual" type="box" pos="-0.139719758 -0.00778880582 0" size="0.1165 0.0015 0.075" contype="0" conaffinity="0" group="1" rgba="0.12 0.28 0.35 1" />
+                                <geom name="experimental_right_pad_visual" pos="-0.139719758 -0.00778880582 0" type="box" size="0.1165 0.0015 0.075" contype="0" conaffinity="0" group="1" mass="0" rgba="0.95 0.83 0.10 0.75" />
+                                <site name="suction_right_site" pos="-0.139719758 -0.00928880582 0" quat="0.70710678 0.70710678 0 0" size="0.007" rgba="1 0.85 0 1" />
+                                <geom name="right_flat_pad_collision" pos="-0.139719758 -0.00778880582 0" type="box" size="0.1165 0.0015 0.075" contype="0" conaffinity="0" group="5" friction="1.8 0.1 0.01" condim="3" margin="0" rgba="0.08 0.75 0.25 0.35" />
+                              </body>
+
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="transport_box_body" pos="0.762 0.247 0.723">
+      <freejoint name="transport_box_free" />
+      <inertial pos="0 0 0" mass="1.4" fullinertia="0.0509 0.0385 0.0589 0 0 0" />
+      <geom name="transport_box_visual" type="mesh" mesh="transport_box_visual" quat="0 -0.70710678 0.70710678 0" rgba="0.78 0.34 0.08 1" contype="0" conaffinity="0" />
+      <geom name="transport_box_collision" type="box" size="0.228 0.277 0.18" contype="1" conaffinity="1" group="5" friction="0.5 0.15 0.02" condim="3" margin="0" solref="0.010 1" solimp="0.90 0.98 0.001" rgba="0.78 0.34 0.08 0.10" />
+      <site name="transport_box_suction_site" pos="0 0 0" size="0.008" rgba="1 0.2 0.1 1" />
+    </body>
+    <body name="source_box_bottom_1" pos="0.762 0.247 0.343">
+      <inertial pos="0 0 0" mass="1.4" fullinertia="0.0509 0.0385 0.0589 0 0 0" />
+      <freejoint name="source_box_bottom_1_free" />
+      <geom name="source_box_bottom_1_visual" type="mesh" mesh="transport_box_visual" quat="0 -0.70710678 0.70710678 0" rgba="0.78 0.34 0.08 1" contype="0" conaffinity="0" />
+      <geom name="source_box_bottom_1_collision" type="box" size="0.228 0.277 0.18" contype="1" conaffinity="1" group="5" friction="0.5 0.15 0.02" condim="3" margin="0" solref="0.010 1" solimp="0.90 0.98 0.001" rgba="0.78 0.34 0.08 0.10" />
+    </body>
+    <body name="source_box_bottom_0" pos="0.762 -0.337 0.343">
+      <inertial pos="0 0 0" mass="1.4" fullinertia="0.0509 0.0385 0.0589 0 0 0" />
+      <freejoint name="source_box_bottom_0_free" />
+      <geom name="source_box_bottom_0_visual" type="mesh" mesh="transport_box_visual" quat="0 -0.70710678 0.70710678 0" rgba="0.78 0.34 0.08 1" contype="0" conaffinity="0" />
+      <geom name="source_box_bottom_0_collision" type="box" size="0.228 0.277 0.18" contype="1" conaffinity="1" group="5" friction="0.5 0.15 0.02" condim="3" margin="0" solref="0.010 1" solimp="0.90 0.98 0.001" rgba="0.78 0.34 0.08 0.10" />
+    </body>
+    <body name="source_box_bottom_2" pos="1.248 -0.337 0.343">
+      <inertial pos="0 0 0" mass="1.4" fullinertia="0.0509 0.0385 0.0589 0 0 0" />
+      <freejoint name="source_box_bottom_2_free" />
+      <geom name="source_box_bottom_2_visual" type="mesh" mesh="transport_box_visual" quat="0 -0.70710678 0.70710678 0" rgba="0.78 0.34 0.08 1" contype="0" conaffinity="0" />
+      <geom name="source_box_bottom_2_collision" type="box" size="0.228 0.277 0.18" contype="1" conaffinity="1" group="5" friction="0.5 0.15 0.02" condim="3" margin="0" solref="0.010 1" solimp="0.90 0.98 0.001" rgba="0.78 0.34 0.08 0.10" />
+    </body>
+    <body name="source_box_bottom_3" pos="1.248 0.247 0.343">
+      <inertial pos="0 0 0" mass="1.4" fullinertia="0.0509 0.0385 0.0589 0 0 0" />
+      <freejoint name="source_box_bottom_3_free" />
+      <geom name="source_box_bottom_3_visual" type="mesh" mesh="transport_box_visual" quat="0 -0.70710678 0.70710678 0" rgba="0.78 0.34 0.08 1" contype="0" conaffinity="0" />
+      <geom name="source_box_bottom_3_collision" type="box" size="0.228 0.277 0.18" contype="1" conaffinity="1" group="5" friction="0.5 0.15 0.02" condim="3" margin="0" solref="0.010 1" solimp="0.90 0.98 0.001" rgba="0.78 0.34 0.08 0.10" />
+    </body>
+    <body name="source_box_top_1" pos="0.762 -0.337 0.723">
+      <inertial pos="0 0 0" mass="1.4" fullinertia="0.0509 0.0385 0.0589 0 0 0" />
+      <freejoint name="source_box_top_1_free" />
+      <geom name="source_box_top_1_visual" type="mesh" mesh="transport_box_visual" quat="0 -0.70710678 0.70710678 0" rgba="0.78 0.34 0.08 1" contype="0" conaffinity="0" />
+      <geom name="source_box_top_1_collision" type="box" size="0.228 0.277 0.18" contype="1" conaffinity="1" group="5" friction="0.5 0.15 0.02" condim="3" margin="0" solref="0.010 1" solimp="0.90 0.98 0.001" rgba="0.78 0.34 0.08 0.10" />
+    </body>
+    <body name="destination_box_0" pos="0.762 3.337 0.343">
+      <inertial pos="0 0 0" mass="1.4" fullinertia="0.0509 0.0385 0.0589 0 0 0" />
+      <freejoint name="destination_box_0_free" />
+      <geom name="destination_box_0_visual" type="mesh" mesh="transport_box_visual" quat="0 -0.70710678 0.70710678 0" rgba="0.20 0.48 0.78 1" contype="0" conaffinity="0" />
+      <geom name="destination_box_0_collision" type="box" size="0.228 0.277 0.18" contype="1" conaffinity="1" group="5" friction="0.5 0.15 0.02" condim="3" margin="0" solref="0.003 1" solimp="0.95 0.99 0.001" rgba="0.20 0.48 0.78 0.10" />
+    </body>
+    <body name="destination_box_1" pos="0.762 2.753 0.343">
+      <inertial pos="0 0 0" mass="1.4" fullinertia="0.0509 0.0385 0.0589 0 0 0" />
+      <freejoint name="destination_box_1_free" />
+      <geom name="destination_box_1_visual" type="mesh" mesh="transport_box_visual" quat="0 -0.70710678 0.70710678 0" rgba="0.20 0.48 0.78 1" contype="0" conaffinity="0" />
+      <geom name="destination_box_1_collision" type="box" size="0.228 0.277 0.18" contype="1" conaffinity="1" group="5" friction="0.5 0.15 0.02" condim="3" margin="0" solref="0.003 1" solimp="0.95 0.99 0.001" rgba="0.20 0.48 0.78 0.10" />
+    </body>
+    <body name="destination_box_2" pos="1.248 3.337 0.343">
+      <inertial pos="0 0 0" mass="1.4" fullinertia="0.0509 0.0385 0.0589 0 0 0" />
+      <freejoint name="destination_box_2_free" />
+      <geom name="destination_box_2_visual" type="mesh" mesh="transport_box_visual" quat="0 -0.70710678 0.70710678 0" rgba="0.20 0.48 0.78 1" contype="0" conaffinity="0" />
+      <geom name="destination_box_2_collision" type="box" size="0.228 0.277 0.18" contype="1" conaffinity="1" group="5" friction="0.5 0.15 0.02" condim="3" margin="0" solref="0.003 1" solimp="0.95 0.99 0.001" rgba="0.20 0.48 0.78 0.10" />
+    </body>
+    <body name="destination_box_3" pos="1.248 2.753 0.343">
+      <inertial pos="0 0 0" mass="1.4" fullinertia="0.0509 0.0385 0.0589 0 0 0" />
+      <freejoint name="destination_box_3_free" />
+      <geom name="destination_box_3_visual" type="mesh" mesh="transport_box_visual" quat="0 -0.70710678 0.70710678 0" rgba="0.20 0.48 0.78 1" contype="0" conaffinity="0" />
+      <geom name="destination_box_3_collision" type="box" size="0.228 0.277 0.18" contype="1" conaffinity="1" group="5" friction="0.5 0.15 0.02" condim="3" margin="0" solref="0.003 1" solimp="0.95 0.99 0.001" rgba="0.20 0.48 0.78 0.10" />
+    </body>
+  </worldbody>
+  <equality>
+    <weld name="suction_left_weld" body1="left_plate_tool0" body2="transport_box_body" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_left_grasp_connect" body1="left_plate_tool0" body2="transport_box_body" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_right_weld" body1="right_plate_tool0" body2="transport_box_body" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_right_grasp_connect" body1="right_plate_tool0" body2="transport_box_body" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_left_weld_source_box_bottom_1" body1="left_plate_tool0" body2="source_box_bottom_1" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_left_grasp_connect_source_box_bottom_1" body1="left_plate_tool0" body2="source_box_bottom_1" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_right_weld_source_box_bottom_1" body1="right_plate_tool0" body2="source_box_bottom_1" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_right_grasp_connect_source_box_bottom_1" body1="right_plate_tool0" body2="source_box_bottom_1" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_left_weld_source_box_bottom_0" body1="left_plate_tool0" body2="source_box_bottom_0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_left_grasp_connect_source_box_bottom_0" body1="left_plate_tool0" body2="source_box_bottom_0" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_right_weld_source_box_bottom_0" body1="right_plate_tool0" body2="source_box_bottom_0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_right_grasp_connect_source_box_bottom_0" body1="right_plate_tool0" body2="source_box_bottom_0" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_left_weld_source_box_bottom_2" body1="left_plate_tool0" body2="source_box_bottom_2" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_left_grasp_connect_source_box_bottom_2" body1="left_plate_tool0" body2="source_box_bottom_2" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_right_weld_source_box_bottom_2" body1="right_plate_tool0" body2="source_box_bottom_2" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_right_grasp_connect_source_box_bottom_2" body1="right_plate_tool0" body2="source_box_bottom_2" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_left_weld_source_box_bottom_3" body1="left_plate_tool0" body2="source_box_bottom_3" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_left_grasp_connect_source_box_bottom_3" body1="left_plate_tool0" body2="source_box_bottom_3" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_right_weld_source_box_bottom_3" body1="right_plate_tool0" body2="source_box_bottom_3" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_right_grasp_connect_source_box_bottom_3" body1="right_plate_tool0" body2="source_box_bottom_3" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_left_weld_source_box_top_1" body1="left_plate_tool0" body2="source_box_top_1" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_left_grasp_connect_source_box_top_1" body1="left_plate_tool0" body2="source_box_top_1" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_right_weld_source_box_top_1" body1="right_plate_tool0" body2="source_box_top_1" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_right_grasp_connect_source_box_top_1" body1="right_plate_tool0" body2="source_box_top_1" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_left_weld_destination_box_0" body1="left_plate_tool0" body2="destination_box_0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_left_grasp_connect_destination_box_0" body1="left_plate_tool0" body2="destination_box_0" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_right_weld_destination_box_0" body1="right_plate_tool0" body2="destination_box_0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_right_grasp_connect_destination_box_0" body1="right_plate_tool0" body2="destination_box_0" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_left_weld_destination_box_1" body1="left_plate_tool0" body2="destination_box_1" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_left_grasp_connect_destination_box_1" body1="left_plate_tool0" body2="destination_box_1" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_right_weld_destination_box_1" body1="right_plate_tool0" body2="destination_box_1" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_right_grasp_connect_destination_box_1" body1="right_plate_tool0" body2="destination_box_1" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_left_weld_destination_box_2" body1="left_plate_tool0" body2="destination_box_2" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_left_grasp_connect_destination_box_2" body1="left_plate_tool0" body2="destination_box_2" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_right_weld_destination_box_2" body1="right_plate_tool0" body2="destination_box_2" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_right_grasp_connect_destination_box_2" body1="right_plate_tool0" body2="destination_box_2" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_left_weld_destination_box_3" body1="left_plate_tool0" body2="destination_box_3" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_left_grasp_connect_destination_box_3" body1="left_plate_tool0" body2="destination_box_3" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+    <weld name="suction_right_weld_destination_box_3" body1="right_plate_tool0" body2="destination_box_3" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" torquescale="0.052" />
+    <connect name="transport_box_right_grasp_connect_destination_box_3" body1="right_plate_tool0" body2="destination_box_3" anchor="0 0 0" active="false" solref="0.001 1" solimp="0.98 0.995 0.001" />
+  </equality>
+</mujoco>

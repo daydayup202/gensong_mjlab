@@ -1,0 +1,950 @@
+{
+  "replay_type": "offline MuJoCo IK geometry preview; not live ROS control",
+  "video_layout": "four simultaneous camera views",
+  "video_camera_views": [
+    "isometric",
+    "robot_side",
+    "table_end",
+    "top"
+  ],
+  "trajectory_csv": "/home/robot-zhao/leju/kuavo-ros-opensource/gensong_asseets/gsrobot_description/mjcf/trajectory_review_v18_short_end_touching/robot_joint_trajectory.csv",
+  "suction_face": "robot-facing local -X short end (world -Y)",
+  "inactive_pad_hand_suction_collision_disabled": true,
+  "suction_face_width_offset_m": 0.195,
+  "pad_support_edge_station_local_x_m": 0.19500000000000003,
+  "pad_bottom_clearance_m": 0.009,
+  "tray_link_clearance_m": 0.06,
+  "tray_high_clearance_m": 0.1,
+  "suction_contact_local_m": [
+    -0.269,
+    0.195,
+    0.0
+  ],
+  "placement_push_distance_m": 0.01,
+  "base_link_yaw_rad": 0.02,
+  "base_link_y_axis_world": [
+    -0.01999866669333308,
+    0.9998000066665778,
+    0.0
+  ],
+  "robot_final_base_link_y_m": -0.904,
+  "table_short_edge_y_m": 0.1995,
+  "table_long_edge_x_m": 0.7,
+  "table_top_z_m": 0.864,
+  "startup_box_z_after_settle_m": 1.0449531491208774,
+  "adjacent_box_startup": {
+    "center_m": [
+      0.928,
+      -0.0775,
+      1.044
+    ],
+    "initial_bottom_m": 0.864,
+    "tabletop_m": 0.864,
+    "settled_bottom_m": 0.864,
+    "initial_gap_y_m": 0.2,
+    "settled_gap_y_m": 0.19999996402193626,
+    "touching_at_start": false,
+    "supported_after_settle": true
+  },
+  "adjacent_box_alignment_axis": "world +Y / long box axis",
+  "adjacent_box_contact_faces": "short ends, aligned at the same world X and Z",
+  "adjacent_box_offset_in_world_y_m": 0.754,
+  "adjacent_box_dimensions_m": [
+    0.456,
+    0.554,
+    0.36
+  ],
+  "adjacent_box_gap_m": 0.2,
+  "lower_edge_preinsert_offset_m": 0.03,
+  "minimum_adjacent_box_clearance_m": 0.02583999650125262,
+  "place_final_neighbor_gap_m": -2.220446049250313e-16,
+  "restored_body_and_left_arm_max_joint_error": 0.0,
+  "robot_exit_base_x_m": 0.020000000000000018,
+  "key_stages": [
+    {
+      "stage": "Initial box-on-table pose",
+      "box_position_m": [
+        0.928,
+        -0.8315,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.0972644011231815,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.14610249590307825,
+      "tool0_positions_m": {
+        "left": [
+          0.6503256385843376,
+          -0.5053991737928478,
+          1.0439999091744585
+        ],
+        "right": [
+          0.5376942883370412,
+          -1.1473543448869328,
+          1.0421406775398474
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Safe base approach",
+      "box_position_m": [
+        0.928,
+        -0.8315,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.0972644011231815,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.14610249590307825,
+      "tool0_positions_m": {
+        "left": [
+          0.6503256385843376,
+          -0.5053991737928478,
+          1.0439999091744585
+        ],
+        "right": [
+          0.5376942883370412,
+          -1.1473543448869328,
+          1.0421406775398474
+        ]
+      }
+    },
+    {
+      "stage": "Suction on the offset short-end point",
+      "box_position_m": [
+        0.928,
+        -0.8315,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_right_collision"
+      ],
+      "adjacent_box_clearance_m": 0.0972644011231815,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.09333239710554188,
+      "tool0_positions_m": {
+        "left": [
+          0.6503256385843376,
+          -0.5053991737928478,
+          1.0439999091744585
+        ],
+        "right": [
+          0.7412519892851013,
+          -1.1935562088768517,
+          1.0527332436750485
+        ]
+      }
+    },
+    {
+      "stage": "Short-end suction holds before lower-edge support insertion",
+      "box_position_m": [
+        0.928,
+        -0.8315,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_right_collision"
+      ],
+      "adjacent_box_clearance_m": 0.0972644011231815,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.09339685394812866,
+      "tool0_positions_m": {
+        "left": [
+          0.6503256385843376,
+          -0.5053991737928478,
+          1.0439999091744585
+        ],
+        "right": [
+          0.7411568518920086,
+          -1.1934999133115507,
+          1.0528034031732854
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "14b  Pad rotates outside the box with its unused cup upward",
+      "arm_elbow_branch": "collision-checked continuous joint interpolation",
+      "candidate_count": 18,
+      "collision_free_candidate_count": 5,
+      "joint_limit_safe_candidate_count": 5,
+      "minimum_joint_limit_margin_rad": 0.12058899169165138,
+      "left_arm3_end_rad": 0.25703767611602835,
+      "max_joint_step_deg_at_40_samples": 1.4184284833535956,
+      "minimum_table_clearance_m": 0.09339685394812866,
+      "minimum_adjacent_box_clearance_m": 0.16763164793912064,
+      "max_tool0_excursion_m": 0.06933456462654257,
+      "target_position_error_m": 1.1593545237274524e-08,
+      "target_orientation_error_rad": 1.1857659826893746e-07,
+      "start_tool0_position_m": [
+        0.5600076333651862,
+        -0.6364904605368411,
+        1.044000882343806
+      ],
+      "max_joint_step_deg": 2.125869689426189
+    },
+    {
+      "stage": "14c  Pad lowers outside the box to bottom-edge height",
+      "arm_elbow_branch": "collision-checked continuous joint interpolation",
+      "candidate_count": 16,
+      "collision_free_candidate_count": 11,
+      "joint_limit_safe_candidate_count": 11,
+      "minimum_joint_limit_margin_rad": 0.03134400149599936,
+      "left_arm3_end_rad": 0.2008939060897321,
+      "max_joint_step_deg_at_40_samples": 2.047946510618991,
+      "minimum_table_clearance_m": 0.09339685394812866,
+      "minimum_adjacent_box_clearance_m": 0.16764511093089263,
+      "max_tool0_excursion_m": 0.11000089624058562,
+      "target_position_error_m": 3.445206260461049e-07,
+      "target_orientation_error_rad": 6.736910192722019e-07,
+      "start_tool0_position_m": [
+        0.5600076283893792,
+        -0.6364904608403408,
+        1.0440008928108746
+      ],
+      "max_joint_step_deg": 3.0693598327902265
+    },
+    {
+      "stage": "14d  Pad reaches the bottom-edge precontact without crossing the box",
+      "arm_elbow_branch": "collision-checked continuous joint interpolation",
+      "candidate_count": 13,
+      "collision_free_candidate_count": 8,
+      "joint_limit_safe_candidate_count": 8,
+      "minimum_joint_limit_margin_rad": 0.02707434545475329,
+      "left_arm3_end_rad": -0.2492347240386838,
+      "max_joint_step_deg_at_40_samples": 0.9419289887902231,
+      "minimum_table_clearance_m": 0.027041021196451624,
+      "minimum_adjacent_box_clearance_m": 0.10452535284814862,
+      "max_tool0_excursion_m": 0.149992470448617,
+      "target_position_error_m": 9.282043808884052e-07,
+      "target_orientation_error_rad": 1.9780376802014145e-06,
+      "start_tool0_position_m": [
+        0.5600075191865367,
+        -0.6364902524522846,
+        0.9339997448887064
+      ],
+      "max_joint_step_deg": 1.4117160719493462
+    },
+    {
+      "stage": "Pad waits outside the bottom-edge contact while suction holds",
+      "box_position_m": [
+        0.928,
+        -0.8315,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_right_collision"
+      ],
+      "adjacent_box_clearance_m": 0.10452535284814862,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.027041021196451624,
+      "tool0_positions_m": {
+        "left": [
+          0.7100001952766642,
+          -0.6364994243323806,
+          0.933999300104629
+        ],
+        "right": [
+          0.7411568518920086,
+          -1.1934999133115507,
+          1.0528034031732854
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Short-end suction and long-side bottom-edge pad support the box",
+      "box_position_m": [
+        0.928,
+        -0.8315,
+        1.044
+      ],
+      "box_contacts": [
+        "left_flat_pad_collision",
+        "suction_right_collision"
+      ],
+      "adjacent_box_clearance_m": 0.110252820081917,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.006504784995608862,
+      "tool0_positions_m": {
+        "left": [
+          0.7399185455104619,
+          -0.6377154358248085,
+          0.9339903936431173
+        ],
+        "right": [
+          0.7411568518920086,
+          -1.1934999133115507,
+          1.0528034031732854
+        ]
+      },
+      "box_table_supported": true,
+      "pad_arm3_rad": -0.303789609978702
+    },
+    {
+      "stage": "Lift 100 mm",
+      "box_position_m": [
+        0.928,
+        -0.8315,
+        1.1440000000000001
+      ],
+      "box_contacts": [
+        "left_flat_pad_collision",
+        "suction_right_collision"
+      ],
+      "adjacent_box_clearance_m": 0.10148614983738086,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.08996306364549948,
+      "tool0_positions_m": {
+        "left": [
+          0.7399487753093389,
+          -0.6220255467862046,
+          1.0297564984101404
+        ],
+        "right": [
+          0.7374205129484779,
+          -1.1935077936068224,
+          1.155139709892222
+        ]
+      }
+    },
+    {
+      "stage": "Lift 200 mm",
+      "box_position_m": [
+        0.928,
+        -0.8315,
+        1.244
+      ],
+      "box_contacts": [
+        "left_flat_pad_collision",
+        "suction_right_collision"
+      ],
+      "adjacent_box_clearance_m": 0.10356215108687028,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.10913645699093484,
+      "tool0_positions_m": {
+        "left": [
+          0.7399859197972076,
+          -0.6127454819630995,
+          1.1178575281183332
+        ],
+        "right": [
+          0.7330354698504168,
+          -1.1935074856961423,
+          1.2558671269816333
+        ]
+      }
+    },
+    {
+      "stage": "Carry pose",
+      "box_position_m": [
+        0.928,
+        -0.6315,
+        1.244
+      ],
+      "box_contacts": [
+        "left_flat_pad_collision",
+        "suction_right_collision"
+      ],
+      "adjacent_box_clearance_m": 0.02583999650125262,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.09634557733070086,
+      "tool0_positions_m": {
+        "left": [
+          0.739945226713223,
+          -0.42421609988632936,
+          1.086251250734673
+        ],
+        "right": [
+          0.7300489234718451,
+          -0.9935479921444609,
+          1.2553970265199987
+        ]
+      }
+    },
+    {
+      "stage": "Elevated box held by suction with pad clear",
+      "box_position_m": [
+        0.928,
+        -0.6415,
+        1.244
+      ],
+      "box_contacts": [
+        "suction_right_collision"
+      ],
+      "adjacent_box_clearance_m": 0.10019929642356348,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.1474551887391025,
+      "tool0_positions_m": {
+        "left": [
+          0.6600229157682982,
+          -0.43037541407614893,
+          1.3238041289914388
+        ],
+        "right": [
+          0.7300468852100852,
+          -1.0035268367438375,
+          1.2553949412991334
+        ]
+      }
+    },
+    {
+      "stage": "Box set down before tool release",
+      "box_position_m": [
+        0.928,
+        -0.6415,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_right_collision"
+      ],
+      "adjacent_box_clearance_m": 0.10019929642356348,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.07223039826633114,
+      "tool0_positions_m": {
+        "left": [
+          0.6600229157682982,
+          -0.43037541407614893,
+          1.3238041289914388
+        ],
+        "right": [
+          0.7382320907049233,
+          -1.00352338325149,
+          1.054881806871446
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Short-end suction completes box alignment",
+      "box_position_m": [
+        0.928,
+        -0.6315,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_right_collision"
+      ],
+      "adjacent_box_clearance_m": 0.10019929642356348,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.07128782662901795,
+      "tool0_positions_m": {
+        "left": [
+          0.6600229157682982,
+          -0.43037541407614893,
+          1.3238041289914388
+        ],
+        "right": [
+          0.7382295244853543,
+          -0.9935407693345664,
+          1.054882382493398
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Boxes remain touching with both hands clear",
+      "box_position_m": [
+        0.928,
+        -0.6315,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.10019929642356348,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.07548982413544818,
+      "tool0_positions_m": {
+        "left": [
+          0.6600229157682982,
+          -0.43037541407614893,
+          1.3238041289914388
+        ],
+        "right": [
+          0.7384201992657871,
+          -1.0534841151150067,
+          1.0547893579451662
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Placement complete with both grips clear",
+      "box_position_m": [
+        0.928,
+        -0.6315,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.10020183518956202,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.07548982413544818,
+      "tool0_positions_m": {
+        "left": [
+          0.6600226572640777,
+          -0.4303753006974288,
+          1.3239997032289335
+        ],
+        "right": [
+          0.7384201992657871,
+          -1.0534841151150067,
+          1.0547893579451662
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Return safety retreat",
+      "box_position_m": [
+        0.928,
+        -0.6315,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.3268194848518112,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.24136117681795383,
+      "tool0_positions_m": {
+        "left": [
+          0.3600226572640778,
+          -0.4303753006974288,
+          1.3239997032289335
+        ],
+        "right": [
+          0.43842019926578707,
+          -1.0534841151150067,
+          1.0547893579451662
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Body restored before arm return",
+      "box_position_m": [
+        0.928,
+        -0.6315,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.3268194848518112,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.24136117681795383,
+      "tool0_positions_m": {
+        "left": [
+          0.3600226572640778,
+          -0.4303753006974288,
+          1.3239997032289335
+        ],
+        "right": [
+          0.43842019926578707,
+          -1.0534841151150067,
+          1.0547893579451662
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Robot clear at the retreat station",
+      "box_position_m": [
+        0.928,
+        -0.6315,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.35295624934778647,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.24136117681795383,
+      "tool0_positions_m": {
+        "left": [
+          0.35032563858433763,
+          -0.5053991737928478,
+          1.0439999091744585
+        ],
+        "right": [
+          0.43842019926578707,
+          -1.0534841151150067,
+          1.0547893579451662
+        ]
+      },
+      "box_table_supported": true
+    }
+  ],
+  "motion_segments": [
+    {
+      "segment": "06a  Suction hand rises before approaching the short end",
+      "samples": 38,
+      "max_feature_error_m": {
+        "right": 0.013505393417904066
+      },
+      "max_contact_axis_error_rad": {
+        "right": 0.005572705620759091
+      },
+      "max_joint_step_deg": {
+        "right": 3.416686427596473
+      },
+      "minimum_adjacent_box_clearance_m": 0.0972644011231815,
+      "minimum_table_clearance_m": 0.14610249590307825
+    },
+    {
+      "segment": "06b  Suction hand moves outside the short end",
+      "samples": 7,
+      "max_feature_error_m": {
+        "right": 0.0004174702092758492
+      },
+      "max_contact_axis_error_rad": {
+        "right": 8.596542919645445e-05
+      },
+      "max_joint_step_deg": {
+        "right": 2.4336932288892013
+      },
+      "minimum_adjacent_box_clearance_m": 0.0972644011231815,
+      "minimum_table_clearance_m": 0.14610249590307825
+    },
+    {
+      "segment": "06c  Suction hand moves across to the short-end lane outside the box",
+      "samples": 41,
+      "max_feature_error_m": {
+        "right": 0.01476901713325634
+      },
+      "max_contact_axis_error_rad": {
+        "right": 0.024046303933740368
+      },
+      "max_joint_step_deg": {
+        "right": 24.77713457029117
+      },
+      "minimum_adjacent_box_clearance_m": 0.0972644011231815,
+      "minimum_table_clearance_m": 0.14610249590307825
+    },
+    {
+      "segment": "06d  Suction wrist turns toward the short-end face outside the box",
+      "samples": 12,
+      "max_feature_error_m": {
+        "right": 0.009110919009959518
+      },
+      "max_contact_axis_error_rad": {
+        "right": 0.0013542124793377887
+      },
+      "max_joint_step_deg": {
+        "right": 6.605236537357472
+      },
+      "minimum_adjacent_box_clearance_m": 0.0972644011231815,
+      "minimum_table_clearance_m": 0.14610249590307825
+    },
+    {
+      "segment": "06e  Suction lowers outside the short-end face",
+      "samples": 22,
+      "max_feature_error_m": {
+        "right": 0.00023318423549180194
+      },
+      "max_contact_axis_error_rad": {
+        "right": 5.654204725285108e-05
+      },
+      "max_joint_step_deg": {
+        "right": 0.7793491450520624
+      },
+      "minimum_adjacent_box_clearance_m": 0.0972644011231815,
+      "minimum_table_clearance_m": 0.09905539878158087
+    },
+    {
+      "segment": "06f  Suction advances along the short-end normal to the precontact point",
+      "samples": 7,
+      "max_feature_error_m": {
+        "right": 0.00013293079446210221
+      },
+      "max_contact_axis_error_rad": {
+        "right": 0.0001483396131062927
+      },
+      "max_joint_step_deg": {
+        "right": 1.3338805117258086
+      },
+      "minimum_adjacent_box_clearance_m": 0.0972644011231815,
+      "minimum_table_clearance_m": 0.09598392567981079
+    },
+    {
+      "segment": "07  Suction cup contacts the offset point on the short end",
+      "samples": 6,
+      "max_feature_error_m": {
+        "right": 0.00012192342137771158
+      },
+      "max_contact_axis_error_rad": {
+        "right": 0.00011831405262221536
+      },
+      "max_joint_step_deg": {
+        "right": 1.1253703956200305
+      },
+      "minimum_adjacent_box_clearance_m": 0.0972644011231815,
+      "minimum_table_clearance_m": 0.09333239710554188
+    },
+    {
+      "segment": "11  Suction steadies the table-supported box",
+      "samples": 4,
+      "max_feature_error_m": {
+        "right": 7.760788037958314e-06
+      },
+      "max_contact_axis_error_rad": {
+        "right": 4.093780477913425e-06
+      },
+      "max_joint_step_deg": {
+        "right": 0.03378824294700038
+      },
+      "minimum_adjacent_box_clearance_m": 0.0972644011231815,
+      "minimum_table_clearance_m": 0.0933889123314513
+    },
+    {
+      "segment": "14a  Pad hand moves outside the long-side edge",
+      "max_joint_step_deg": {
+        "left": 22.921983657982057
+      },
+      "samples": 40,
+      "minimum_adjacent_box_clearance_m": 0.10118355977930713,
+      "minimum_table_clearance_m": 0.09339685394812866
+    },
+    {
+      "segment": "15  Pad enters the side bottom edge while short-end suction steadies the box",
+      "samples": 6,
+      "max_feature_error_m": {
+        "left": 0.00028469765844314017
+      },
+      "max_contact_axis_error_rad": {
+        "left": 0.00014964365519298773
+      },
+      "max_joint_step_deg": {
+        "left": 1.2100669864244276
+      },
+      "minimum_adjacent_box_clearance_m": 0.10534937527059879,
+      "minimum_table_clearance_m": 0.006504784995608862
+    },
+    {
+      "segment": "17  Suction and pad lift the box 100 mm",
+      "samples": 21,
+      "max_feature_error_m": {
+        "right": 0.0002463492104135976,
+        "left": 0.0009221891765373663
+      },
+      "max_contact_axis_error_rad": {
+        "right": 4.5717369662997176e-05,
+        "left": 0.00019638615862391674
+      },
+      "max_joint_step_deg": {
+        "right": 0.6292451309887753,
+        "left": 1.46379961748316
+      },
+      "minimum_adjacent_box_clearance_m": 0.09933611551749805,
+      "minimum_table_clearance_m": 0.012509309891109006
+    },
+    {
+      "segment": "18  Box reaches the 200 mm supported hold",
+      "samples": 21,
+      "max_feature_error_m": {
+        "right": 0.00023528803403708996,
+        "left": 0.0011359873388464752
+      },
+      "max_contact_axis_error_rad": {
+        "right": 3.436561865816402e-05,
+        "left": 0.00029108666371337346
+      },
+      "max_joint_step_deg": {
+        "right": 0.8715711831261227,
+        "left": 1.813623925027882
+      },
+      "minimum_adjacent_box_clearance_m": 0.10289123087919672,
+      "minimum_table_clearance_m": 0.09461671513697718
+    },
+    {
+      "segment": "19  Carry box while side suction and lower pad stay engaged",
+      "samples": 41,
+      "max_feature_error_m": {
+        "right": 0.00016163677657808146,
+        "left": 0.0022737638093133098
+      },
+      "max_contact_axis_error_rad": {
+        "right": 0.00011839402347498631,
+        "left": 0.0004023463659319448
+      },
+      "max_joint_step_deg": {
+        "right": 1.205557654199854,
+        "left": 2.06683121595638
+      },
+      "minimum_adjacent_box_clearance_m": 0.02583999650125262,
+      "minimum_table_clearance_m": 0.08295823191115331
+    },
+    {
+      "segment": "20  Carry box above the placement area",
+      "samples": 4,
+      "max_feature_error_m": {
+        "right": 2.2988991197232372e-05,
+        "left": 0.00023758455202179166
+      },
+      "max_contact_axis_error_rad": {
+        "right": 2.6399643396858407e-05,
+        "left": 7.109601360563311e-05
+      },
+      "max_joint_step_deg": {
+        "right": 0.5113809151552048,
+        "left": 0.6569847057345685
+      },
+      "minimum_adjacent_box_clearance_m": 0.028437548703193986,
+      "minimum_table_clearance_m": 0.09197209308561137
+    },
+    {
+      "segment": "20a  Flat pad releases outward while the box stays elevated",
+      "samples": 17,
+      "max_feature_error_m": {
+        "left": 0.000494451775980366
+      },
+      "max_contact_axis_error_rad": {
+        "left": 3.3678842917199776e-05
+      },
+      "max_joint_step_deg": {
+        "left": 1.207323834788666
+      },
+      "minimum_adjacent_box_clearance_m": 0.035962134206538945,
+      "minimum_table_clearance_m": 0.08866972814757741
+    },
+    {
+      "segment": "20b  Flat pad rises above the box before setdown",
+      "max_joint_step_deg": {
+        "left": 1.2976672841655008
+      },
+      "samples": 59,
+      "minimum_adjacent_box_clearance_m": 0.05041646030375303,
+      "minimum_table_clearance_m": 0.0979190478878072
+    },
+    {
+      "segment": "21  Lower box to the table with short-end suction",
+      "samples": 40,
+      "max_feature_error_m": {
+        "right": 0.0002946821462587253
+      },
+      "max_contact_axis_error_rad": {
+        "right": 4.791108236169489e-05
+      },
+      "max_joint_step_deg": {
+        "right": 0.8767197335913876
+      },
+      "minimum_adjacent_box_clearance_m": 0.10019929642356348,
+      "minimum_table_clearance_m": 0.07223039826633114
+    },
+    {
+      "segment": "22  Push box into horizontal short-end alignment (1/1)",
+      "samples": 4,
+      "max_feature_error_m": {
+        "right": 1.8043282426561975e-05
+      },
+      "max_contact_axis_error_rad": {
+        "right": 2.3380078617526348e-05
+      },
+      "max_joint_step_deg": {
+        "right": 0.476623930120121
+      },
+      "minimum_adjacent_box_clearance_m": 0.10019929642356348,
+      "minimum_table_clearance_m": 0.07128782662901795
+    },
+    {
+      "segment": "23a  Suction cup withdraws from the short end",
+      "samples": 12,
+      "max_feature_error_m": {
+        "right": 6.754508279528662e-05
+      },
+      "max_contact_axis_error_rad": {
+        "right": 6.183083991399518e-05
+      },
+      "max_joint_step_deg": {
+        "right": 0.9535442668125442
+      },
+      "minimum_adjacent_box_clearance_m": 0.10019929642356348,
+      "minimum_table_clearance_m": 0.07199804944287998
+    },
+    {
+      "segment": "24  Flat pad completes its retreat clear of the boxes",
+      "max_joint_step_deg": {
+        "left": 0.016101749335624686
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.10019983243556932,
+      "minimum_table_clearance_m": 0.07548982413544818
+    }
+  ],
+  "suction_contact_check": {
+    "stage": "Suction on the offset short-end point",
+    "box_position_m": [
+      0.928,
+      -0.8315,
+      1.044
+    ],
+    "box_contacts": [
+      "suction_right_collision"
+    ],
+    "adjacent_box_clearance_m": 0.0972644011231815,
+    "adjacent_box_table_supported": true,
+    "table_clearance_m": 0.09333239710554188,
+    "tool0_positions_m": {
+      "left": [
+        0.6503256385843376,
+        -0.5053991737928478,
+        1.0439999091744585
+      ],
+      "right": [
+        0.7412519892851013,
+        -1.1935562088768517,
+        1.0527332436750485
+      ]
+    }
+  },
+  "suction_hold_check": {
+    "stage": "Short-end suction holds before lower-edge support insertion",
+    "box_position_m": [
+      0.928,
+      -0.8315,
+      1.044
+    ],
+    "box_contacts": [
+      "suction_right_collision"
+    ],
+    "adjacent_box_clearance_m": 0.0972644011231815,
+    "adjacent_box_table_supported": true,
+    "table_clearance_m": 0.09339685394812866,
+    "tool0_positions_m": {
+      "left": [
+        0.6503256385843376,
+        -0.5053991737928478,
+        1.0439999091744585
+      ],
+      "right": [
+        0.7411568518920086,
+        -1.1934999133115507,
+        1.0528034031732854
+      ]
+    },
+    "box_table_supported": true
+  },
+  "side_suction_and_lower_pad_check": {
+    "stage": "Short-end suction and long-side bottom-edge pad support the box",
+    "box_position_m": [
+      0.928,
+      -0.8315,
+      1.044
+    ],
+    "box_contacts": [
+      "left_flat_pad_collision",
+      "suction_right_collision"
+    ],
+    "adjacent_box_clearance_m": 0.110252820081917,
+    "adjacent_box_table_supported": true,
+    "table_clearance_m": 0.006504784995608862,
+    "tool0_positions_m": {
+      "left": [
+        0.7399185455104619,
+        -0.6377154358248085,
+        0.9339903936431173
+      ],
+      "right": [
+        0.7411568518920086,
+        -1.1934999133115507,
+        1.0528034031732854
+      ]
+    },
+    "box_table_supported": true,
+    "pad_arm3_rad": -0.303789609978702
+  }
+}

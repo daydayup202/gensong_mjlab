@@ -1,0 +1,1598 @@
+{
+  "replay_type": "offline MuJoCo IK geometry preview; not live ROS control",
+  "trajectory_csv": "/home/robot-zhao/leju/kuavo-ros-opensource/gensong_asseets/gsrobot_description/mjcf/trajectory_review_v10/robot_joint_trajectory.csv",
+  "pull_distance_m": 0.12,
+  "pull_direction": "base_link +Y",
+  "base_link_yaw_rad": 0.0,
+  "base_link_y_axis_world": [
+    -0.0,
+    1.0,
+    0.0
+  ],
+  "robot_final_base_link_y_m": 0.122,
+  "table_short_edge_y_m": 0.1995,
+  "table_top_z_m": 0.864,
+  "startup_box_z_after_settle_m": 1.04494298137984,
+  "adjacent_box_startup": {
+    "center_m": [
+      0.8,
+      -0.4845,
+      1.044
+    ],
+    "initial_bottom_m": 0.8640000000000001,
+    "tabletop_m": 0.864,
+    "settled_bottom_m": 0.8640000000000001,
+    "initial_gap_y_m": 0.0,
+    "settled_gap_y_m": 1.6917470821026237e-05,
+    "touching_at_start": true,
+    "supported_after_settle": true
+  },
+  "adjacent_box_alignment_axis": "base_link -Y",
+  "adjacent_box_offset_in_base_link_y_m": -0.456,
+  "adjacent_box_dimensions_m": [
+    0.554,
+    0.456,
+    0.36
+  ],
+  "adjacent_box_gap_m": 0.0,
+  "opened_interbox_gap_after_pull_m": 0.12,
+  "opposite_arm_insertion_margin_m": 0.016499999999999994,
+  "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+  "edge_exposure_m_after_pull": 0.12,
+  "place_final_neighbor_gap_m": -2.7755575615628914e-17,
+  "return_to_initial_max_joint_or_base_error": 0.0,
+  "key_stages": [
+    {
+      "stage": "Initial box-on-table pose",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.05160409574459929,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.3375151379776692,
+      "tool0_positions_m": {
+        "left": [
+          0.45211037868134135,
+          0.5139150363529037,
+          1.1978956595860575
+        ],
+        "right": [
+          0.41001118292284067,
+          -0.19629468055699206,
+          1.197896142057419
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Base retreat",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.3516040957445994,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.5821875504719008,
+      "tool0_positions_m": {
+        "left": [
+          0.1521103786813414,
+          0.5139150363529037,
+          1.1978956595860575
+        ],
+        "right": [
+          0.11001118292284054,
+          -0.19629468055699206,
+          1.197896142057419
+        ]
+      }
+    },
+    {
+      "stage": "Chest-clear arm preparation",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.3516040957445994,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.5821875504719008,
+      "tool0_positions_m": {
+        "left": [
+          0.1521103786813414,
+          0.5139150363529037,
+          1.1978956595860575
+        ],
+        "right": [
+          0.11001118292284054,
+          -0.19629468055699206,
+          1.197896142057419
+        ]
+      }
+    },
+    {
+      "stage": "Lower body with tool height held by arm posture",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.38548341370017436,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.5606136424445841,
+      "tool0_positions_m": {
+        "left": [
+          0.11823106072576647,
+          0.5139150363529037,
+          1.043999909174459
+        ],
+        "right": [
+          0.07613186496726558,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      }
+    },
+    {
+      "stage": "Safe base approach",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.23550925674265327,
+      "tool0_positions_m": {
+        "left": [
+          0.47823106072576643,
+          0.5139150363529037,
+          1.043999909174459
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "tool0_x_gap_to_box_m": {
+        "left": 0.04476893927423359,
+        "right": 0.08686813503273438
+      }
+    },
+    {
+      "stage": "Base-link Y clearances before reaching",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.23550925674265327,
+      "tool0_positions_m": {
+        "left": [
+          0.47824658687302357,
+          0.4495221359679358,
+          1.043933715826961
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "path_min_table_clearance_m": 0.23550925674265327
+    },
+    {
+      "stage": "Suction arm high clearance",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.1848115820914832,
+      "tool0_positions_m": {
+        "left": [
+          0.8104366739599219,
+          0.4495000386762892,
+          1.1639999721208671
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "path_min_table_clearance_m": 0.1539644651432034
+    },
+    {
+      "stage": "Left suction face set at wide clearance",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.19108930882283087,
+      "tool0_positions_m": {
+        "left": [
+          0.8105629681640641,
+          0.4496465221937012,
+          1.1640156508093393
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "path_min_table_clearance_m": 0.18481887634910774
+    },
+    {
+      "stage": "Flat-pad arm remains clear of the adjacent box",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.19108930882283087,
+      "tool0_positions_m": {
+        "left": [
+          0.8105629681640641,
+          0.4496465221937012,
+          1.1640156508093393
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      }
+    },
+    {
+      "stage": "Working suction face at normal side clearance",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.1669305392292253,
+      "tool0_positions_m": {
+        "left": [
+          0.8104415394991584,
+          0.3495776138336473,
+          1.1640239413876523
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "path_min_table_clearance_m": 0.1669305392292253
+    },
+    {
+      "stage": "Side-face suction approach staging",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.1382418783230524,
+      "tool0_positions_m": {
+        "left": [
+          0.8104356929441752,
+          0.34949996019252344,
+          1.0440005702498778
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "path_min_table_clearance_m": 0.13700993865101738
+    },
+    {
+      "stage": "Suction pre-contact",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.13642978057846025,
+      "tool0_positions_m": {
+        "left": [
+          0.8104973939443493,
+          0.34057023714195916,
+          1.0504014858546074
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      }
+    },
+    {
+      "stage": "Suction side contact",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_left_collision"
+      ],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.11052965411857045,
+      "tool0_positions_m": {
+        "left": [
+          0.8088664063512001,
+          0.294526046032988,
+          1.0502594060312431
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      }
+    },
+    {
+      "stage": "Suction pull step 1/6",
+      "box_position_m": [
+        0.8,
+        -0.008500000000000004,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_left_collision"
+      ],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.11875462017360333,
+      "tool0_positions_m": {
+        "left": [
+          0.8103198074428991,
+          0.310953024124267,
+          1.0504423578705462
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Suction pull step 2/6",
+      "box_position_m": [
+        0.8,
+        0.011499999999999993,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_left_collision"
+      ],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.13055833116585427,
+      "tool0_positions_m": {
+        "left": [
+          0.8104322907735397,
+          0.3304966334783372,
+          1.0504200137900825
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Suction pull step 3/6",
+      "box_position_m": [
+        0.8,
+        0.0315,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_left_collision"
+      ],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.13949172513153613,
+      "tool0_positions_m": {
+        "left": [
+          0.8104358851306945,
+          0.3504713717155684,
+          1.0504187767443274
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Suction pull step 4/6",
+      "box_position_m": [
+        0.8,
+        0.05149999999999999,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_left_collision"
+      ],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.14601055257024959,
+      "tool0_positions_m": {
+        "left": [
+          0.8104319147867298,
+          0.3704676869305059,
+          1.0504211054331078
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Suction pull step 5/6",
+      "box_position_m": [
+        0.8,
+        0.07150000000000001,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_left_collision"
+      ],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.15306499156340053,
+      "tool0_positions_m": {
+        "left": [
+          0.8104335806912619,
+          0.3904674031789303,
+          1.050423359755785
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Suction pull step 6/6",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_left_collision"
+      ],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.16074548628030574,
+      "tool0_positions_m": {
+        "left": [
+          0.8104219715361042,
+          0.4104640394606119,
+          1.0504299765507175
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "box_table_supported": true,
+      "edge_exposure_m": 0.12
+    },
+    {
+      "stage": "Suction release while table-supported",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.044
+      ],
+      "box_contacts": [
+        "suction_left_collision"
+      ],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.16074548628030574,
+      "tool0_positions_m": {
+        "left": [
+          0.8104219715361042,
+          0.4104640394606119,
+          1.0504299765507175
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Suction hand clears the opened slot",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.025483413700174318,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.21247370916326222,
+      "tool0_positions_m": {
+        "left": [
+          0.8103355010194346,
+          0.5104095673134619,
+          1.0505029366694485
+        ],
+        "right": [
+          0.43613186496726564,
+          -0.19629468055699212,
+          1.0440003916458203
+        ]
+      }
+    },
+    {
+      "stage": "14a  Flat-pad wrist rotates at the X-safe entry pose after the pull",
+      "right_elbow_branch": "collision-checked continuous joint interpolation",
+      "candidate_count": 26,
+      "collision_free_candidate_count": 26,
+      "joint_limit_safe_candidate_count": 20,
+      "minimum_joint_limit_margin_rad": 0.49003899965847314,
+      "right_arm3_end_rad": -0.8675890178500698,
+      "max_joint_step_deg_at_40_samples": 4.241002132436022,
+      "minimum_table_clearance_m": 0.23482229064725793,
+      "minimum_adjacent_box_clearance_m": 0.025485767576911122,
+      "max_tool0_excursion_m": 0.18375457648133883,
+      "target_position_error_m": 6.171641910972535e-07,
+      "target_orientation_error_rad": 2.1216471884463934e-06,
+      "start_tool0_position_m": [
+        0.43613186496726564,
+        -0.19629468055699212,
+        1.0440003916458203
+      ],
+      "max_joint_step_deg": 6.3562019459884755
+    },
+    {
+      "stage": "Flat-pad orientation at the X-safe approach",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.1318678275047236,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.3265505846045842,
+      "tool0_positions_m": {
+        "left": [
+          0.8000795747861933,
+          0.4630157746757053,
+          1.364015315478582
+        ],
+        "right": [
+          0.3461321007990847,
+          -0.3564994435527534,
+          1.044000266580023
+        ]
+      }
+    },
+    {
+      "stage": "Flat pad reaches the opposite side through the opened slot",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.03973795243872877,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.0650029571654778,
+      "tool0_positions_m": {
+        "left": [
+          0.7999995186625447,
+          0.46299976946726545,
+          1.3639998132768396
+        ],
+        "right": [
+          0.7999957745609466,
+          -0.18999907601140342,
+          0.9900030979334459
+        ]
+      }
+    },
+    {
+      "stage": "Flat pad descends at the box lower side",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.03985689101342946,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.02503379160578129,
+      "tool0_positions_m": {
+        "left": [
+          0.7999995186625447,
+          0.46299976946726545,
+          1.3639998132768396
+        ],
+        "right": [
+          0.7999436008566408,
+          -0.18998364653436228,
+          0.9500367381137022
+        ]
+      }
+    },
+    {
+      "stage": "Vertical approach",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.03985689101342946,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.02503379160578129,
+      "tool0_positions_m": {
+        "left": [
+          0.7996990498368197,
+          0.4628884627704087,
+          0.9292088883353258
+        ],
+        "right": [
+          0.7999436008566408,
+          -0.18998364653436228,
+          0.9500367381137022
+        ]
+      }
+    },
+    {
+      "stage": "Halfway lower-side insertion",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.044821770922937515,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.02500039368243674,
+      "tool0_positions_m": {
+        "left": [
+          0.7999991166820318,
+          0.4129998170356339,
+          0.9290006427660412
+        ],
+        "right": [
+          0.7999994110138933,
+          -0.18499960644333574,
+          0.9500004344494902
+        ]
+      },
+      "box_table_supported": true,
+      "joint_motion": {
+        "max_joint_step_deg": {
+          "left": 0.9879345924343865,
+          "right": 0.07531846039868383
+        },
+        "samples": 13,
+        "minimum_adjacent_box_clearance_m": 0.040238546565405514,
+        "minimum_table_clearance_m": 0.02500039368243674
+      },
+      "right_arm3_rad": 0.13165328042930588
+    },
+    {
+      "stage": "Two-sided lower clamp",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.044
+      ],
+      "box_contacts": [
+        "left_tray_support_collision",
+        "right_flat_pad_collision"
+      ],
+      "adjacent_box_clearance_m": 0.04981312687453518,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.025000207307046007,
+      "tool0_positions_m": {
+        "left": [
+          0.8000002296608654,
+          0.3630004202720224,
+          0.928999816178673
+        ],
+        "right": [
+          0.7999996830029045,
+          -0.1799998807025944,
+          0.9500002252617225
+        ]
+      },
+      "joint_motion": {
+        "max_joint_step_deg": {
+          "left": 0.974698347007178,
+          "right": 0.07518529684875332
+        },
+        "samples": 13,
+        "minimum_adjacent_box_clearance_m": 0.0452055914171656,
+        "minimum_table_clearance_m": 0.02500013303440333
+      },
+      "right_arm3_rad": 0.14414474547174383
+    },
+    {
+      "stage": "Lift 100 mm",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.1440000000000001
+      ],
+      "box_contacts": [
+        "arm4_right_link_collision",
+        "left_tray_support_collision",
+        "right_flat_pad_collision"
+      ],
+      "adjacent_box_clearance_m": 0.04892437201026342,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.09442790510491317,
+      "tool0_positions_m": {
+        "left": [
+          0.8000004014142565,
+          0.36300006537504836,
+          1.0289997663207773
+        ],
+        "right": [
+          0.8000090731453995,
+          -0.18000394202136094,
+          1.0499975657225842
+        ]
+      }
+    },
+    {
+      "stage": "Lift 200 mm",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.244
+      ],
+      "box_contacts": [
+        "left_tray_support_collision",
+        "right_flat_pad_collision"
+      ],
+      "adjacent_box_clearance_m": 0.04929177800439896,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.1335107213850371,
+      "tool0_positions_m": {
+        "left": [
+          0.8000000575150001,
+          0.36300001664620574,
+          1.1289999606345966
+        ],
+        "right": [
+          0.8000029345201379,
+          -0.18000132995716533,
+          1.1499992190448636
+        ]
+      }
+    },
+    {
+      "stage": "Carry pose",
+      "box_position_m": [
+        0.8500000000000001,
+        0.1115,
+        1.244
+      ],
+      "box_contacts": [
+        "left_tray_support_collision",
+        "right_flat_pad_collision"
+      ],
+      "adjacent_box_clearance_m": 0.06921891070046712,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.15457843033885513,
+      "tool0_positions_m": {
+        "left": [
+          0.8500007978947901,
+          0.38300020371676435,
+          1.128999777370666
+        ],
+        "right": [
+          0.8499986939602165,
+          -0.15999973011530755,
+          1.1500001547285146
+        ]
+      }
+    },
+    {
+      "stage": "Box set down before tool release",
+      "box_position_m": [
+        0.8,
+        0.0915,
+        1.044
+      ],
+      "box_contacts": [
+        "left_tray_support_collision",
+        "right_flat_pad_collision"
+      ],
+      "adjacent_box_clearance_m": 0.0498759143314155,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.025019421355126876,
+      "tool0_positions_m": {
+        "left": [
+          0.8000003413292441,
+          0.363000194836713,
+          0.9290001322454322
+        ],
+        "right": [
+          0.799967554018257,
+          -0.17999100431147574,
+          0.9500210802276714
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Flat pad stays in contact while pushing",
+      "box_position_m": [
+        0.8,
+        -0.028499999999999998,
+        1.044
+      ],
+      "box_contacts": [
+        "left_flat_pad_collision"
+      ],
+      "adjacent_box_clearance_m": 0.11347213849825076,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.09373316402922968,
+      "tool0_positions_m": {
+        "left": [
+          0.7999894675088616,
+          0.24103777889569253,
+          1.0700020061524749
+        ],
+        "right": [
+          0.40299991423067555,
+          -0.1900036034181446,
+          0.9499979551193323
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Placed box touches its neighbor",
+      "box_position_m": [
+        0.8,
+        -0.028499999999999998,
+        1.044
+      ],
+      "box_contacts": [
+        "left_flat_pad_collision"
+      ],
+      "adjacent_box_clearance_m": 0.11347213849825076,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.09373316402922968,
+      "tool0_positions_m": {
+        "left": [
+          0.7999894675088616,
+          0.24103777889569253,
+          1.0700020061524749
+        ],
+        "right": [
+          0.40299991423067555,
+          -0.1900036034181446,
+          0.9499979551193323
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Placement complete with both tools clear",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.11347213849825076,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.24395047830869868,
+      "tool0_positions_m": {
+        "left": [
+          0.5000075073292277,
+          0.37099891601106466,
+          1.070000754916203
+        ],
+        "right": [
+          0.40299991423067555,
+          -0.1900036034181446,
+          0.9499979551193323
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Return safety retreat",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.38862376186713316,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.4807665688275558,
+      "tool0_positions_m": {
+        "left": [
+          0.2000075073292277,
+          0.37099891601106466,
+          1.070000754916203
+        ],
+        "right": [
+          0.10299991423067556,
+          -0.1900036034181446,
+          0.9499979551193323
+        ]
+      },
+      "box_table_supported": true
+    },
+    {
+      "stage": "Robot restored to initial pose",
+      "box_position_m": [
+        0.8,
+        -0.0285,
+        1.044
+      ],
+      "box_contacts": [],
+      "adjacent_box_clearance_m": 0.05160409574459929,
+      "adjacent_box_table_supported": true,
+      "table_clearance_m": 0.3375151379776692,
+      "tool0_positions_m": {
+        "left": [
+          0.45211037868134135,
+          0.5139150363529037,
+          1.1978956595860575
+        ],
+        "right": [
+          0.41001118292284067,
+          -0.19629468055699206,
+          1.197896142057419
+        ]
+      },
+      "box_table_supported": true
+    }
+  ],
+  "motion_segments": [
+    {
+      "segment": "06a  Suction arm moves to base_link Y clearance; opposite arm stays back",
+      "max_joint_step_deg": {
+        "left": 1.8886814851705762
+      },
+      "samples": 17,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": 0.23550925674265327
+    },
+    {
+      "segment": "06b  Suction arm rises at expanded Y clearance",
+      "max_joint_step_deg": {
+        "left": 1.5394219661261872
+      },
+      "samples": 89,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": 0.1539644651432034
+    },
+    {
+      "segment": "07  Suction tool turns to the suction face at wide clearance",
+      "max_joint_step_deg": {
+        "left": 3.514422056810542
+      },
+      "samples": 45,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": 0.18481887634910774
+    },
+    {
+      "segment": "07b  Suction tool moves inward along base_link Y with orientation held fixed",
+      "max_joint_step_deg": {
+        "left": 0.9956533906026565
+      },
+      "samples": 26,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": 0.1669305392292253
+    },
+    {
+      "segment": "08  Suction hand descends outside the box to side-center height",
+      "max_joint_step_deg": {
+        "left": 1.4452406396259216
+      },
+      "samples": 31,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": 0.13700993865101738
+    },
+    {
+      "segment": "09  Suction hand approaches the +Y side center",
+      "max_joint_step_deg": {
+        "left": 0.4894637164133565
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "10  Suction cup touches the box side center",
+      "max_joint_step_deg": {
+        "left": 0.7832793173750716
+      },
+      "samples": 13,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "11  Pull box in 20 mm step (1/6)",
+      "max_joint_step_deg": {
+        "left": 0.799438245927881
+      },
+      "samples": 5,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "11  Pull box in 20 mm step (2/6)",
+      "max_joint_step_deg": {
+        "left": 0.687045867006335
+      },
+      "samples": 5,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "11  Pull box in 20 mm step (3/6)",
+      "max_joint_step_deg": {
+        "left": 0.6765635229125205
+      },
+      "samples": 5,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "11  Pull box in 20 mm step (4/6)",
+      "max_joint_step_deg": {
+        "left": 0.6733656037626093
+      },
+      "samples": 5,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "11  Pull box in 20 mm step (5/6)",
+      "max_joint_step_deg": {
+        "left": 0.6683022947478386
+      },
+      "samples": 5,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "11  Pull box in 20 mm step (6/6)",
+      "max_joint_step_deg": {
+        "left": 0.6591568277609371
+      },
+      "samples": 5,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "13a  Suction hand retreats along +Y after release",
+      "max_joint_step_deg": {
+        "left": 0.847645348592666
+      },
+      "samples": 26,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": 0.1623070080318232
+    },
+    {
+      "segment": "13b  Suction hand rises at its outside retreat position",
+      "max_joint_step_deg": {
+        "left": 1.1579777177547783
+      },
+      "samples": 79,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": 0.2129642143966623
+    },
+    {
+      "segment": "13c  Suction hand moves to the tray rotation pose above the table",
+      "max_joint_step_deg": {
+        "left": 1.01478007384426
+      },
+      "samples": 13,
+      "minimum_adjacent_box_clearance_m": 0.025483413700174318,
+      "minimum_table_clearance_m": 0.23550925674265327
+    },
+    {
+      "segment": "14b  Opposite arm aligns with the opened slot while X-clear",
+      "max_joint_step_deg": {
+        "right": 0.9914310477071995
+      },
+      "samples": 44,
+      "minimum_adjacent_box_clearance_m": 0.13187466658246394,
+      "minimum_table_clearance_m": 0.3156402063845082
+    },
+    {
+      "segment": "14c  Suction wrist rotates high outside the opened slot",
+      "max_joint_step_deg": {
+        "left": 5.20664492480208
+      },
+      "samples": 40,
+      "minimum_adjacent_box_clearance_m": 0.16668735046966587,
+      "minimum_table_clearance_m": 0.3156402063845082
+    },
+    {
+      "segment": "14d  Opposite arm advances along X through the opened inter-box slot",
+      "max_joint_step_deg": {
+        "right": 4.114346419187836
+      },
+      "samples": 114,
+      "minimum_adjacent_box_clearance_m": 0.03966587671497504,
+      "minimum_table_clearance_m": 0.06495589823413549
+    },
+    {
+      "segment": "15a  Flat pad descends vertically at fixed X/Y",
+      "max_joint_step_deg": {
+        "right": 0.8745883610894676
+      },
+      "samples": 11,
+      "minimum_adjacent_box_clearance_m": 0.03974884231220879,
+      "minimum_table_clearance_m": 0.02503379160578129
+    },
+    {
+      "segment": "15b  Tray hand descends vertically outside the box",
+      "max_joint_step_deg": {
+        "left": 2.298126713137423
+      },
+      "samples": 109,
+      "minimum_adjacent_box_clearance_m": 0.03985689101342946,
+      "minimum_table_clearance_m": 0.02503379160578129
+    },
+    {
+      "segment": "16a  Tray starts insertion as flat pad moves inward through the gap",
+      "max_joint_step_deg": {
+        "left": 0.9879345924343865,
+        "right": 0.07531846039868383
+      },
+      "samples": 13,
+      "minimum_adjacent_box_clearance_m": 0.040238546565405514,
+      "minimum_table_clearance_m": 0.02500039368243674
+    },
+    {
+      "segment": "16b  Tray and flat pad contact opposite lower-side centers",
+      "max_joint_step_deg": {
+        "left": 0.974698347007178,
+        "right": 0.07518529684875332
+      },
+      "samples": 13,
+      "minimum_adjacent_box_clearance_m": 0.0452055914171656,
+      "minimum_table_clearance_m": 0.02500013303440333
+    },
+    {
+      "segment": "17  Both sides lift together by 100 mm",
+      "max_joint_step_deg": {
+        "left": 1.0306300300972233,
+        "right": 1.6695496930006686
+      },
+      "samples": 26,
+      "minimum_adjacent_box_clearance_m": 0.048896010663094985,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "18  Box reaches 200 mm lift with both contacts maintained",
+      "max_joint_step_deg": {
+        "left": 0.8647568106218292,
+        "right": 0.7963533249356392
+      },
+      "samples": 26,
+      "minimum_adjacent_box_clearance_m": 0.04893177253939515,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "19  Carry pose moves a short distance clear of the table",
+      "max_joint_step_deg": {
+        "left": 3.7270300760224093,
+        "right": 1.256651491481341
+      },
+      "samples": 14,
+      "minimum_adjacent_box_clearance_m": 0.05068743600240058,
+      "minimum_table_clearance_m": null
+    },
+    {
+      "segment": "20  Carry box above the table-supported placement area",
+      "max_joint_step_deg": {
+        "left": 1.5157339950108735,
+        "right": 1.2578394386063332
+      },
+      "samples": 14,
+      "minimum_adjacent_box_clearance_m": 0.04842439183510458,
+      "minimum_table_clearance_m": 0.1358301380783486
+    },
+    {
+      "segment": "21  Set box down at +Y edge exposure",
+      "max_joint_step_deg": {
+        "left": 1.0335679653070486,
+        "right": 0.9534348082320575
+      },
+      "samples": 51,
+      "minimum_adjacent_box_clearance_m": 0.048769279637017854,
+      "minimum_table_clearance_m": 0.025019421355126876
+    },
+    {
+      "segment": "22  -Y flat pad unloads inside the opened slot",
+      "max_joint_step_deg": {
+        "right": 0.3185543488400795
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.04004435030058082,
+      "minimum_table_clearance_m": 0.025004589952642143
+    },
+    {
+      "segment": "23  -Y flat pad retreats toward robot along -X",
+      "max_joint_step_deg": {
+        "right": 1.5217223797471322
+      },
+      "samples": 100,
+      "minimum_adjacent_box_clearance_m": 0.039741274922483166,
+      "minimum_table_clearance_m": 0.02491420742169131
+    },
+    {
+      "segment": "24  +Y tray withdraws fully from under the box",
+      "max_joint_step_deg": {
+        "left": 0.7761081776892877
+      },
+      "samples": 26,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.12184636537519136
+    },
+    {
+      "segment": "25  +Y tool retreats in -X before wrist rotation",
+      "max_joint_step_deg": {
+        "left": 2.5884028355621265
+      },
+      "samples": 76,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.2179998107110838
+    },
+    {
+      "segment": "26  +Y tool rises outside the box",
+      "max_joint_step_deg": {
+        "left": 3.531499917764636
+      },
+      "samples": 51,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.2532371862378161
+    },
+    {
+      "segment": "27  Flat-pad face aligns with the box side",
+      "max_joint_step_deg": {
+        "left": 4.233296728952901
+      },
+      "samples": 12,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.2532371862378161
+    },
+    {
+      "segment": "28  Flat pad moves to the +Y staging pose",
+      "max_joint_step_deg": {
+        "left": 0.8130411457864637
+      },
+      "samples": 37,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.2532371862378161
+    },
+    {
+      "segment": "29  Flat pad enters X-center while Y-clear",
+      "max_joint_step_deg": {
+        "left": 0.9404484082524958
+      },
+      "samples": 108,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.1706275199163803
+    },
+    {
+      "segment": "30  Flat pad contacts exposed +Y side center",
+      "max_joint_step_deg": {
+        "left": 0.6679519932525482
+      },
+      "samples": 13,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.14338592348491613
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (1/12)",
+      "max_joint_step_deg": {
+        "left": 0.42136488526689514
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.13855397967839342
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (2/12)",
+      "max_joint_step_deg": {
+        "left": 0.4236085343404328
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.1339166835400799
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (3/12)",
+      "max_joint_step_deg": {
+        "left": 0.4236574882325125
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.12947317512541295
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (4/12)",
+      "max_joint_step_deg": {
+        "left": 1.0151349573950983
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.12203414241134934
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (5/12)",
+      "max_joint_step_deg": {
+        "left": 1.0203851340496572
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.11474915828587072
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (6/12)",
+      "max_joint_step_deg": {
+        "left": 1.02645226729397
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.1082058047293586
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (7/12)",
+      "max_joint_step_deg": {
+        "left": 1.0356578839094543
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.10256818698144274
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (8/12)",
+      "max_joint_step_deg": {
+        "left": 1.0483617653042592
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.09800635644845974
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (9/12)",
+      "max_joint_step_deg": {
+        "left": 1.065057083600616
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.09469230922455778
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (10/12)",
+      "max_joint_step_deg": {
+        "left": 1.0864103020978324
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.09278912346177437
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (11/12)",
+      "max_joint_step_deg": {
+        "left": 1.1133240592652238
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.09237168847435227
+    },
+    {
+      "segment": "31  Push box -Y in 10 mm steps (12/12)",
+      "max_joint_step_deg": {
+        "left": 1.1470358189249112
+      },
+      "samples": 4,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.0925975193123376
+    },
+    {
+      "segment": "32  Flat pad releases along +Y",
+      "max_joint_step_deg": {
+        "left": 0.5622235077133907
+      },
+      "samples": 33,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.09398671092048165
+    },
+    {
+      "segment": "33  Flat pad retreats along -X after placement",
+      "max_joint_step_deg": {
+        "left": 0.9451693621471275
+      },
+      "samples": 75,
+      "minimum_adjacent_box_clearance_m": 0.11347213849825076,
+      "minimum_table_clearance_m": 0.16727779390329964
+    }
+  ],
+  "suction_contact_check": {
+    "stage": "Suction side contact",
+    "box_position_m": [
+      0.8,
+      -0.0285,
+      1.044
+    ],
+    "box_contacts": [
+      "suction_left_collision"
+    ],
+    "adjacent_box_clearance_m": 0.025483413700174318,
+    "adjacent_box_table_supported": true,
+    "table_clearance_m": 0.11052965411857045,
+    "tool0_positions_m": {
+      "left": [
+        0.8088664063512001,
+        0.294526046032988,
+        1.0502594060312431
+      ],
+      "right": [
+        0.43613186496726564,
+        -0.19629468055699212,
+        1.0440003916458203
+      ]
+    }
+  },
+  "pull_contact_check": {
+    "stage": "Suction pull step 6/6",
+    "box_position_m": [
+      0.8,
+      0.0915,
+      1.044
+    ],
+    "box_contacts": [
+      "suction_left_collision"
+    ],
+    "adjacent_box_clearance_m": 0.025483413700174318,
+    "adjacent_box_table_supported": true,
+    "table_clearance_m": 0.16074548628030574,
+    "tool0_positions_m": {
+      "left": [
+        0.8104219715361042,
+        0.4104640394606119,
+        1.0504299765507175
+      ],
+      "right": [
+        0.43613186496726564,
+        -0.19629468055699212,
+        1.0440003916458203
+      ]
+    },
+    "box_table_supported": true,
+    "edge_exposure_m": 0.12
+  },
+  "suction_release_check": {
+    "stage": "Suction release while table-supported",
+    "box_position_m": [
+      0.8,
+      0.0915,
+      1.044
+    ],
+    "box_contacts": [
+      "suction_left_collision"
+    ],
+    "adjacent_box_clearance_m": 0.025483413700174318,
+    "adjacent_box_table_supported": true,
+    "table_clearance_m": 0.16074548628030574,
+    "tool0_positions_m": {
+      "left": [
+        0.8104219715361042,
+        0.4104640394606119,
+        1.0504299765507175
+      ],
+      "right": [
+        0.43613186496726564,
+        -0.19629468055699212,
+        1.0440003916458203
+      ]
+    },
+    "box_table_supported": true
+  },
+  "two_side_contact_check": {
+    "stage": "Two-sided lower clamp",
+    "box_position_m": [
+      0.8,
+      0.0915,
+      1.044
+    ],
+    "box_contacts": [
+      "left_tray_support_collision",
+      "right_flat_pad_collision"
+    ],
+    "adjacent_box_clearance_m": 0.04981312687453518,
+    "adjacent_box_table_supported": true,
+    "table_clearance_m": 0.025000207307046007,
+    "tool0_positions_m": {
+      "left": [
+        0.8000002296608654,
+        0.3630004202720224,
+        0.928999816178673
+      ],
+      "right": [
+        0.7999996830029045,
+        -0.1799998807025944,
+        0.9500002252617225
+      ]
+    },
+    "joint_motion": {
+      "max_joint_step_deg": {
+        "left": 0.974698347007178,
+        "right": 0.07518529684875332
+      },
+      "samples": 13,
+      "minimum_adjacent_box_clearance_m": 0.0452055914171656,
+      "minimum_table_clearance_m": 0.02500013303440333
+    },
+    "right_arm3_rad": 0.14414474547174383
+  }
+}
