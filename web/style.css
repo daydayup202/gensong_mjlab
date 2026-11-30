@@ -739,6 +739,156 @@ input[type="range"]#height-slider::-moz-range-thumb {
   white-space: nowrap;
 }
 
+/* ==================== 2W Skate Imitation Mode UI ==================== */
+[hidden] {
+  display: none !important;
+}
+.version-tag,
+.stair-chip,
+.mono-val,
+.zone-label {
+  white-space: nowrap;
+}
+.app-mode-seg .seg-btn.active {
+  background: var(--ink);
+  color: #ffffff;
+}
+.skate-bar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.skate-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+  flex-shrink: 0;
+}
+
+.control-deck[hidden] {
+  display: none !important;
+}
+
+.clip-bank {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.clip-key {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-width: 98px;
+  height: 52px;
+  padding: 6px 20px 6px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+}
+#skate-clip-subtitle {
+  max-width: 340px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.clip-key:hover {
+  border-color: var(--border-strong);
+}
+.clip-key:active {
+  transform: translateY(1px);
+}
+.clip-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.clip-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+.clip-tag-zs {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--signal-soft);
+  color: var(--signal);
+  font-weight: 600;
+}
+.clip-key kbd {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.clip-key.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--signal);
+}
+.clip-key.active .clip-name {
+  color: #ffffff;
+}
+.clip-key.active .clip-meta {
+  color: rgba(255, 255, 255, 0.72);
+}
+.clip-key.active kbd {
+  color: rgba(255, 255, 255, 0.55);
+}
+.clip-key.active .clip-tag-zs {
+  background: rgba(223, 79, 26, 0.28);
+  color: #ffbe9d;
+}
+
+.deck-skate-transport {
+  width: 268px;
+}
+input[type="range"]#skate-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(20, 25, 35, 0.18);
+  cursor: pointer;
+}
+input[type="range"]#skate-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--signal);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(20, 25, 35, 0.28);
+  cursor: ew-resize;
+}
+input[type="range"]#skate-scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--signal);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(20, 25, 35, 0.28);
+  cursor: ew-resize;
+}
+
 /* ==================== Responsive Breakpoints ==================== */
 @media (max-width: 1020px) {
   .control-deck {

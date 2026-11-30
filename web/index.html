@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gensong Omni — 网页端 MuJoCo 全身强化学习仿真台</title>
+  <title>Gensong Studio — 网页端 MuJoCo 全身强化学习与花滑模仿仿真台</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./style.css?v=13" />
+  <link rel="stylesheet" href="./style.css?v=14" />
   <script type="importmap">
     {
       "imports": {
@@ -36,7 +36,7 @@
           </svg>
         </div>
         <div>
-          <div class="loader-title">Gensong Omni</div>
+          <div class="loader-title">Gensong Studio</div>
           <div class="loader-sub" id="loading-status">正在初始化 MuJoCo 物理引擎与全身强化学习策略...</div>
         </div>
       </div>
@@ -62,18 +62,32 @@
             <circle cx="17" cy="19" r="2.3" fill="currentColor" />
           </svg>
         </span>
-        <span class="brand-name">Gensong Omni</span>
-        <span class="version-tag">v13</span>
+        <span class="brand-name">Gensong</span>
+        <span id="brand-version-tag" class="version-tag">Omni v13</span>
       </div>
 
       <span class="v-divider" aria-hidden="true"></span>
 
-      <!-- Direct 1-click terrain tabs -->
+      <!-- Top-level App Mode Switcher: Omni All-Terrain vs 2W Skate Imitation -->
+      <nav id="app-mode-tabs" class="segmented app-mode-seg" aria-label="仿真策略模式">
+        <button type="button" class="seg-btn active" data-app-mode="omni" title="全地形 4W/2W/1W 遥控策略 (v13)">Omni 全地形</button>
+        <button type="button" class="seg-btn" data-app-mode="skate" title="2W 花样滑冰与舞蹈统一模仿学习策略 (Sim2Real)">2W 滑冰模仿</button>
+      </nav>
+
+      <span class="v-divider" aria-hidden="true"></span>
+
+      <!-- Direct 1-click terrain tabs (Omni mode) -->
       <nav id="scene-tabs" class="segmented" aria-label="测试地形"></nav>
 
-      <span class="v-divider hide-sm" aria-hidden="true"></span>
+      <!-- Active skate clip badge (Skate mode) -->
+      <div id="skate-bar-badge" class="skate-bar-badge" hidden>
+        <span class="skate-live-dot"></span>
+        <span id="skate-bar-title">统一多动作 2W Sim2Real</span>
+      </div>
 
-      <!-- Gamepad connection status -->
+      <span id="gp-divider" class="v-divider hide-sm" aria-hidden="true"></span>
+
+      <!-- Gamepad connection status (Omni mode) -->
       <div id="gamepad-status" class="gp-status hide-sm" title="插入 Xbox / PS / 通用手柄并按任意键激活">
         <span id="gamepad-dot" class="status-dot"></span>
         <span id="gamepad-text">未连接手柄</span>
@@ -136,7 +150,8 @@
           <div><dt>V / C</dt><dd>切换视角跟随模式 / 回正追尾视角</dd></div>
           <div><dt>R / F</dt><dd>升高 / 降低机身高度</dd></div>
           <div><dt>T</dt><dd>切换手动爬楼覆盖</dd></div>
-          <div><dt>Space / X</dt><dd>复位机器人 / 速度回零</dd></div>
+          <div><dt>Space / X</dt><dd>复位机器人（滑冰模式重置当前曲目）/ 速度回零</dd></div>
+          <div><dt>P / 1–5</dt><dd>滑冰模式：暂停继续 / 切换花滑与舞蹈曲目</dd></div>
           <div><dt>鼠标拖拽 / 滚轮</dt><dd>旋转轨道视角 / 缩放</dd></div>
         </dl>
       </div>
@@ -250,11 +265,72 @@
     </div>
   </section>
 
+  <!-- Bottom-Center 2W Skate Motion Imitation Playback Deck -->
+  <section id="skate-deck" class="control-deck skate-deck" aria-label="花滑模仿操控台" hidden>
+    <!-- Zone 1: Multi-Motion Clip Selector -->
+    <div class="deck-zone deck-skate-clips">
+      <div class="zone-head">
+        <span class="zone-label">模仿曲目（单策略统一驱动）</span>
+        <span id="skate-clip-subtitle" class="mono-subtle">Nina Pinzarrone · 2025 Worlds</span>
+      </div>
+      <div id="skate-clip-bank" class="clip-bank" role="group" aria-label="滑冰动作曲目"></div>
+    </div>
+
+    <span class="deck-divider" aria-hidden="true"></span>
+
+    <!-- Zone 2: Playback & Timeline Scrubber -->
+    <div class="deck-zone deck-skate-transport">
+      <div class="zone-head">
+        <div class="zone-head-left">
+          <button id="btn-skate-play" class="stair-chip state-active" aria-pressed="true" title="暂停 / 继续物理仿真 (P)">
+            <span class="stair-dot"></span>
+            <span id="skate-play-text">播放中</span>
+          </button>
+          <button id="btn-skate-loop" class="stair-chip state-active" aria-pressed="true" title="自动循环播放当前曲目">
+            <span class="stair-dot"></span>
+            <span>循环</span>
+          </button>
+        </div>
+        <span id="skate-time-readout" class="mono-val">0.00 / 4.24 s</span>
+      </div>
+      <div class="height-track-wrap skate-scrubber-wrap">
+        <input id="skate-scrubber" type="range" min="0" max="211" step="1" value="0" aria-label="动作时间轴进度" />
+        <div class="ruler-ticks" aria-hidden="true">
+          <span>0.0s</span>
+          <span></span><span></span><span></span>
+          <span id="skate-dur-label">4.24s</span>
+        </div>
+      </div>
+    </div>
+
+    <span class="deck-divider" aria-hidden="true"></span>
+
+    <!-- Zone 3: Live Imitation Tracking Telemetry -->
+    <div class="deck-zone deck-telemetry">
+      <div class="tele-item">
+        <span class="tele-k">躯干姿态误差</span>
+        <span id="skate-tel-ori" class="tele-v">0.0°</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-k">滑行速度</span>
+        <span id="skate-tel-spd" class="tele-v">0.00 m/s</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-k">实时高度</span>
+        <span id="skate-tel-h" class="tele-v">1.31 m</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-k">推理与帧率</span>
+        <span id="skate-tel-perf" class="tele-v">-- ms · --</span>
+      </div>
+    </div>
+  </section>
+
   <!-- Hidden compatibility checkbox hooks kept synced via buttons (zero visual clutter) -->
   <input id="chk-show-rays" type="checkbox" checked hidden />
   <input id="chk-follow-cam" type="checkbox" checked hidden />
   <input id="chk-stair-override" type="checkbox" hidden />
 
-  <script type="module" src="./js/main.js?v=13"></script>
+  <script type="module" src="./js/main.js?v=14"></script>
 </body>
 </html>
