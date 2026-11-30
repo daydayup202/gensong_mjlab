@@ -1,5 +1,8 @@
 ![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
 
+> **Gensong Omni 分支说明（`feature/gensong-omni-unified`）**：  
+> 本分支包含 Gensong 轮足人形机器人 4W / 2W / 1W 统一全身多地形强化学习训练、34 场景 Sim2Real 评测、ONNX/TorchScript 导出与浏览器 MuJoCo WASM 仿真台。完整可复现训练与部署文档请参阅 **[`README_GENSONG_OMNI.md`](README_GENSONG_OMNI.md)**。
+
 # mjlab
 
 [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/mujocolab/mjlab/ci.yml?branch=main)](https://github.com/mujocolab/mjlab/actions/workflows/ci.yml?query=branch%3Amain)
