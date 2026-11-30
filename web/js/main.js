@@ -8,10 +8,10 @@
 import loadMujoco from "https://cdn.jsdelivr.net/npm/mujoco-js@0.0.7/dist/mujoco_wasm.js";
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.min.mjs";
 
-import { InputManager } from "./gamepad.js?v=15";
-import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W, OmniController } from "./omni_controller.js?v=15";
-import { MujocoRenderer } from "./renderer.js?v=15";
-import { SkateController } from "./skate_controller.js?v=15";
+import { InputManager } from "./gamepad.js?v=16";
+import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W, OmniController } from "./omni_controller.js?v=16";
+import { MujocoRenderer } from "./renderer.js?v=16";
+import { SkateController } from "./skate_controller.js?v=16";
 
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/";
 ort.env.wasm.numThreads = 1; // Single-thread WASM works everywhere without COOP/COEP headers!
