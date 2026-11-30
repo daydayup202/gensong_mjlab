@@ -1,5 +1,10 @@
 ![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
 
+> **Gensong 2W 花滑模仿学习分支说明（`feature/gensong-2w-skate-imitation`）**：  
+> 本分支包含从单目视频/动捕 BVH 到 GMR 2W 重定向、单动作/多动作统一 Sim2Real 强化学习模仿训练，以及浏览器 MuJoCo WASM + ONNX 实时仿真台（支持与 Omni 全地形模式一键切换）。  
+> - 完整可复现文档：[`README_GENSONG_SKATE.md`](README_GENSONG_SKATE.md)  
+> - 在线网页端演示：[`https://daydayup202.github.io/gensong_mjlab/?mode=skate`](https://daydayup202.github.io/gensong_mjlab/?mode=skate)
+
 # mjlab
 
 [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/mujocolab/mjlab/ci.yml?branch=main)](https://github.com/mujocolab/mjlab/actions/workflows/ci.yml?query=branch%3Amain)

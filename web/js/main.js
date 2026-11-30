@@ -1,13 +1,17 @@
 /**
- * Main entry point for Gensong Omni Browser MuJoCo WASM + ONNX Runtime Web simulator.
+ * Main entry point for Gensong Studio Browser MuJoCo WASM + ONNX Runtime Web simulator.
+ * Supports two first-class RL policies in one seamless interface:
+ *   1. "omni"  - Stage 3 v13 unified 4W/2W/1W all-terrain locomotion (577D -> 25D)
+ *   2. "skate" - Unified multi-motion 2W figure skating & dance imitation (492D -> 23D, Sim2Real)
  */
 
 import loadMujoco from "https://cdn.jsdelivr.net/npm/mujoco-js@0.0.7/dist/mujoco_wasm.js";
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.min.mjs";
 
-import { InputManager } from "./gamepad.js?v=13";
-import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W, OmniController } from "./omni_controller.js?v=13";
-import { MujocoRenderer } from "./renderer.js?v=13";
+import { InputManager } from "./gamepad.js?v=14";
+import { MODE_1W_L, MODE_1W_R, MODE_2W, MODE_4W, OmniController } from "./omni_controller.js?v=14";
+import { MujocoRenderer } from "./renderer.js?v=14";
+import { SkateController } from "./skate_controller.js?v=14";
 
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/";
 ort.env.wasm.numThreads = 1; // Single-thread WASM works everywhere without COOP/COEP headers!
@@ -32,6 +36,14 @@ async function fetchUint8Array(url) {
   return new Uint8Array(await resp.arrayBuffer());
 }
 
+function getInitialAppMode() {
+  const params = new URLSearchParams(window.location.search);
+  const q = (params.get("mode") || "").toLowerCase();
+  const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+  if (q === "skate" || h === "skate") return "skate";
+  return "omni";
+}
+
 async function main() {
   try {
     setLoading(5, "加载机器人与策略配置 (web_config.json)...");
@@ -39,7 +51,7 @@ async function main() {
     if (!cfgResp.ok) throw new Error(`Failed to load web_config.json (${cfgResp.status})`);
     const cfg = await cfgResp.json();
 
-    // Populate inline terrain segmented switcher
+    // Populate inline terrain segmented switcher (Omni mode)
     const sceneTabs = $("scene-tabs");
     const sceneBtns = new Map();
     for (const s of cfg.scenes) {
@@ -74,16 +86,27 @@ async function main() {
 
     setLoading(75, "加载 Stage 3 v13 统一全身 3m/s RL 策略 (ONNX 2.8 MB)...");
     const policyBytes = await fetchUint8Array("./assets/policy.onnx");
-    const session = await ort.InferenceSession.create(policyBytes, {
+    const omniSession = await ort.InferenceSession.create(policyBytes, {
       executionProviders: ["wasm"],
     });
-    const inputName = session.inputNames[0];
-    const outputName = session.outputNames[0];
+    const omniInputName = omniSession.inputNames[0];
+    const omniOutputName = omniSession.outputNames[0];
 
     setLoading(88, "初始化 Three.js 3D 仿真视口...");
     const renderer = new MujocoRenderer($("canvas-container"));
-    const controller = new OmniController(cfg);
+    const omniController = new OmniController(cfg);
 
+    // Lazy-initialized 2W Skate Imitation state
+    let skateCfg = null;
+    let skateSession = null;
+    let skateInputName = null;
+    let skateOutputName = null;
+    let skateController = null;
+    const skateClipBtns = new Map();
+    let skateScrubbing = false;
+
+    let appMode = "omni"; // "omni" | "skate"
+    let switchingMode = false;
     let model = null;
     let data = null;
     let currentSceneId = cfg.scenes[0].id;
@@ -96,10 +119,8 @@ async function main() {
       }
     }
 
-    async function loadScene(sceneId) {
-      currentSceneId = sceneId;
-      setActiveSceneTab(sceneId);
-      const xmlResp = await fetch(`./assets/scenes/${sceneId}.xml`);
+    async function loadMujocoXml(sceneId) {
+      const xmlResp = await fetch(`./assets/scenes/${sceneId}.xml`, { cache: "no-store" });
       if (!xmlResp.ok) throw new Error(`Failed to load scene ${sceneId}.xml`);
       const xmlText = await xmlResp.text();
       const vfsPath = `/working/${sceneId}.xml`;
@@ -109,10 +130,117 @@ async function main() {
       if (model) model.delete();
       model = mujoco.MjModel.loadFromXML(vfsPath);
       data = new mujoco.MjData(model);
-
-      controller.resetRobot(mujoco, model, data, input.state.mode);
       renderer.buildFromModel(model);
+    }
+
+    async function loadOmniScene(sceneId) {
+      currentSceneId = sceneId;
+      setActiveSceneTab(sceneId);
+      await loadMujocoXml(sceneId);
+      omniController.resetRobot(mujoco, model, data, input.state.mode);
       renderer.snapCameraToRobot(data);
+    }
+
+    async function ensureSkateReady() {
+      if (skateController && skateSession) return;
+      const overlay = $("loading-overlay");
+      const wasHidden = overlay.classList.contains("hidden");
+      if (wasHidden) {
+        setLoading(20, "加载 2W 花滑模仿统一策略 (ONNX 2.6 MB)...");
+        overlay.classList.remove("hidden");
+      } else {
+        setLoading(90, "加载 2W 花滑模仿统一策略 (ONNX 2.6 MB)...");
+      }
+      try {
+        const sResp = await fetch("./assets/skate_config.json", { cache: "no-store" });
+        if (!sResp.ok) throw new Error(`HTTP ${sResp.status} loading skate_config.json`);
+        skateCfg = await sResp.json();
+        skateController = new SkateController(skateCfg);
+
+        setLoading(60, "编译 2W 花滑模仿 ONNX 推理会话...");
+        const sBytes = await fetchUint8Array(`./assets/${skateCfg.policy_file}`);
+        skateSession = await ort.InferenceSession.create(sBytes, {
+          executionProviders: ["wasm"],
+        });
+        skateInputName = skateSession.inputNames[0];
+        skateOutputName = skateSession.outputNames[0];
+
+        // Build clip buttons once
+        const clipBank = $("skate-clip-bank");
+        clipBank.innerHTML = "";
+        skateClipBtns.clear();
+        skateCfg.clips.forEach((clip, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "clip-key";
+          btn.dataset.clipIdx = String(idx);
+          btn.title = `${clip.subtitle} (${clip.duration_s}s)`;
+          const tagHtml =
+            clip.split === "unseen"
+              ? `<span class="clip-tag-zs">零样本</span>`
+              : `<span>${clip.eval_completion_pct.toFixed(0)}%</span>`;
+          btn.innerHTML = `
+            <span class="clip-name">${clip.short_label}</span>
+            <span class="clip-meta">${tagHtml}<span>${clip.duration_s.toFixed(1)}s</span></span>
+            <kbd>${idx + 1}</kbd>
+          `;
+          btn.addEventListener("click", () => {
+            selectSkateClip(idx);
+          });
+          clipBank.appendChild(btn);
+          skateClipBtns.set(idx, btn);
+        });
+        setLoading(95, "加载默认花滑动作轨迹...");
+      } finally {
+        if (wasHidden) {
+          overlay.classList.add("hidden");
+        }
+      }
+    }
+
+    function syncSkateHud() {
+      if (!skateController || !skateCfg) return;
+      const clip = skateController.activeClip;
+      for (const [idx, btn] of skateClipBtns.entries()) {
+        btn.classList.toggle("active", idx === skateController.activeClipIdx);
+      }
+      $("skate-bar-title").textContent = `${clip.label} · 2W Sim2Real`;
+      $("skate-clip-subtitle").textContent = clip.subtitle;
+
+      const playBtn = $("btn-skate-play");
+      const playing = !skateController.paused;
+      playBtn.classList.toggle("state-active", playing);
+      playBtn.classList.toggle("state-manual", !playing);
+      playBtn.setAttribute("aria-pressed", String(playing));
+      $("skate-play-text").textContent = playing ? "播放中" : "已暂停";
+
+      const loopBtn = $("btn-skate-loop");
+      loopBtn.classList.toggle("state-active", skateController.loop);
+      loopBtn.setAttribute("aria-pressed", String(skateController.loop));
+
+      const maxF = Math.max(1, skateController.numFrames - 1);
+      const scrubber = $("skate-scrubber");
+      scrubber.max = String(maxF);
+      if (!skateScrubbing) {
+        scrubber.value = String(Math.min(skateController.stepIdx, maxF));
+      }
+      const curSec = skateController.stepIdx / clip.fps;
+      const totSec = maxF / clip.fps;
+      $("skate-time-readout").textContent = `${curSec.toFixed(2)} / ${totSec.toFixed(2)} s`;
+      $("skate-dur-label").textContent = `${totSec.toFixed(2)}s`;
+    }
+
+    async function selectSkateClip(clipIdx, startFrame = 0) {
+      if (!skateController || !model || !data || appMode !== "skate") return;
+      switchingMode = true;
+      try {
+        skateController.paused = false;
+        await skateController.resetToClip(mujoco, model, data, clipIdx, startFrame);
+        renderer.snapCameraToRobot(data);
+        syncSkateHud();
+      } finally {
+        switchingMode = false;
+      }
     }
 
     const CAMERA_MODES = [
@@ -136,10 +264,53 @@ async function main() {
       if (lbl) lbl.textContent = cm.label;
     }
 
+    async function setAppMode(nextMode, clipIdx = 0) {
+      if (nextMode !== "omni" && nextMode !== "skate") return;
+      switchingMode = true;
+      pushStepsRemaining = 0;
+      try {
+        document.querySelectorAll("#app-mode-tabs .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.appMode === nextMode);
+        });
+
+        const isSkate = nextMode === "skate";
+        $("brand-version-tag").textContent = isSkate ? "2W Skate" : "Omni v13";
+        $("scene-tabs").hidden = isSkate;
+        $("skate-bar-badge").hidden = !isSkate;
+        $("gp-divider").hidden = isSkate;
+        $("gamepad-status").hidden = isSkate;
+        $("btn-toggle-rays").hidden = isSkate;
+        $("control-deck").hidden = isSkate;
+        $("skate-deck").hidden = !isSkate;
+
+        if (isSkate) {
+          await ensureSkateReady();
+          appMode = "skate";
+          await loadMujocoXml(skateCfg.scene_id);
+          skateController.paused = false;
+          await skateController.resetToClip(mujoco, model, data, clipIdx, 0);
+          // Position-follow avoids dizzying camera spin during 360° figure-skating turns
+          applyCameraMode(1);
+          renderer.snapCameraToRobot(data);
+          syncSkateHud();
+        } else {
+          appMode = "omni";
+          await loadOmniScene(currentSceneId);
+          applyCameraMode(0);
+          syncHudFromState(input.state);
+        }
+      } finally {
+        switchingMode = false;
+      }
+    }
+
     const input = new InputManager(cfg, {
       onReset: () => {
-        if (model && data) {
-          controller.resetRobot(mujoco, model, data, input.state.mode);
+        if (!model || !data) return;
+        if (appMode === "skate" && skateController) {
+          selectSkateClip(skateController.activeClipIdx, 0);
+        } else {
+          omniController.resetRobot(mujoco, model, data, input.state.mode);
           renderer.snapCameraToRobot(data);
         }
       },
@@ -149,7 +320,9 @@ async function main() {
       onCycleCamera: () => {
         applyCameraMode(camModeIdx + 1);
       },
-      onStateChange: (st) => syncHudFromState(st),
+      onStateChange: (st) => {
+        if (appMode === "omni") syncHudFromState(st);
+      },
     });
 
     function syncHudFromState(st) {
@@ -182,24 +355,89 @@ async function main() {
       text.textContent = g === 2 ? "极速 3.0" : g === 1 ? "高速 1.6" : "常规 0.7";
     }
 
-    // Bind Terrain Tabs
+    // Bind App Mode Tabs
+    document.querySelectorAll("#app-mode-tabs .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.dataset.appMode;
+        if (nextMode !== appMode && !switchingMode) {
+          setAppMode(nextMode);
+        }
+      });
+    });
+
+    // Bind Terrain Tabs (Omni)
     for (const [id, btn] of sceneBtns.entries()) {
       btn.addEventListener("click", async () => {
-        if (id !== currentSceneId) await loadScene(id);
+        if (appMode === "omni" && id !== currentSceneId && !switchingMode) {
+          await loadOmniScene(id);
+        }
       });
     }
+
+    // Bind Skate Transport Controls
+    $("btn-skate-play").addEventListener("click", () => {
+      if (!skateController) return;
+      skateController.paused = !skateController.paused;
+      syncSkateHud();
+    });
+    $("btn-skate-loop").addEventListener("click", () => {
+      if (!skateController) return;
+      skateController.loop = !skateController.loop;
+      syncSkateHud();
+    });
+    const scrubber = $("skate-scrubber");
+    scrubber.addEventListener("pointerdown", () => {
+      skateScrubbing = true;
+    });
+    scrubber.addEventListener("input", (e) => {
+      if (!skateController) return;
+      const f = Number(e.target.value);
+      const clip = skateController.activeClip;
+      const maxF = Math.max(1, skateController.numFrames - 1);
+      $("skate-time-readout").textContent = `${(f / clip.fps).toFixed(2)} / ${(maxF / clip.fps).toFixed(2)} s`;
+    });
+    scrubber.addEventListener("change", (e) => {
+      skateScrubbing = false;
+      if (!skateController || appMode !== "skate") return;
+      selectSkateClip(skateController.activeClipIdx, Number(e.target.value));
+    });
+
+    // Skate keyboard shortcuts (P = pause/play, 1-5 = clip select)
+    window.addEventListener("keydown", (e) => {
+      if (appMode !== "skate" || !skateController || switchingMode) return;
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.code === "KeyP") {
+        e.preventDefault();
+        skateController.paused = !skateController.paused;
+        syncSkateHud();
+      } else if (e.key >= "1" && e.key <= "5") {
+        const idx = Number(e.key) - 1;
+        if (idx < skateCfg.clips.length) {
+          e.preventDefault();
+          selectSkateClip(idx, 0);
+        }
+      }
+    });
 
     // Bind Top-Right Utility Controls
     $("btn-push").addEventListener("click", () => {
       const angle = Math.random() * Math.PI * 2;
-      const mag = input.state.mode === MODE_1W_L || input.state.mode === MODE_1W_R ? 55 : 160;
+      const mag =
+        appMode === "skate"
+          ? 105
+          : input.state.mode === MODE_1W_L || input.state.mode === MODE_1W_R
+          ? 55
+          : 160;
       pushForceVec = [Math.cos(angle) * mag, Math.sin(angle) * mag, 0];
       pushStepsRemaining = 12; // 0.24s pulse
     });
 
     $("btn-reset").addEventListener("click", () => {
-      if (model && data) {
-        controller.resetRobot(mujoco, model, data, input.state.mode);
+      if (!model || !data) return;
+      if (appMode === "skate" && skateController) {
+        selectSkateClip(skateController.activeClipIdx, 0);
+      } else {
+        omniController.resetRobot(mujoco, model, data, input.state.mode);
         renderer.snapCameraToRobot(data);
       }
     });
@@ -230,14 +468,14 @@ async function main() {
     });
 
     $("btn-toggle-deck").addEventListener("click", () => {
-      const deck = $("control-deck");
-      const collapsed = deck.classList.toggle("collapsed");
+      const activeDeck = appMode === "skate" ? $("skate-deck") : $("control-deck");
+      const collapsed = activeDeck.classList.toggle("collapsed");
       const btn = $("btn-toggle-deck");
       btn.classList.toggle("rotated", collapsed);
       btn.setAttribute("aria-expanded", String(!collapsed));
     });
 
-    // Bind Bottom Control Deck
+    // Bind Bottom Control Deck (Omni)
     document.querySelectorAll(".mode-key").forEach((btn) => {
       btn.addEventListener("click", () => input.setMode(Number(btn.dataset.mode)));
     });
@@ -280,8 +518,9 @@ async function main() {
       btn.addEventListener("pointercancel", off);
     });
 
-    await loadScene(currentSceneId);
-    syncHudFromState(input.state);
+    // Boot into requested mode (?mode=skate or default omni)
+    const initMode = getInitialAppMode();
+    await setAppMode(initMode);
 
     setLoading(100, "就绪");
     $("loading-overlay").classList.add("hidden");
@@ -295,18 +534,53 @@ async function main() {
     let uiCounter = 0;
 
     async function stepPolicyOnce() {
-      const st = input.poll(controller.dt);
-      const { obs577, gStair, phi, cmdVx } = controller.buildObservation(mujoco, model, data, st);
+      if (switchingMode || !model || !data) return;
+
+      if (appMode === "skate") {
+        if (!skateController || !skateSession || skateController.paused) return;
+        const obs492 = skateController.buildObservation(data);
+        const t0 = performance.now();
+        const tensor = new ort.Tensor("float32", obs492, [1, 492]);
+        const outputs = await skateSession.run({ [skateInputName]: tensor });
+        lastInferMs = performance.now() - t0;
+
+        skateController.applyAction(data, outputs[skateOutputName].data);
+
+        const bodyBase = skateCfg.root_body_id * 6;
+        if (pushStepsRemaining > 0 && data.xfrc_applied) {
+          data.xfrc_applied[bodyBase + 0] = pushForceVec[0];
+          data.xfrc_applied[bodyBase + 1] = pushForceVec[1];
+          data.xfrc_applied[bodyBase + 2] = pushForceVec[2];
+          pushStepsRemaining--;
+        } else if (data.xfrc_applied) {
+          data.xfrc_applied[bodyBase + 0] = 0;
+          data.xfrc_applied[bodyBase + 1] = 0;
+          data.xfrc_applied[bodyBase + 2] = 0;
+        }
+
+        for (let sub = 0; sub < skateCfg.decimation; sub++) {
+          mujoco.mj_step(model, data);
+        }
+
+        const restarted = await skateController.advanceAfterStep(mujoco, model, data);
+        if (restarted) {
+          renderer.snapCameraToRobot(data);
+        }
+        return;
+      }
+
+      // Omni mode
+      const st = input.poll(omniController.dt);
+      const { obs577, gStair, phi, cmdVx } = omniController.buildObservation(mujoco, model, data, st);
 
       const t0 = performance.now();
       const tensor = new ort.Tensor("float32", obs577, [1, 577]);
-      const outputs = await session.run({ [inputName]: tensor });
+      const outputs = await omniSession.run({ [omniInputName]: tensor });
       lastInferMs = performance.now() - t0;
 
-      const rawActions = outputs[outputName].data;
-      controller.applyAction(data, rawActions, st, gStair, phi, cmdVx);
+      const rawActions = outputs[omniOutputName].data;
+      omniController.applyAction(data, rawActions, st, gStair, phi, cmdVx);
 
-      // Apply external push disturbance pulse if active
       const bodyBase = cfg.root_body_id * 6;
       if (pushStepsRemaining > 0 && data.xfrc_applied) {
         data.xfrc_applied[bodyBase + 0] = pushForceVec[0];
@@ -319,19 +593,26 @@ async function main() {
         data.xfrc_applied[bodyBase + 2] = 0;
       }
 
-      // 4 x 0.005s = 0.02s physics substeps
       for (let sub = 0; sub < cfg.decimation; sub++) {
         mujoco.mj_step(model, data);
       }
 
-      // Auto-recover if robot fell over badly (z < 0.42 m or NaN)
       if (!Number.isFinite(data.qpos[2]) || data.qpos[2] < 0.42) {
-        controller.resetRobot(mujoco, model, data, st.mode);
+        omniController.resetRobot(mujoco, model, data, st.mode);
         renderer.snapCameraToRobot(data);
       }
     }
 
     function updateTelemetry() {
+      if (appMode === "skate" && skateController) {
+        syncSkateHud();
+        $("skate-tel-ori").textContent = `${skateController.lastOriErrDeg.toFixed(1)}°`;
+        $("skate-tel-spd").textContent = `${skateController.lastSpeed.toFixed(2)} m/s`;
+        $("skate-tel-h").textContent = `${skateController.lastHeight.toFixed(2)} m`;
+        $("skate-tel-perf").textContent = `${lastInferMs.toFixed(1)} ms / ${fpsSmooth.toFixed(0)} FPS`;
+        return;
+      }
+
       const st = input.state;
       const gpEl = $("gamepad-status");
       const gpText = $("gamepad-text");
@@ -351,23 +632,22 @@ async function main() {
       if (st.stairOverride) {
         stairChip.classList.add("state-manual");
         stairText.textContent = "爬楼手动";
-      } else if (controller.lastStairRegime > 0.35) {
+      } else if (omniController.lastStairRegime > 0.35) {
         stairChip.classList.add("state-active");
         stairText.textContent = "爬楼已触发";
       } else {
         stairText.textContent = "爬楼自动";
       }
 
-      // Live velocity command vector scope (-wz -> X right, +vx -> Y up)
       syncBoostChip(st);
       const normX = Math.max(-1, Math.min(1, -st.wz / 0.8));
       const normY = Math.max(-1, Math.min(1, -st.vx / 3.0));
       $("scope-dot").style.transform = `translate(${(normX * 18).toFixed(1)}px, ${(normY * 18).toFixed(1)}px)`;
 
       $("tel-cmd").textContent = `${st.vx.toFixed(2)} / ${st.wz.toFixed(2)}`;
-      $("tel-vx").textContent = `${controller.lastVxActual.toFixed(2)} m/s`;
-      $("tel-h").textContent = `${controller.lastRelHeight.toFixed(2)} m`;
-      $("tel-leg5").textContent = `${controller.lastLeg5Deg.toFixed(1)}°`;
+      $("tel-vx").textContent = `${omniController.lastVxActual.toFixed(2)} m/s`;
+      $("tel-h").textContent = `${omniController.lastRelHeight.toFixed(2)} m`;
+      $("tel-leg5").textContent = `${omniController.lastLeg5Deg.toFixed(1)}°`;
       $("tel-perf").textContent = `${lastInferMs.toFixed(1)} ms / ${fpsSmooth.toFixed(0)} FPS`;
 
       if (st.gamepadConnected) {
@@ -382,24 +662,26 @@ async function main() {
       lastFrameMs = nowMs;
       if (dtReal > 1e-4) fpsSmooth = 0.9 * fpsSmooth + 0.1 * (1.0 / dtReal);
 
+      const stepDt = appMode === "skate" && skateController ? skateController.dt : omniController.dt;
       simAccum += dtReal;
-      if (!stepping && simAccum >= controller.dt) {
+      if (!stepping && !switchingMode && simAccum >= stepDt) {
         stepping = true;
         try {
           let steps = 0;
-          while (simAccum >= controller.dt && steps < 2) {
+          while (simAccum >= stepDt && steps < 2) {
             await stepPolicyOnce();
-            simAccum -= controller.dt;
+            simAccum -= stepDt;
             steps++;
           }
-          if (simAccum > controller.dt * 2) simAccum = 0;
+          if (simAccum > stepDt * 2) simAccum = 0;
         } finally {
           stepping = false;
         }
       }
 
-      if (data) {
-        renderer.syncFromData(data, controller.lastHitWorld, $("chk-show-rays").checked);
+      if (data && !switchingMode) {
+        const showRays = appMode === "omni" && $("chk-show-rays").checked;
+        renderer.syncFromData(data, showRays ? omniController.lastHitWorld : null, showRays);
       }
 
       uiCounter++;
@@ -412,27 +694,52 @@ async function main() {
     window.__GENSONG_OMNI__ = {
       cfg,
       input,
-      controller,
-      loadScene,
+      controller: omniController,
+      getAppMode: () => appMode,
+      setAppMode,
+      selectSkateClip,
+      loadScene: loadOmniScene,
       stepOnce: async () => {
         await stepPolicyOnce();
-        if (data) renderer.syncFromData(data, controller.lastHitWorld, $("chk-show-rays").checked);
+        if (data) {
+          const showRays = appMode === "omni" && $("chk-show-rays").checked;
+          renderer.syncFromData(data, showRays ? omniController.lastHitWorld : null, showRays);
+        }
       },
-      getTelemetry: () => ({
-        stepCount: controller.stepCount,
-        mode: input.state.mode,
-        rootX: data ? data.qpos[0] : 0,
-        rootY: data ? data.qpos[1] : 0,
-        rootZ: data ? data.qpos[2] : 0,
-        relHeight: controller.lastRelHeight,
-        leg5Deg: controller.lastLeg5Deg,
-        stairRegime: controller.lastStairRegime,
-        vxActual: controller.lastVxActual,
-        inferMs: lastInferMs,
-      }),
+      getTelemetry: () => {
+        if (appMode === "skate" && skateController) {
+          return {
+            appMode: "skate",
+            clipId: skateController.activeClip?.id,
+            stepIdx: skateController.stepIdx,
+            numFrames: skateController.numFrames,
+            stepCount: skateController.stepCount,
+            completedCycles: skateController.completedCycles,
+            rootX: data ? data.qpos[0] : 0,
+            rootY: data ? data.qpos[1] : 0,
+            rootZ: data ? data.qpos[2] : 0,
+            oriErrDeg: skateController.lastOriErrDeg,
+            speed: skateController.lastSpeed,
+            inferMs: lastInferMs,
+          };
+        }
+        return {
+          appMode: "omni",
+          stepCount: omniController.stepCount,
+          mode: input.state.mode,
+          rootX: data ? data.qpos[0] : 0,
+          rootY: data ? data.qpos[1] : 0,
+          rootZ: data ? data.qpos[2] : 0,
+          relHeight: omniController.lastRelHeight,
+          leg5Deg: omniController.lastLeg5Deg,
+          stairRegime: omniController.lastStairRegime,
+          vxActual: omniController.lastVxActual,
+          inferMs: lastInferMs,
+        };
+      },
     };
   } catch (err) {
-    console.error("[Gensong Omni Web] Fatal init error:", err);
+    console.error("[Gensong Studio Web] Fatal init error:", err);
     $("loading-status").textContent = `初始化失败: ${err.message}`;
     $("loading-status").style.color = "#dc2626";
   }

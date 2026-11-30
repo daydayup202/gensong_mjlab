@@ -1,0 +1,79 @@
+task: Mjlab-Tracking-Skate-Gensong-2W-Multi-NoStateEst
+source_checkpoint: /home/lairz/gensong_mjlab/logs/rsl_rl/gensong_2w_skate_multi/2026-11-30_08-41-40_multi_skate_2w_sim2real_v1/model_1199.pt
+control_hz: 50.0
+obs_dim: 492
+history_length: 4
+obs_terms_per_step:
+  command: 44
+  motion_anchor_ori_b: 6
+  proj_gravity: 3
+  base_ang_vel: 3
+  joint_pos: 21
+  joint_vel: 23
+  actions: 23
+action_dim: 23
+action_pos_joints:
+- joint_head
+- joint_left_arm_1
+- joint_left_arm_2
+- joint_left_arm_3
+- joint_left_arm_4
+- joint_left_arm_5
+- joint_right_arm_1
+- joint_right_arm_2
+- joint_right_arm_3
+- joint_right_arm_4
+- joint_right_arm_5
+- joint_waist1
+- joint_waist2
+- joint_left_leg_1
+- joint_left_leg_2
+- joint_left_leg_3
+- joint_left_leg_4
+- joint_right_leg_1
+- joint_right_leg_2
+- joint_right_leg_3
+- joint_right_leg_4
+obs_pos_joints:
+- joint_head
+- joint_waist1
+- joint_waist2
+- joint_left_arm_1
+- joint_left_arm_2
+- joint_left_arm_3
+- joint_left_arm_4
+- joint_left_arm_5
+- joint_right_arm_1
+- joint_right_arm_2
+- joint_right_arm_3
+- joint_right_arm_4
+- joint_right_arm_5
+- joint_left_leg_1
+- joint_left_leg_2
+- joint_left_leg_3
+- joint_left_leg_4
+- joint_right_leg_1
+- joint_right_leg_2
+- joint_right_leg_3
+- joint_right_leg_4
+action_vel_joints:
+- joint_left_wheel_1
+- joint_right_wheel_1
+action_pos_scales:
+  joint_head: 0.2
+  joint_waist.*: 0.25
+  joint_.*_arm_1: 0.35
+  joint_.*_arm_2: 0.3
+  joint_.*_arm_3: 0.35
+  joint_.*_arm_4: 0.35
+  joint_.*_arm_5: 0.25
+  joint_.*_leg_[12]: 0.35
+  joint_.*_leg_3: 0.45
+  joint_.*_leg_4: 0.55
+action_vel_scale: 10.0
+action_vel_clip: 45.0
+clips:
+- nina_skate_2w_v3
+- shcherbakova_skate_2w
+- jason_brown_skate_2w
+- dance2_2w_clean
