@@ -724,3 +724,87 @@ def get_gensong_gs_omni_robot_cfg() -> EntityCfg:
     spec_fn=get_omni_spec,
     articulation=GENSONG_GS_OMNI_ARTICULATION,
   )
+
+
+# ---------------------------------------------------------------------------
+# 2W Whole-Body Skating / Motion Imitation Configuration
+# ---------------------------------------------------------------------------
+# Combines agile whole-body upper-body & leg actuators (from get_omni_spec)
+# with strictly locked 2W auxiliary legs (leg_5 = 0.0 rad, wheel_2 collision
+# disabled) so the robot balances and glides cleanly on its two driven wheel_1
+# skates without rear-caster snagging.
+
+GENSONG_2W_SKATE_POS_JOINTS = GENSONG_UPPER_BODY_JOINTS + GENSONG_2W_LEG_JOINTS
+GENSONG_2W_SKATE_VEL_JOINTS = GENSONG_2W_SKATE_POS_JOINTS + GENSONG_WHEEL_1_JOINTS
+
+# Root body MUST be first ("body") to match MotionCommand reset conventions.
+GENSONG_2W_SKATE_TRACKED_BODIES = (
+  "body",
+  "head",
+  "waist2",
+  "left_leg_3",
+  "left_leg_4",
+  "left_wheel_1",
+  "right_leg_3",
+  "right_leg_4",
+  "right_wheel_1",
+  "left_arm_3",
+  "left_arm_4",
+  "left_arm_5",
+  "right_arm_3",
+  "right_arm_4",
+  "right_arm_5",
+)
+
+# Exclude continuously spinning wheel_1 bodies from orientation & angular-vel rewards.
+GENSONG_2W_SKATE_NON_WHEEL_TRACKED_BODIES = tuple(
+  b for b in GENSONG_2W_SKATE_TRACKED_BODIES if b not in GENSONG_WHEEL_1_BODIES
+)
+
+GENSONG_2W_SKATE_EE_BODIES = GENSONG_WHEEL_1_BODIES
+
+GENSONG_GS_2W_SKATE_POS_ACTION_SCALE: dict[str, float] = {
+  r"joint_head": 0.20,
+  r"joint_waist.*": 0.25,
+  r"joint_.*_arm_1": 0.35,
+  r"joint_.*_arm_2": 0.30,
+  r"joint_.*_arm_3": 0.35,
+  r"joint_.*_arm_4": 0.35,
+  r"joint_.*_arm_5": 0.25,
+  r"joint_.*_leg_[12]": 0.35,
+  r"joint_.*_leg_3": 0.45,
+  r"joint_.*_leg_4": 0.55,
+}
+
+GENSONG_GS_2W_SKATE_ARTICULATION = EntityArticulationInfoCfg(
+  actuators=(
+    GENSONG_GS_HEAD_ACTUATOR,
+    GENSONG_GS_OMNI_WAIST_ACTUATOR,
+    GENSONG_GS_OMNI_ARM_1_2_ACTUATOR,
+    GENSONG_GS_OMNI_ARM_3_4_ACTUATOR,
+    GENSONG_GS_OMNI_ARM_5_ACTUATOR,
+    GENSONG_GS_2W_LEG_1_2_ACTUATOR,
+    GENSONG_GS_2W_LEG_3_ACTUATOR,
+    GENSONG_GS_2W_LEG_4_ACTUATOR,
+    GENSONG_GS_2W_LOCKED_LEG5_ACTUATOR,
+    GENSONG_GS_2W_WHEEL_1_ACTUATOR,
+  ),
+  soft_joint_pos_limit_factor=0.92,
+)
+
+
+def get_gensong_gs_2w_skate_robot_cfg() -> EntityCfg:
+  """Return Gensong GS robot config tuned for 2W whole-body motion imitation."""
+  return EntityCfg(
+    init_state=EntityCfg.InitialStateCfg(
+      pos=GENSONG_GS_2W_INIT_STATE.pos,
+      rot=GENSONG_GS_2W_INIT_STATE.rot,
+      lin_vel=GENSONG_GS_2W_INIT_STATE.lin_vel,
+      ang_vel=GENSONG_GS_2W_INIT_STATE.ang_vel,
+      joint_pos=DEFAULT_Q_2W.copy(),
+      joint_vel={".*": 0.0},
+    ),
+    collisions=(GENSONG_GS_2W_COLLISION,),
+    spec_fn=get_omni_spec,
+    articulation=GENSONG_GS_2W_SKATE_ARTICULATION,
+  )

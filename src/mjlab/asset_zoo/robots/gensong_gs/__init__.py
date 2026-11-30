@@ -41,5 +41,8 @@ from mjlab.asset_zoo.robots.gensong_gs.gensong_constants import (
   GENSONG_WHEEL_2_JOINTS as GENSONG_WHEEL_2_JOINTS,
 )
 from mjlab.asset_zoo.robots.gensong_gs.gensong_constants import (
+  get_gensong_gs_2w_skate_robot_cfg as get_gensong_gs_2w_skate_robot_cfg,
+)
+from mjlab.asset_zoo.robots.gensong_gs.gensong_constants import (
   get_gensong_gs_robot_cfg as get_gensong_gs_robot_cfg,
 )
