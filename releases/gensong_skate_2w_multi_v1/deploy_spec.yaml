@@ -1,5 +1,5 @@
 task: Mjlab-Tracking-Skate-Gensong-2W-Multi-NoStateEst
-source_checkpoint: /home/lairz/gensong_mjlab/logs/rsl_rl/gensong_2w_skate_multi/2026-11-30_08-41-40_multi_skate_2w_sim2real_v1/model_1199.pt
+source_checkpoint: /home/lairz/gensong_mjlab/logs/rsl_rl/gensong_2w_skate_multi/2026-11-30_14-04-48_multi_skate_dance_cxk_v3/model_2199.pt
 control_hz: 50.0
 obs_dim: 492
 history_length: 4
@@ -77,3 +77,5 @@ clips:
 - shcherbakova_skate_2w
 - jason_brown_skate_2w
 - dance2_2w_clean
+- simple_dance_2w
+- cxk_jinitaimei_2w

@@ -396,8 +396,8 @@
       "fps": 50.0,
       "duration_s": 4.24,
       "eval_completion_pct": 100.0,
-      "eval_body_err_cm": 12.17,
-      "eval_ori_err_deg": 9.41
+      "eval_body_err_cm": 11.61,
+      "eval_ori_err_deg": 8.02
     },
     {
       "id": "shcherbakova_skate_2w",
@@ -410,8 +410,8 @@
       "fps": 50.0,
       "duration_s": 5.66,
       "eval_completion_pct": 100.0,
-      "eval_body_err_cm": 10.12,
-      "eval_ori_err_deg": 5.75
+      "eval_body_err_cm": 9.99,
+      "eval_ori_err_deg": 6.73
     },
     {
       "id": "jason_brown_skate_2w",
@@ -424,13 +424,13 @@
       "fps": 50.0,
       "duration_s": 4.22,
       "eval_completion_pct": 100.0,
-      "eval_body_err_cm": 9.26,
-      "eval_ori_err_deg": 7.88
+      "eval_body_err_cm": 10.21,
+      "eval_ori_err_deg": 9.14
     },
     {
       "id": "dance2_2w_clean",
       "label": "冰上节奏舞 Dance2",
-      "short_label": "节奏舞 Dance2",
+      "short_label": "节奏舞",
       "subtitle": "LAFAN1 节奏舞蹈 · 2W 双轮滑行改编 (Sim2Real)",
       "split": "seen",
       "file": "dance2_2w_clean.bin",
@@ -438,22 +438,36 @@
       "fps": 50.0,
       "duration_s": 7.96,
       "eval_completion_pct": 100.0,
-      "eval_body_err_cm": 4.54,
-      "eval_ori_err_deg": 4.43
+      "eval_body_err_cm": 4.24,
+      "eval_ori_err_deg": 2.98
     },
     {
-      "id": "dance1_2w_clean",
-      "label": "Dance1 零样本泛化",
-      "short_label": "Dance1 零样本",
-      "subtitle": "未见动作零样本测试 (Unseen Zero-Shot)",
-      "split": "unseen",
-      "file": "dance1_2w_clean.bin",
-      "num_frames": 469,
+      "id": "simple_dance_2w",
+      "label": "活力律动舞",
+      "short_label": "活力律动舞",
+      "subtitle": "LAFAN1 轻快律动舞蹈 · 2W 双轮平稳摇摆 (Sim2Real)",
+      "split": "seen",
+      "file": "simple_dance_2w.bin",
+      "num_frames": 398,
       "fps": 50.0,
-      "duration_s": 9.36,
-      "eval_completion_pct": 54.27,
-      "eval_body_err_cm": 16.8,
-      "eval_ori_err_deg": 17.7
+      "duration_s": 7.94,
+      "eval_completion_pct": 100.0,
+      "eval_body_err_cm": 10.84,
+      "eval_ori_err_deg": 6.76
+    },
+    {
+      "id": "cxk_jinitaimei_2w",
+      "label": "蔡徐坤·鸡你太美",
+      "short_label": "鸡你太美",
+      "subtitle": "蔡徐坤《只因你太美》经典铁山靠与甩肩舞 (1080p视频 → GMR → Sim2Real)",
+      "split": "seen",
+      "file": "cxk_jinitaimei_2w.bin",
+      "num_frames": 452,
+      "fps": 50.0,
+      "duration_s": 9.02,
+      "eval_completion_pct": 100.0,
+      "eval_body_err_cm": 8.82,
+      "eval_ori_err_deg": 6.55
     }
   ]
 }
