@@ -2,7 +2,7 @@
 
 > **分支**：`feature/gensong-2w-skate-imitation`  
 > **在线网页端仿真（GitHub Pages）**：[`https://daydayup202.github.io/gensong_mjlab/?mode=skate`](https://daydayup202.github.io/gensong_mjlab/?mode=skate)（顶部可一键切换 **Omni 全地形** 与 **2W 滑冰模仿**）  
-> **已发布统一多动作权重**：[`releases/gensong_skate_2w_multi_v1/`](releases/gensong_skate_2w_multi_v1/)（单一无特权 Sim2Real 策略，6 个花滑与舞蹈曲目闭环完成率全部 **100.0%**，且在浏览器 WASM 中 50 Hz 实时运行）
+> **已发布统一多动作权重**：[`releases/gensong_skate_2w_multi_v1/`](releases/gensong_skate_2w_multi_v1/)（单一无特权 Sim2Real 策略，5 个花滑与舞蹈曲目闭环完成率全部 **100.0%**，且在浏览器 WASM 中 50 Hz 实时运行）
 
 本项目为轮足人形机器人 **Gensong（2W 双轮模式）** 构建了从**单目花样滑冰视频 / 动捕 BVH** 到 **GMR 运动重定向**、**单动作与多动作统一 Sim2Real 强化学习模仿**，再到 **浏览器 MuJoCo WASM + ONNX Runtime Web 实时仿真部署**的完整闭环工具链。
 
@@ -135,24 +135,24 @@ LD_LIBRARY_PATH=~/motion_pipeline/local_libs/usr/lib/x86_64-linux-gnu \
 ```
 
 ### 5.2 统一多曲目 Sim2Real 策略训练（推荐）
-将所有 `.npz` 路径写入 JSON 清单（如 `motions/npz/multi_skate_dance_cxk_v3.json`），直接传给 `--env.commands.motion.motion-file`：
+将所有 `.npz` 路径写入 JSON 清单（如 `motions/npz/multi_skate_dance_v2.json`），直接传给 `--env.commands.motion.motion-file`：
 ```bash
 .venv/bin/python -m mjlab.scripts.train Mjlab-Tracking-Skate-Gensong-2W-Multi-NoStateEst \
-  --env.commands.motion.motion-file motions/npz/multi_skate_dance_cxk_v3.json \
+  --env.commands.motion.motion-file motions/npz/multi_skate_dance_v2.json \
   --env.scene.num-envs 2048 \
   --agent.max-iterations 1600 \
   --agent.save-interval 200 \
-  --agent.run-name multi_skate_dance_cxk_v3
+  --agent.run-name multi_skate_dance_2w_sim2real_v2
 ```
 > 若已有先前多动作权重，可通过 `--agent.resume True --agent.load-run <PREV_RUN> --agent.load-checkpoint model_XXXX.pt` 热启动增量加入新曲目，通常 600–800 轮即可全部收敛至 100%。
 
 ### 5.3 闭环评估与对比视频渲染
 ```bash
-# 统一多动作策略 6 曲目批量评估
+# 统一多动作策略 5 曲目批量评估
 .venv/bin/python scripts/gmr/eval_multi_policy.py \
   --task Mjlab-Tracking-Skate-Gensong-2W-Multi-NoStateEst \
   --checkpoint logs/rsl_rl/gensong_2w_skate_multi/<RUN_DIR>/model_2199.pt \
-  --out-dir motions/renders/multi_eval_v3
+  --out-dir motions/renders/multi_eval
 
 # 单动作策略 3 联对比视频渲染
 .venv/bin/python scripts/gmr/eval_rl_policy.py \
@@ -166,7 +166,7 @@ LD_LIBRARY_PATH=~/motion_pipeline/local_libs/usr/lib/x86_64-linux-gnu \
 
 ### 5.4 实测基准结果
 
-#### 统一 6 曲目 Sim2Real 策略（`Mjlab-Tracking-Skate-Gensong-2W-Multi-NoStateEst`，`multi_skate_dance_cxk_v3/model_2199.pt`）
+#### 统一 5 曲目 Sim2Real 策略（`Mjlab-Tracking-Skate-Gensong-2W-Multi-NoStateEst`，`model_2199.pt`）
 | 曲目 | 来源 | `mjlab` 闭环完成率 | 刚体平均位置误差 | 躯干朝向误差 | 网页导出 ONNX 独立验证 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Nina 2025 花滑** (`nina_skate_2w_v3`) | 单目视频 | **100.0%** (212/212) | 11.61 cm | 8.02° | **100.0%** (7.86°) |
@@ -174,7 +174,6 @@ LD_LIBRARY_PATH=~/motion_pipeline/local_libs/usr/lib/x86_64-linux-gnu \
 | **Jason Brown 短节目** (`jason_brown_skate_2w`) | 单目视频 | **100.0%** (211/211) | 10.21 cm | 9.14° | **100.0%** (9.50°) |
 | **冰上节奏舞 Dance2** (`dance2_2w_clean`) | LAFAN1 BVH | **100.0%** (398/398) | 4.24 cm | 2.98° | **100.0%** (3.09°) |
 | **活力律动舞** (`simple_dance_2w`) | LAFAN1 BVH | **100.0%** (397/397) | 10.84 cm | 6.76° | **100.0%** (6.53°) |
-| **蔡徐坤·鸡你太美** (`cxk_jinitaimei_2w`) | 1080p 视频 | **100.0%** (451/451) | 8.82 cm | 6.55° | **100.0%** (6.97°) |
 
 > 单曲目独立 Sim2Real 策略参考：`nina_skate_2w_sim2real` 达到 **100.0%** / 6.23 cm / 3.56°；`shcherbakova_skate_2w` **100.0%** / 7.38 cm；`jason_brown_skate_2w` **100.0%** / 8.23 cm。
 
@@ -199,7 +198,7 @@ python3 -m http.server 8000 --directory web
 - **花滑模仿模式直达**：`http://localhost:8000/?mode=skate`
 - **全地形 Omni 模式**：`http://localhost:8000/`（顶部栏可随时在 `Omni 全地形` 与 `2W 滑冰模仿` 之间一键切换）
 
-支持实时切换 6 个曲目（快捷键 `1`–`6`）、暂停/继续（`P`）、时间轴任意拖拽起播、循环开关、复位（`Space`）、视角切换（`V`）与中段外力推搡抗扰测试（`推搡` 按钮）。
+支持实时切换 5 个曲目（快捷键 `1`–`5`）、暂停/继续（`P`）、时间轴任意拖拽起播、循环开关、复位（`Space`）、视角切换（`V`）与中段外力推搡抗扰测试（`推搡` 按钮）。
 
 ### 6.3 GitHub Pages 自动部署
 [`.github/workflows/deploy-web.yml`](.github/workflows/deploy-web.yml) 已配置监听 `main`、`feature/gensong-omni-unified` 与 `feature/gensong-2w-skate-imitation` 分支的 `web/**` 变更，推送至远端后将自动发布至 GitHub Pages。

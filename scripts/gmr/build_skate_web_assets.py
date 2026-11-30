@@ -108,17 +108,6 @@ DEFAULT_CLIPS: list[dict] = [
     "eval_body_err_cm": 10.84,
     "eval_ori_err_deg": 6.76,
   },
-  {
-    "id": "cxk_jinitaimei_2w",
-    "label": "蔡徐坤·鸡你太美",
-    "short_label": "鸡你太美",
-    "subtitle": "蔡徐坤《只因你太美》经典铁山靠与甩肩舞 (1080p视频 → GMR → Sim2Real)",
-    "split": "seen",
-    "npz": "motions/npz/cxk_jinitaimei_2w.npz",
-    "eval_completion_pct": 100.0,
-    "eval_body_err_cm": 8.82,
-    "eval_ori_err_deg": 6.55,
-  },
 ]
 
 

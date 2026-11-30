@@ -229,7 +229,6 @@ def main():
     ("Jason Brown Worlds SP", "SEEN", Path("motions/npz/jason_brown_skate_2w.npz"), Path("motions/renders/jason_brown_skate_2w_gmr.mp4")),
     ("Rhythmic Skate Dance2", "SEEN", Path("motions/npz/dance2_2w_clean.npz"), None),
     ("Simple Groove Dance", "SEEN", Path("motions/npz/simple_dance_2w.npz"), None),
-    ("CXK Jinitaimei Dance", "SEEN", Path("motions/npz/cxk_jinitaimei_2w.npz"), Path("motions/renders/cxk_jinitaimei_2w_gmr.mp4")),
   ]
 
   all_metrics = []
