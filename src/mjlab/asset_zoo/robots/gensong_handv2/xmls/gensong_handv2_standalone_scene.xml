@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="gensong_handv2_standalone_scene">
+  <include file="gensong_handv2_mjlab.xml" />
+  <visual>
+    <headlight diffuse="0.65 0.65 0.65" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1" />
+    <rgba haze="0.15 0.25 0.35 1" />
+    <global azimuth="155" elevation="-18" offwidth="1280" offheight="720" />
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.35 0.52 0.72" rgb2="0.08 0.10 0.14" width="512" height="3072" />
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.24 0.31 0.40" rgb2="0.17 0.23 0.31" markrgb="0.8 0.8 0.8" width="300" height="300" />
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="4 4" reflectance="0.15" />
+  </asset>
+  <worldbody>
+    <light pos="2.0 -1.5 3.5" dir="-0.5 0.3 -1.0" directional="true" />
+    <geom name="floor" type="plane" size="0 0 0.05" material="groundplane" contype="1" conaffinity="2" friction="1.0 0.005 0.0001" />
+    <camera name="front_view" pos="2.15 0.0 1.25" xyaxes="0 1 0 -0.10 0 0.995" fovy="46" />
+    <camera name="three_quarter_view" pos="1.85 -1.15 1.35" xyaxes="0.52 0.85 0 -0.14 0.08 0.986" fovy="48" />
+  </worldbody>
+  <actuator>
+    <velocity name="wheel_drive_left_joint_act" joint="wheel_drive_left_joint" kv="20" forcelimited="true" forcerange="-10 10" ctrllimited="true" ctrlrange="-20 20" />
+    <velocity name="wheel_drive_right_joint_act" joint="wheel_drive_right_joint" kv="20" forcelimited="true" forcerange="-10 10" ctrllimited="true" ctrlrange="-20 20" />
+    <position name="leg_low_joint_act" joint="leg_low_joint" kp="1200" kv="120" forcelimited="true" forcerange="-267 267" ctrllimited="true" ctrlrange="0 1.1429" />
+    <position name="leg_up_joint_act" joint="leg_up_joint" kp="1200" kv="120" forcelimited="true" forcerange="-267 267" ctrllimited="true" ctrlrange="0 2.4871" />
+    <position name="waist_low_joint_act" joint="waist_low_joint" kp="900" kv="90" forcelimited="true" forcerange="-267 267" ctrllimited="true" ctrlrange="-1.5707 1.344" />
+    <position name="waist_up_joint_act" joint="waist_up_joint" kp="300" kv="30" forcelimited="true" forcerange="-61 61" ctrllimited="true" ctrlrange="-0.17453 0.17453" />
+    <position name="chest_joint_act" joint="chest_joint" kp="300" kv="30" forcelimited="true" forcerange="-61 61" ctrllimited="true" ctrlrange="-2.618 2.618" />
+    <position name="head_yaw_joint_act" joint="head_yaw_joint" kp="25" kv="2.5" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="-1.5708 1.5708" />
+    <position name="head_pitch_joint_act" joint="head_pitch_joint" kp="25" kv="2.5" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 0.34034" />
+    <position name="arm1_left_joint_act" joint="arm1_left_joint" kp="350" kv="35" forcelimited="true" forcerange="-133 133" ctrllimited="true" ctrlrange="-3.1416 3.1416" />
+    <position name="arm2_left_joint_act" joint="arm2_left_joint" kp="350" kv="35" forcelimited="true" forcerange="-133 133" ctrllimited="true" ctrlrange="-0.1 3.39" />
+    <position name="arm3_left_joint_act" joint="arm3_left_joint" kp="180" kv="18" forcelimited="true" forcerange="-49 49" ctrllimited="true" ctrlrange="-3.1416 3.1416" />
+    <position name="arm4_left_joint_act" joint="arm4_left_joint" kp="220" kv="22" forcelimited="true" forcerange="-61 61" ctrllimited="true" ctrlrange="-1.5708 0.7854" />
+    <position name="wrist1_left_joint_act" joint="wrist1_left_joint" kp="60" kv="6" forcelimited="true" forcerange="-13.5 13.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" />
+    <position name="wrist2_left_joint_act" joint="wrist2_left_joint" kp="60" kv="6" forcelimited="true" forcerange="-13.5 13.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" />
+    <position name="wrist3_left_joint_act" joint="wrist3_left_joint" kp="60" kv="6" forcelimited="true" forcerange="-13.5 13.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" />
+    <position name="thumb_cmc_yaw_act" joint="thumb_cmc_yaw" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 1.36" />
+    <position name="thumb_cmc_pitch_act" joint="thumb_cmc_pitch" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 0.58" />
+    <position name="index_mcp_pitch_act" joint="index_mcp_pitch" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 1.6" />
+    <position name="middle_mcp_pitch_act" joint="middle_mcp_pitch" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 1.6" />
+    <position name="ring_mcp_pitch_act" joint="ring_mcp_pitch" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 1.6" />
+    <position name="pinky_mcp_pitch_act" joint="pinky_mcp_pitch" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 1.6" />
+    <position name="arm1_right_joint_act" joint="arm1_right_joint" kp="350" kv="35" forcelimited="true" forcerange="-133 133" ctrllimited="true" ctrlrange="-3.1416 3.1416" />
+    <position name="arm2_right_joint_act" joint="arm2_right_joint" kp="350" kv="35" forcelimited="true" forcerange="-133 133" ctrllimited="true" ctrlrange="-3.39 0.1" />
+    <position name="arm3_right_joint_act" joint="arm3_right_joint" kp="180" kv="18" forcelimited="true" forcerange="-49 49" ctrllimited="true" ctrlrange="-3.1416 3.1416" />
+    <position name="arm4_right_joint_act" joint="arm4_right_joint" kp="220" kv="22" forcelimited="true" forcerange="-61 61" ctrllimited="true" ctrlrange="-0.7854 1.5708" />
+    <position name="wrist1_right_joint_act" joint="wrist1_right_joint" kp="60" kv="6" forcelimited="true" forcerange="-13.5 13.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" />
+    <position name="wrist2_right_joint_act" joint="wrist2_right_joint" kp="60" kv="6" forcelimited="true" forcerange="-13.5 13.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" />
+    <position name="wrist3_right_joint_act" joint="wrist3_right_joint" kp="60" kv="6" forcelimited="true" forcerange="-13.5 13.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" />
+    <position name="thumb_cmc_yaw_right_act" joint="thumb_cmc_yaw_right" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 1.36" />
+    <position name="thumb_cmc_pitch_right_act" joint="thumb_cmc_pitch_right" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 0.58" />
+    <position name="index_mcp_pitch_right_act" joint="index_mcp_pitch_right" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 1.6" />
+    <position name="middle_mcp_pitch_right_act" joint="middle_mcp_pitch_right" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 1.6" />
+    <position name="ring_mcp_pitch_right_act" joint="ring_mcp_pitch_right" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 1.6" />
+    <position name="pinky_mcp_pitch_right_act" joint="pinky_mcp_pitch_right" kp="8" kv="0.8" forcelimited="true" forcerange="-5 5" ctrllimited="true" ctrlrange="0 1.6" />
+  </actuator>
+</mujoco>

@@ -40,3 +40,9 @@ from mjlab.asset_zoo.robots.gensong_gs.gensong_constants import (
 from mjlab.asset_zoo.robots.gensong_gs.gensong_constants import (
   get_gensong_gs_omni_robot_cfg as get_gensong_gs_omni_robot_cfg,
 )
+from mjlab.asset_zoo.robots.gensong_handv2.handv2_constants import (
+  GENSONG_HANDV2_SCENE_XML as GENSONG_HANDV2_SCENE_XML,
+  GENSONG_HANDV2_XML as GENSONG_HANDV2_XML,
+  get_gensong_handv2_robot_cfg as get_gensong_handv2_robot_cfg,
+)
+
