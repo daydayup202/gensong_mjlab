@@ -1,0 +1,1581 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot
+  name="gensong_robot_urdf">
+  <link
+    name="body">
+    <inertial>
+      <origin
+        xyz="0.0094715 -1.223E-05 -0.14012"
+        rpy="0 0 0" />
+      <mass
+        value="2.5377" />
+      <inertia
+        ixx="0.05973"
+        ixy="4.6975E-07"
+        ixz="-0.0030103"
+        iyy="0.038235"
+        iyz="-3.9799E-06"
+        izz="0.02759" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/body.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 -0.1"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.30 0.35 0.45"/>  <!-- 长(x) 宽(y) 高(z)，单位：米 -->
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="left_arm_1">
+    <inertial>
+      <origin
+        xyz="0.019417 0.041477 0.00067759"
+        rpy="0 0 0" />
+      <mass
+        value="0.35657" />
+      <inertia
+        ixx="0.0010012"
+        ixy="0.00014614"
+        ixz="-7.2389E-06"
+        iyy="0.00067238"
+        iyz="-3.5081E-05"
+        izz="0.0007963" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_arm_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+
+  </link>
+  <joint
+    name="joint_left_arm_1"
+    type="revolute">
+    <origin
+      xyz="0 0.1523 0"
+      rpy="0 0 0" />
+    <parent
+      link="body" />
+    <child
+      link="left_arm_1" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_arm_2">
+    <inertial>
+      <origin
+        xyz="0.0079261 0.022973 -0.039791"
+        rpy="0 0 0" />
+      <mass
+        value="0.34187" />
+      <inertia
+        ixx="0.0013281"
+        ixy="-6.2311E-05"
+        ixz="0.00010793"
+        iyy="0.0009591"
+        iyz="-0.0003004"
+        izz="0.00061223" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_arm_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0.04 -0.07"
+        rpy="0.5236 0 0" />
+      <geometry>
+        <cylinder radius="0.04" length="0.135"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_arm_2"
+    type="revolute">
+    <origin
+      xyz="0 0.088 -0.012"
+      rpy="0 0 0" />
+    <parent
+      link="left_arm_1" />
+    <child
+      link="left_arm_2" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_arm_3">
+    <inertial>
+      <origin
+        xyz="-0.0037455 -0.0078729 -0.090972"
+        rpy="0 0 0" />
+      <mass
+        value="0.29498" />
+      <inertia
+        ixx="0.0013154"
+        ixy="1.5798E-06"
+        ixz="2.3031E-06"
+        iyy="0.0014485"
+        iyz="7.0795E-05"
+        izz="0.00026889" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_arm_3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 -0.055"
+        rpy="0 0 0" />
+      <geometry>
+          <cylinder radius="0.038" length="0.075"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_arm_3"
+    type="revolute">
+    <origin
+      xyz="0 0.06925 -0.11994"
+      rpy="0.5236 0 0" />
+    <parent
+      link="left_arm_2" />
+    <child
+      link="left_arm_3" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_arm_4">
+    <inertial>
+      <origin
+        xyz="-0.0054369 -0.01387 -0.039084"
+        rpy="0 0 0" />
+      <mass
+        value="0.31936" />
+      <inertia
+        ixx="0.00067102"
+        ixy="-2.3524E-05"
+        ixz="4.6391E-05"
+        iyy="0.00072332"
+        iyz="-0.000165"
+        izz="0.00033078" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_arm_4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin 
+         xyz="-0.01 0 0"/> 
+      <geometry>
+        <sphere radius="0.033"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin
+        xyz="-0.01 0 -0.0565"
+        rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.033" length="0.107"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_arm_4"
+    type="revolute">
+    <origin
+      xyz="0 0 -0.1615"
+      rpy="0 0 0" />
+    <parent
+      link="left_arm_3" />
+    <child
+      link="left_arm_4" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_arm_5">
+    <inertial>
+      <origin
+        xyz="9.0838E-08 -0.015498 -0.1346"
+        rpy="0 0 0" />
+      <mass
+        value="0.43079" />
+      <inertia
+        ixx="0.0012971"
+        ixy="6.1261E-09"
+        ixz="1.3937E-10"
+        iyy="0.0012868"
+        iyz="-9.4219E-08"
+        izz="0.00029989" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_arm_5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin 
+         xyz="0 -0.04 -0.185"/> 
+      <geometry>
+        <box size="0.06 0.01 0.14"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin
+        xyz="0 0 -0.104"
+        rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.033" length="0.208"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_arm_5"
+    type="revolute">
+    <origin
+      xyz="-0.01 0 -0.122"
+      rpy="0 0 0" />
+    <parent
+      link="left_arm_4" />
+    <child
+      link="left_arm_5" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_arm_1">
+    <inertial>
+      <origin
+        xyz="-0.019417 -0.041477 0.00067759"
+        rpy="0 0 0" />
+      <mass
+        value="0.35657" />
+      <inertia
+        ixx="0.0010012"
+        ixy="0.00014614"
+        ixz="7.2389E-06"
+        iyy="0.00067238"
+        iyz="3.5081E-05"
+        izz="0.0007963" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_arm_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+
+  </link>
+  <joint
+    name="joint_right_arm_1"
+    type="revolute">
+    <origin
+      xyz="0 -0.1523 0"
+      rpy="0 0 0" />
+    <parent
+      link="body" />
+    <child
+      link="right_arm_1" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_arm_2">
+    <inertial>
+      <origin
+        xyz="-0.0079261 -0.022973 -0.039791"
+        rpy="0 0 0" />
+      <mass
+        value="0.34187" />
+      <inertia
+        ixx="0.0013281"
+        ixy="-6.2311E-05"
+        ixz="-0.00010793"
+        iyy="0.0009591"
+        iyz="0.0003004"
+        izz="0.00061223" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_arm_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 -0.04 -0.07"
+        rpy="-0.5236 0 0" />
+      <geometry>
+        <cylinder radius="0.04" length="0.135"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_arm_2"
+    type="revolute">
+    <origin
+      xyz="0 -0.088 -0.012"
+      rpy="0 0 0" />
+    <parent
+      link="right_arm_1" />
+    <child
+      link="right_arm_2" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_arm_3">
+    <inertial>
+      <origin
+        xyz="-0.0037316 -0.0078767 -0.090989"
+        rpy="0 0 0" />
+      <mass
+        value="0.2949" />
+      <inertia
+        ixx="0.0013154"
+        ixy="1.5858E-06"
+        ixz="2.3012E-06"
+        iyy="0.0014485"
+        iyz="7.0786E-05"
+        izz="0.00026886" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_arm_3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 -0.055"
+        rpy="0 0 0" />
+      <geometry>
+          <cylinder radius="0.038" length="0.075"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_arm_3"
+    type="revolute">
+    <origin
+      xyz="0 -0.06925 -0.11994"
+      rpy="-0.5236 0 0" />
+    <parent
+      link="right_arm_2" />
+    <child
+      link="right_arm_3" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_arm_4">
+    <inertial>
+      <origin
+        xyz="-0.0054368 -0.01387 -0.039084"
+        rpy="0 0 0" />
+      <mass
+        value="0.31936" />
+      <inertia
+        ixx="0.00067101"
+        ixy="-2.3525E-05"
+        ixz="4.639E-05"
+        iyy="0.00072332"
+        iyz="-0.00016501"
+        izz="0.00033078" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_arm_4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin 
+         xyz="-0.01 0 0"/> 
+      <geometry>
+        <sphere radius="0.033"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin
+        xyz="-0.01 0 -0.0565"
+        rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.033" length="0.107"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_arm_4"
+    type="revolute">
+    <origin
+      xyz="0 0 -0.1615"
+      rpy="0 0 0" />
+    <parent
+      link="right_arm_3" />
+    <child
+      link="right_arm_4" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_arm_5">
+    <inertial>
+      <origin
+        xyz="-9.0838E-08 0.015498 -0.1346"
+        rpy="0 0 0" />
+      <mass
+        value="0.43079" />
+      <inertia
+        ixx="0.0012971"
+        ixy="6.1261E-09"
+        ixz="-1.3937E-10"
+        iyy="0.0012868"
+        iyz="9.4219E-08"
+        izz="0.00029989" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_arm_5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin 
+         xyz="0 0.04 -0.185"/> 
+      <geometry>
+        <box size="0.06 0.01 0.14"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin
+        xyz="0 0 -0.104"
+        rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.033" length="0.208"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_arm_5"
+    type="revolute">
+    <origin
+      xyz="-0.01 0 -0.122"
+      rpy="0 0 0" />
+    <parent
+      link="right_arm_4" />
+    <child
+      link="right_arm_5" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="head">
+    <inertial>
+      <origin
+        xyz="0.025376 5.4038E-06 0.14685"
+        rpy="0 0 0" />
+      <mass
+        value="1.0704" />
+      <inertia
+        ixx="0.0022991"
+        ixy="-8.8004E-07"
+        ixz="-0.00069951"
+        iyy="0.0032894"
+        iyz="8.6288E-07"
+        izz="0.0023645" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/head.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.04 0 0.15"
+        rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.135" length="0.245"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_head"
+    type="revolute">
+    <origin
+      xyz="0 0 0.1035"
+      rpy="0 0 0" />
+    <parent
+      link="body" />
+    <child
+      link="head" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="waist1">
+    <inertial>
+      <origin
+        xyz="-0.028465 -5.7498E-05 0.0072801"
+        rpy="0 0 0" />
+      <mass
+        value="0.53277" />
+      <inertia
+        ixx="0.0011871"
+        ixy="1.0097E-06"
+        ixz="9.4202E-06"
+        iyy="0.00074903"
+        iyz="1.2149E-07"
+        izz="0.0013731" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/waist1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+
+  </link>
+  <joint
+    name="joint_waist1"
+    type="revolute">
+    <origin
+      xyz="0.030004 0 -0.3815"
+      rpy="0 0 0" />
+    <parent
+      link="body" />
+    <child
+      link="waist1" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="waist2">
+    <inertial>
+      <origin
+        xyz="-0.03855 5.9245E-08 -0.010344"
+        rpy="0 0 0" />
+      <mass
+        value="1.3287" />
+      <inertia
+        ixx="0.016989"
+        ixy="-5.1936E-10"
+        ixz="-3.86E-06"
+        iyy="0.0023134"
+        iyz="7.8478E-09"
+        izz="0.015108" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/waist2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.055 0 -0.025"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.08 0.38 0.11"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_waist2"
+    type="revolute">
+    <origin
+      xyz="-0.06637 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="waist1" />
+    <child
+      link="waist2" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_leg_1">
+    <inertial>
+      <origin
+        xyz="0.037905 5.7498E-05 -0.0072801"
+        rpy="0 0 0" />
+      <mass
+        value="0.53277" />
+      <inertia
+        ixx="0.0011871"
+        ixy="-1.0097E-06"
+        ixz="-9.4202E-06"
+        iyy="0.00074903"
+        iyz="1.2149E-07"
+        izz="0.0013731" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_leg_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.065 0 -0.005"
+        rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.058" length="0.07"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_leg_1"
+    type="revolute">
+    <origin
+      xyz="0 0.135 -0.02"
+      rpy="0 0 0" />
+    <parent
+      link="waist2" />
+    <child
+      link="left_leg_1" />
+    <axis
+      xyz="-1 0 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_leg_2">
+    <inertial>
+      <origin
+        xyz="1.0727E-07 -0.027349 0.034624"
+        rpy="0 0 0" />
+      <mass
+        value="1.1463" />
+      <inertia
+        ixx="0.002317"
+        ixy="-1.368E-09"
+        ixz="5.2573E-06"
+        iyy="0.0045522"
+        iyz="1.8154E-05"
+        izz="0.0036377" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_leg_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.075" length="0.195"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_leg_2"
+    type="revolute">
+    <origin
+      xyz="0.066366 0 -0.13989"
+      rpy="0 0 0" />
+    <parent
+      link="left_leg_1" />
+    <child
+      link="left_leg_2" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_leg_3">
+    <inertial>
+      <origin
+        xyz="0.024009 -0.0074146 -0.1612"
+        rpy="0 0 0" />
+      <mass
+        value="2.4865" />
+      <inertia
+        ixx="0.040192"
+        ixy="-0.0001872"
+        ixz="-0.0044838"
+        iyy="0.045088"
+        iyz="0.0008083"
+        izz="0.0060394" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_leg_3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.025 -0.01 -0.210"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.135 0.13 0.255"/> 
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_leg_3"
+    type="revolute">
+    <origin
+      xyz="0 0.029 0"
+      rpy="0 0 0" />
+    <parent
+      link="left_leg_2" />
+    <child
+      link="left_leg_3" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_leg_4">
+    <inertial>
+      <origin
+        xyz="-0.013982 -0.016687 -0.13357"
+        rpy="0 0 0" />
+      <mass
+        value="0.79814" />
+      <inertia
+        ixx="0.0093198"
+        ixy="4.8362E-05"
+        ixz="0.00082417"
+        iyy="0.009655"
+        iyz="0.0005021"
+        izz="0.00063393" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_leg_4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 -0.1"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.065 0.06 0.22"/> 
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_leg_4"
+    type="revolute">
+    <origin
+      xyz="0.034862 -0.001 -0.39848"
+      rpy="0 0.60 0" />
+    <parent
+      link="left_leg_3" />
+    <child
+      link="left_leg_4" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_wheel_1">
+    <inertial>
+      <origin
+        xyz="5.7729E-11 -0.0047215 -6.2715E-11"
+        rpy="0 0 0" />
+      <mass
+        value="1.5965" />
+      <inertia
+        ixx="0.005796"
+        ixy="-2.3674E-12"
+        ixz="2.5517E-10"
+        iyy="0.010972"
+        iyz="2.0011E-12"
+        izz="0.005796" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_wheel_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 -0.01 0"
+        rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.107" length="0.065"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_wheel_1"
+    type="continuous">
+    <origin
+      xyz="-0.031235 0.014 -0.3486"
+      rpy="0 0 0" />
+    <parent
+      link="left_leg_4" />
+    <child
+      link="left_wheel_1" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_leg_5">
+    <inertial>
+      <origin
+        xyz="0.00050021 -0.024779 -0.15984"
+        rpy="0 0 0" />
+      <mass
+        value="0.44824" />
+      <inertia
+        ixx="0.0030207"
+        ixy="1.1379E-06"
+        ixz="-2.6106E-06"
+        iyy="0.0029977"
+        iyz="0.00014692"
+        izz="0.00018382" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_leg_5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 -0.007 -0.08"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.05 0.015 0.18"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_leg_5"
+    type="revolute">
+    <origin
+      xyz="-0.0087011 -0.0451 -0.097111"
+      rpy="0 -1.15 0" />
+    <parent
+      link="left_leg_4" />
+    <child
+      link="left_leg_5" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="left_wheel_2">
+    <inertial>
+      <origin
+        xyz="4.9974E-14 2.3048E-14 6.8834E-15"
+        rpy="0 0 0" />
+      <mass
+        value="0.85801" />
+      <inertia
+        ixx="0.001385"
+        ixy="1.5112E-17"
+        ixz="-9.6925E-18"
+        iyy="0.0024149"
+        iyz="-3.1687E-18"
+        izz="0.001385" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/left_wheel_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.075" length="0.051"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_left_wheel_2"
+    type="continuous">
+    <origin
+      xyz="0 -0.043 -0.275"
+      rpy="0 0 0" />
+    <parent
+      link="left_leg_5" />
+    <child
+      link="left_wheel_2" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_leg_1">
+    <inertial>
+      <origin
+        xyz="0.037905 5.7498E-05 -0.0072801"
+        rpy="0 0 0" />
+      <mass
+        value="0.53277" />
+      <inertia
+        ixx="0.0011871"
+        ixy="-1.0097E-06"
+        ixz="-9.4202E-06"
+        iyy="0.00074903"
+        iyz="1.2149E-07"
+        izz="0.0013731" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_leg_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.065 0 -0.005"
+        rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.058" length="0.07"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_leg_1"
+    type="revolute">
+    <origin
+      xyz="0 -0.135 -0.02"
+      rpy="0 0 0" />
+    <parent
+      link="waist2" />
+    <child
+      link="right_leg_1" />
+    <axis
+      xyz="-1 0 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_leg_2">
+    <inertial>
+      <origin
+        xyz="-9.1206E-08 0.027349 0.034624"
+        rpy="0 0 0" />
+      <mass
+        value="1.1463" />
+      <inertia
+        ixx="0.0023119"
+        ixy="-1.4333E-09"
+        ixz="2.4902E-06"
+        iyy="0.0045522"
+        iyz="-1.8155E-05"
+        izz="0.0036428" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_leg_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.075" length="0.195"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_leg_2"
+    type="revolute">
+    <origin
+      xyz="0.066366 0 -0.13989"
+      rpy="0 0 0" />
+    <parent
+      link="right_leg_1" />
+    <child
+      link="right_leg_2" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_leg_3">
+    <inertial>
+      <origin
+        xyz="0.024155 0.0074309 -0.1613"
+        rpy="0 0 0" />
+      <mass
+        value="2.4941" />
+      <inertia
+        ixx="0.040204"
+        ixy="0.00018908"
+        ixz="-0.0044961"
+        iyy="0.045123"
+        iyz="-0.00080946"
+        izz="0.0060661" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_leg_3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.025 0.01 -0.210"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.135 0.13 0.255"/> 
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_leg_3"
+    type="revolute">
+    <origin
+      xyz="0 -0.03 0"
+      rpy="0 0 0" />
+    <parent
+      link="right_leg_2" />
+    <child
+      link="right_leg_3" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_leg_4">
+    <inertial>
+      <origin
+        xyz="-0.013981 0.016686 -0.13356"
+        rpy="0 0 0" />
+      <mass
+        value="0.79816" />
+      <inertia
+        ixx="0.0093199"
+        ixy="-4.8361E-05"
+        ixz="0.00082417"
+        iyy="0.009655"
+        iyz="-0.00050211"
+        izz="0.00063394" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_leg_4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 -0.1"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.065 0.06 0.22"/> 
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_leg_4"
+    type="revolute">
+    <origin
+      xyz="0.034862 0.001 -0.39848"
+      rpy="0 0.60 0" />
+    <parent
+      link="right_leg_3" />
+    <child
+      link="right_leg_4" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_wheel_1">
+    <inertial>
+      <origin
+        xyz="-6.7958E-11 0.0047215 -5.1453E-11"
+        rpy="0 0 0" />
+      <mass
+        value="1.5965" />
+      <inertia
+        ixx="0.005796"
+        ixy="-2.6855E-12"
+        ixz="9.2194E-10"
+        iyy="0.010972"
+        iyz="-1.5484E-12"
+        izz="0.005796" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_wheel_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0.01 0"
+        rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.107" length="0.065"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_wheel_1"
+    type="continuous">
+    <origin
+      xyz="-0.031235 -0.014 -0.3486"
+      rpy="0 0 0" />
+    <parent
+      link="right_leg_4" />
+    <child
+      link="right_wheel_1" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_leg_5">
+    <inertial>
+      <origin
+        xyz="0.0005002 0.024779 -0.15984"
+        rpy="0 0 0" />
+      <mass
+        value="0.44824" />
+      <inertia
+        ixx="0.0030207"
+        ixy="-1.138E-06"
+        ixz="-2.6104E-06"
+        iyy="0.0029977"
+        iyz="-0.00014692"
+        izz="0.00018382" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_leg_5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0.007 -0.08"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.05 0.015 0.18"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_leg_5"
+    type="revolute">
+    <origin
+      xyz="-0.0087011 0.0451 -0.097111"
+      rpy="0 -1.15 0" />
+    <parent
+      link="right_leg_4" />
+    <child
+      link="right_leg_5" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="right_wheel_2">
+    <inertial>
+      <origin
+        xyz="-5.5511E-17 1.3878E-15 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.85801" />
+      <inertia
+        ixx="0.001385"
+        ixy="1.1181E-17"
+        ixz="-4.3956E-18"
+        iyy="0.0024149"
+        iyz="-3.3173E-18"
+        izz="0.001385" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gensong_robot_urdf/meshes/right_wheel_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.075" length="0.051"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_right_wheel_2"
+    type="continuous">
+    <origin
+      xyz="0 0.043 -0.275"
+      rpy="0 0 0" />
+    <parent
+      link="right_leg_5" />
+    <child
+      link="right_wheel_2" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      effort="100"
+      velocity="1" />
+  </joint>
+</robot>

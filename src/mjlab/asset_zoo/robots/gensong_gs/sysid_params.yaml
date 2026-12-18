@@ -1,0 +1,222 @@
+# Single Source of Truth for Gensong 83.3 kg Sim-to-Real Physical Parameters.
+# Initial values come from Ti5 CRA-PRO-2 harmonic datasheets, SteadyWin CAN MIT
+# firmware limits, and CAD geometry. Real hardware L1/L2/L3 + PRBS/Chirp SysID
+# scripts overwrite these entries in-place and flip `source` from `prior` -> `sysid`.
+
+schema_version: 1
+source: prior
+calibrated_at: null
+notes: >
+  Cold-start engineering priors aligned with Ti5 PRO-2 harmonic modules (no
+  mechanical brake, EtherCAT PT mode 0x6060=-1) and SteadyWin CAN MIT hub
+  motors (t_max=18 Nm, v_max=45 rad/s). Run scripts/sim2real/sysid/* on real
+  hardware logs to replace prior values with measured SysID parameters.
+
+imu:
+  # Mounting position (m) and orientation quaternion [w, x, y, z] of WIT IMU
+  # sensitive center relative to `body` frame. Updated by L2 static level calibration.
+  pos: [0.0, 0.0, 0.0]
+  quat: [1.0, 0.0, 0.0, 0.0]
+  lever_arm_to_com_m: [0.0, 0.0, 0.444]
+
+body_inertial_override:
+  # Updated by L2 4-wheel scale Constrained QP CoM & 2W pitch inertia identification.
+  enabled: false
+  body_mass_kg: 15.52189
+  body_com_pos_m: [0.00888, -0.00078, -0.1632]
+  body_iyy_scale: 1.0
+
+contact:
+  # Updated by L1 wheel drop stiffness + coast-down + pull-gauge tests.
+  # Real hardware verified by photos:
+  #   - wheel_1 (rear drive): blue hollow honeycomb rubber tire (high grip, compliant)
+  #   - wheel_2 (front aux): passive double-row omni-wheel (free-rolling lateral rollers -> low mu)
+  #   - leg_5: 2-bar folding scissor-linkage mechanical dead-stop at +/-1.312 rad
+  wheel_1:
+    friction: [0.95, 0.015, 0.002]
+    solref: [0.020, 1.0]
+    solimp: [0.85, 0.99, 0.003]
+  wheel_2:
+    friction: [0.05, 0.001, 0.0005]
+    solref: [0.015, 1.0]
+    solimp: [0.90, 0.99, 0.002]
+    joint_armature: 0.0002
+    joint_damping: 0.003
+    joint_frictionloss: 0.03
+  leg_5_hardstop:
+    # Mechanical dead-stop lock at +/-1.312 rad (verified on real hardware).
+    solreflimit: [0.005, 1.0]
+    solimplimit: [0.95, 0.99, 0.001]
+
+latency_steps_500hz:
+  # Measured by fit_latency_xcorr.py (software CLOCK_MONOTONIC + PRBS/Chirp xcorr).
+  # Over-margin rule: delay_max_lag >= max(25 steps = 50ms, 2 * L_p99).
+  ethercat:
+    measured_p99_ms: null
+    delay_min_lag: 4    # 8 ms
+    delay_max_lag: 25   # 50 ms
+    delay_hold_prob: 0.15
+    delay_update_period: 50  # 1.0 s at 50 Hz policy steps
+  can_wheel:
+    measured_p99_ms: null
+    delay_min_lag: 6    # 12 ms
+    delay_max_lag: 28   # 56 ms
+    delay_hold_prob: 0.25
+    delay_update_period: 50
+
+actuators:
+  # Hardware specs verified from docs/人形机器人-手臂负载测试数据.xlsx & Ti5 PRO-2 manual.
+  head:
+    model: SteadyWin-CAN-N8
+    bus: can
+    gear_ratio: 8
+    kt: 0.43
+    rated_torque: 18.0
+    peak_torque: 18.0
+    max_vel_rad_s: 15.0
+    stiffness: 40.0
+    damping: 2.5
+    effort_limit: 18.0
+    armature: 0.02
+    viscous_damping: 0.05
+    frictionloss: 0.10
+  arm_1_2:
+    model: CRA-RI80-97-PRO-2-101-2E-EC
+    bus: ethercat
+    gear_ratio: 101
+    kt: 0.143
+    rated_torque: 133.0
+    peak_torque: 194.0
+    max_vel_rad_s: 3.77
+    stiffness: 150.0
+    damping: 8.0
+    effort_limit: 133.0
+    armature: 0.50
+    viscous_damping: 0.30
+    frictionloss: 1.50
+  arm_3:
+    model: CRA-RI60-70-PRO-2-101-2E-EC
+    bus: ethercat
+    gear_ratio: 101
+    kt: 0.096
+    rated_torque: 49.0
+    peak_torque: 66.0
+    max_vel_rad_s: 4.29
+    stiffness: 100.0
+    damping: 5.0
+    effort_limit: 49.0
+    armature: 0.25
+    viscous_damping: 0.20
+    frictionloss: 0.80
+  arm_4:
+    model: CRA-RI70-80-PRO-2-101-2E-EC
+    bus: ethercat
+    gear_ratio: 101
+    kt: 0.118
+    rated_torque: 61.0
+    peak_torque: 102.0
+    max_vel_rad_s: 4.19
+    stiffness: 100.0
+    damping: 5.0
+    effort_limit: 61.0
+    armature: 0.30
+    viscous_damping: 0.20
+    frictionloss: 1.00
+  arm_5:
+    model: CRA-RI50-60-PRO-2-81-2E-EC
+    bus: ethercat
+    gear_ratio: 81
+    kt: 0.089
+    rated_torque: 13.5
+    peak_torque: 29.0
+    max_vel_rad_s: 6.39
+    stiffness: 40.0
+    damping: 2.5
+    effort_limit: 13.5
+    armature: 0.10
+    viscous_damping: 0.08
+    frictionloss: 0.25
+  waist:
+    model: CRA-RI80-110-PRO-2-101-2E-EC
+    bus: ethercat
+    gear_ratio: 101
+    kt: 0.143
+    rated_torque: 133.0
+    peak_torque: 194.0
+    max_vel_rad_s: 3.77
+    stiffness: 200.0
+    damping: 12.0
+    effort_limit: 133.0
+    armature: 0.60
+    viscous_damping: 0.50
+    frictionloss: 1.50
+  leg_1_2:
+    model: CRA-RI80-110-PRO-2-101-2E-EC
+    bus: ethercat
+    gear_ratio: 101
+    kt: 0.143
+    rated_torque: 133.0
+    peak_torque: 194.0
+    max_vel_rad_s: 3.77
+    stiffness: 300.0
+    damping: 20.0
+    effort_limit: 133.0
+    armature: 0.60
+    viscous_damping: 0.50
+    frictionloss: 1.50
+  leg_3:
+    model: CRA-RI100-142-PRO-2-121-2E-EC
+    bus: ethercat
+    gear_ratio: 121
+    kt: 0.175
+    rated_torque: 267.0
+    peak_torque: 436.0
+    max_vel_rad_s: 2.51
+    stiffness: 800.0
+    damping: 50.0
+    effort_limit: 267.0
+    armature: 1.80
+    viscous_damping: 1.00
+    frictionloss: 2.50
+  leg_4:
+    model: CRA-RI100-142-PRO-101-2E-EC
+    bus: ethercat
+    gear_ratio: 101
+    kt: 0.175
+    rated_torque: 267.0
+    peak_torque: 411.0
+    max_vel_rad_s: 3.04
+    stiffness: 800.0
+    damping: 50.0
+    effort_limit: 267.0
+    armature: 1.40
+    viscous_damping: 0.80
+    frictionloss: 2.20
+  leg_5:
+    model: CRA-RI50-60-PRO-2-81-2E-EC
+    bus: ethercat
+    gear_ratio: 81
+    kt: 0.089
+    rated_torque: 13.5
+    peak_torque: 29.0
+    max_vel_rad_s: 6.39
+    stiffness: 60.0
+    damping: 3.0
+    effort_limit: 13.5
+    armature: 0.10
+    viscous_damping: 0.08
+    frictionloss: 0.25
+  wheel_1:
+    model: SteadyWin-CAN-MIT-N8
+    bus: can
+    gear_ratio: 8
+    kt: 0.43
+    rated_torque: 18.0
+    peak_torque: 18.0
+    max_vel_rad_s: 45.0
+    # 4W uses MIT velocity damping (kp=0, kd=1.8); 2W switches to direct torque (BuiltinMotor).
+    velocity_damping: 1.8
+    effort_limit: 18.0
+    armature: 0.00674
+    viscous_damping: 0.01
+    frictionloss: 0.25

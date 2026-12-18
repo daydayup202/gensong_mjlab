@@ -1,0 +1,312 @@
+<mujoco model="mjlab scene">
+  <compiler angle="radian" meshdir="assets" />
+  <size nkey="1" />
+  <visual>
+    <global azimuth="135" elevation="-25" offwidth="1920" offheight="1080" />
+    <quality shadowsize="8192" />
+    <headlight ambient="0.3 0.3 0.3" diffuse="0.6 0.6 0.6" specular="0 0 0" />
+    <scale forcewidth="0.25" contactwidth="0.4" contactheight="0.15" framelength="5" framewidth="0.3" />
+    <rgba haze="0.15 0.25 0.35 1" force="1 0 0 1" />
+  </visual>
+  <statistic meansize="0.03" />
+  <default>
+    <default class="robot/main">
+      <geom type="mesh" material="silver_mat" />
+      <site group="5" rgba="1 0 0 1" />
+      <default class="robot/visual">
+        <geom contype="0" conaffinity="0" group="2" density="0" />
+      </default>
+      <default class="robot/collision">
+        <geom type="capsule" group="3" rgba="0.7 0.7 0.7 0.5" />
+        <default class="robot/foot_capsule">
+          <geom size="0.01 0 0" />
+        </default>
+      </default>
+    </default>
+  </default>
+  <asset>
+    <texture type="2d" colorspace="auto" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300" />
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="4 4" />
+    <material name="robot/silver_mat" rgba="0.75294 0.75294 0.75294 1" />
+    <mesh name="robot/body" file="robot/body.STL" />
+    <mesh name="robot/head" file="robot/head.STL" />
+    <mesh name="robot/waist1" file="robot/waist1.STL" />
+    <mesh name="robot/waist2" file="robot/waist2.STL" />
+    <mesh name="robot/left_arm_1" file="robot/left_arm_1.STL" />
+    <mesh name="robot/left_arm_2" file="robot/left_arm_2.STL" />
+    <mesh name="robot/left_arm_3" file="robot/left_arm_3.STL" />
+    <mesh name="robot/left_arm_4" file="robot/left_arm_4.STL" />
+    <mesh name="robot/left_arm_5" file="robot/left_arm_5.STL" />
+    <mesh name="robot/right_arm_1" file="robot/right_arm_1.STL" />
+    <mesh name="robot/right_arm_2" file="robot/right_arm_2.STL" />
+    <mesh name="robot/right_arm_3" file="robot/right_arm_3.STL" />
+    <mesh name="robot/right_arm_4" file="robot/right_arm_4.STL" />
+    <mesh name="robot/right_arm_5" file="robot/right_arm_5.STL" />
+    <mesh name="robot/left_leg_1" file="robot/left_leg_1.STL" />
+    <mesh name="robot/left_leg_2" file="robot/left_leg_2.STL" />
+    <mesh name="robot/left_leg_3" file="robot/left_leg_3.STL" />
+    <mesh name="robot/left_leg_4" file="robot/left_leg_4.STL" />
+    <mesh name="robot/left_leg_5" file="robot/left_leg_5.STL" />
+    <mesh name="robot/left_wheel_1" file="robot/left_wheel_1.STL" />
+    <mesh name="robot/left_wheel_2" file="robot/left_wheel_2.STL" />
+    <mesh name="robot/right_leg_1" file="robot/right_leg_1.STL" />
+    <mesh name="robot/right_leg_2" file="robot/right_leg_2.STL" />
+    <mesh name="robot/right_leg_3" file="robot/right_leg_3.STL" />
+    <mesh name="robot/right_leg_4" file="robot/right_leg_4.STL" />
+    <mesh name="robot/right_leg_5" file="robot/right_leg_5.STL" />
+    <mesh name="robot/right_wheel_1" file="robot/right_wheel_1.STL" />
+    <mesh name="robot/right_wheel_2" file="robot/right_wheel_2.STL" />
+  </asset>
+  <worldbody>
+    <site name="env_origin_0" pos="0 0 0" size="0.3" group="4" rgba="0.2 0.6 0.2 0.3" />
+    <light name="sun" pos="0 0 1.5" dir="0 0 -1" type="directional" />
+    <body name="terrain">
+      <geom name="terrain" size="0 0 0.01" type="plane" material="groundplane" />
+    </body>
+    <body name="robot/body" pos="0 0 1.4">
+      <inertial pos="0.00888 -0.00078 -0.1632" quat="0.999179 0.00533064 -0.036784 0.0161184" mass="15.5219" diaginertia="0.24952 0.206165 0.142775" />
+      <joint name="robot/floating_base_joint" type="free" />
+      <geom class="robot/visual" material="robot/silver_mat" mesh="robot/body" />
+      <geom name="robot/body_collision" class="robot/collision" size="0.15 0.175 0.192" pos="0 0 -0.067" type="box" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+      <site name="robot/imu" pos="0 0 0" size="0.01" group="5" rgba="1 0 0 1" />
+      <body name="robot/head" pos="0 0 0.1035">
+        <inertial pos="0.03712 -0.0064 0.14984" quat="0.333866 0.524917 -0.41119 0.666272" mass="3.09885" diaginertia="0.0198026 0.0157259 0.00972154" />
+        <joint name="robot/joint_head" pos="0 0 0" axis="0 0 1" limited="true" range="-1.5708 1.5708" armature="0.02" damping="0.05" frictionloss="0.1" />
+        <geom class="robot/visual" material="robot/silver_mat" mesh="robot/head" />
+        <geom name="robot/head_collision" class="robot/collision" size="0.135 0.1225" pos="0.04 0 0.15" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+      </body>
+      <body name="robot/left_arm_1" pos="0 0.1523 0">
+        <inertial pos="0.00329 -0.02828 0.00012" quat="0.623305 0.510172 -0.484279 0.341599" mass="2.10662" diaginertia="0.00497482 0.00492583 0.00261936" />
+        <joint name="robot/joint_left_arm_1" pos="0 0 0" axis="0 -1 0" limited="true" range="-3.14159 3.14159" armature="0.5" damping="0.3" frictionloss="1.5" />
+        <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_arm_1" />
+        <body name="robot/left_arm_2" pos="0 0.088 -0.012">
+          <inertial pos="0.00778 0.01809 -0.03134" quat="0.964933 0.258713 0.0427041 0.0121958" mass="2.82187" diaginertia="0.0107158 0.0105434 0.00235074" />
+          <joint name="robot/joint_left_arm_2" pos="0 0 0" axis="1 0 0" limited="true" range="-0.740369 2.28411" armature="0.5" damping="0.3" frictionloss="1.5" />
+          <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_arm_2" />
+          <geom name="robot/left_arm_2_collision" class="robot/collision" size="0.04 0.0675" pos="0 0.04 -0.07" quat="0.965926 0.25882 0 0" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+          <body name="robot/left_arm_3" pos="0 0.06925 -0.11994" quat="0.965926 0.25882 0 0">
+            <inertial pos="-0.00092 -0.01121 -0.14409" quat="0.980162 -0.0222567 -0.0185509 -0.196069" mass="1.19499" diaginertia="0.00292293 0.00291434 0.00075273" />
+            <joint name="robot/joint_left_arm_3" pos="0 0 0" axis="0 0 -1" limited="true" range="-3.14159 3.14159" armature="0.25" damping="0.2" frictionloss="0.8" />
+            <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_arm_3" />
+            <geom name="robot/left_arm_3_collision" class="robot/collision" size="0.038 0.0375" pos="0 0 -0.055" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+            <body name="robot/left_arm_4" pos="0 0 -0.1615">
+              <inertial pos="-0.00811 -0.00576 -0.07659" quat="0.991186 0.119939 0.035127 0.0439441" mass="0.76936" diaginertia="0.00182883 0.00175727 0.000523895" />
+              <joint name="robot/joint_left_arm_4" pos="0 0 0" axis="0 -1 0" limited="true" range="-0.700924 2.47767" armature="0.3" damping="0.2" frictionloss="1" />
+              <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_arm_4" />
+              <geom name="robot/left_arm_4_1_collision" class="robot/collision" size="0.033" pos="-0.01 0 0" type="sphere" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+              <geom name="robot/left_arm_4_2_collision" class="robot/collision" size="0.033 0.0535" pos="-0.01 0 -0.0565" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+              <body name="robot/left_arm_5" pos="-0.01 0 -0.122">
+                <inertial pos="0 -0.01527 -0.13525" quat="0.996391 -0.0848803 0 0" mass="0.43731" diaginertia="0.00222 0.00212977 0.00039023" />
+                <joint name="robot/joint_left_arm_5" pos="0 0 0" axis="0 0 1" limited="true" range="-3.14159 3.14159" armature="0.1" damping="0.08" frictionloss="0.25" />
+                <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_arm_5" />
+                <geom name="robot/left_arm_5_1_collision" class="robot/collision" size="0.03 0.005 0.07" pos="0 -0.04 -0.185" type="box" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+                <geom name="robot/left_arm_5_2_collision" class="robot/collision" size="0.033 0.104" pos="0 0 -0.104" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="robot/right_arm_1" pos="0 -0.1523 0">
+        <inertial pos="-0.00329 0.02828 0.00012" quat="0.484279 0.341599 -0.623305 0.510172" mass="2.10662" diaginertia="0.00497482 0.00492583 0.00261936" />
+        <joint name="robot/joint_right_arm_1" pos="0 0 0" axis="0 1 0" limited="true" range="-3.14159 3.14159" armature="0.5" damping="0.3" frictionloss="1.5" />
+        <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_arm_1" />
+        <body name="robot/right_arm_2" pos="0 -0.088 -0.012">
+          <inertial pos="-0.00778 -0.01809 -0.03134" quat="0.964933 -0.258713 -0.0427041 0.0121958" mass="2.82187" diaginertia="0.0107158 0.0105434 0.00235074" />
+          <joint name="robot/joint_right_arm_2" pos="0 0 0" axis="1 0 0" limited="true" range="-2.28411 0.740369" armature="0.5" damping="0.3" frictionloss="1.5" />
+          <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_arm_2" />
+          <geom name="robot/right_arm_2_collision" class="robot/collision" size="0.04 0.0675" pos="0 -0.04 -0.07" quat="0.965926 -0.25882 0 0" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+          <body name="robot/right_arm_3" pos="0 -0.06925 -0.11994" quat="0.965926 -0.25882 0 0">
+            <inertial pos="-0.00092 -0.01121 -0.14409" quat="0.980162 -0.0222567 -0.0185509 -0.196069" mass="1.19499" diaginertia="0.00292293 0.00291434 0.00075273" />
+            <joint name="robot/joint_right_arm_3" pos="0 0 0" axis="0 0 -1" limited="true" range="-3.14159 3.14159" armature="0.25" damping="0.2" frictionloss="0.8" />
+            <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_arm_3" />
+            <geom name="robot/right_arm_3_collision" class="robot/collision" size="0.038 0.0375" pos="0 0 -0.055" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+            <body name="robot/right_arm_4" pos="0 0 -0.1615">
+              <inertial pos="-0.00811 -0.00576 -0.07659" quat="0.991186 0.119939 0.035127 0.0439441" mass="0.76936" diaginertia="0.00182883 0.00175727 0.000523895" />
+              <joint name="robot/joint_right_arm_4" pos="0 0 0" axis="0 -1 0" limited="true" range="-0.700924 2.47767" armature="0.3" damping="0.2" frictionloss="1" />
+              <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_arm_4" />
+              <geom name="robot/right_arm_4_1_collision" class="robot/collision" size="0.033" pos="-0.01 0 0" type="sphere" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+              <geom name="robot/right_arm_4_2_collision" class="robot/collision" size="0.033 0.0535" pos="-0.01 0 -0.0565" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+              <body name="robot/right_arm_5" pos="-0.01 0 -0.122">
+                <inertial pos="0 0.01527 -0.13525" quat="0.996391 0.0848803 0 0" mass="0.43731" diaginertia="0.00222 0.00212977 0.00039023" />
+                <joint name="robot/joint_right_arm_5" pos="0 0 0" axis="0 0 1" limited="true" range="-3.14159 3.14159" armature="0.1" damping="0.08" frictionloss="0.25" />
+                <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_arm_5" />
+                <geom name="robot/right_arm_5_1_collision" class="robot/collision" size="0.03 0.005 0.07" pos="0 0.04 -0.185" type="box" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+                <geom name="robot/right_arm_5_2_collision" class="robot/collision" size="0.033 0.104" pos="0 0 -0.104" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="robot/waist1" pos="0.030004 0 -0.3815">
+        <inertial pos="-0.00588 -1e-05 0.02656" quat="0 0.542107 0 0.84031" mass="2.58277" diaginertia="0.00216932 0.00165 0.00129068" />
+        <joint name="robot/joint_waist1" pos="0 0 0" axis="0 0 -1" limited="true" range="-0.139626 0.139626" armature="0.6" damping="0.5" frictionloss="1.5" />
+        <geom class="robot/visual" material="robot/silver_mat" mesh="robot/waist1" />
+        <body name="robot/waist2" pos="-0.06637 0 0">
+          <inertial pos="-0.02324 0 -0.0128" quat="0.707041 0.707041 -0.00961072 0.00961072" mass="7.47872" diaginertia="0.0922711 0.0907989 0.00385" />
+          <joint name="robot/joint_waist2" pos="0 0 0" axis="1 0 0" limited="true" range="-0.225322 0.225322" armature="0.6" damping="0.5" frictionloss="1.5" />
+          <geom class="robot/visual" material="robot/silver_mat" mesh="robot/waist2" />
+          <geom name="robot/waist2_collision" class="robot/collision" size="0.04 0.19 0.055" pos="-0.055 0 -0.025" type="box" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+          <body name="robot/left_leg_1" pos="0 0.135 -0.02">
+            <inertial pos="0.06008 1e-05 -0.02669" quat="0 0.820654 0 0.571425" mass="2.60468" diaginertia="0.00219988 0.00171 0.00137012" />
+            <joint name="robot/joint_left_leg_1" pos="0 0 0" axis="-1 0 0" limited="true" range="-1.55282 0.319919" armature="0.6" damping="0.5" frictionloss="1.5" />
+            <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_leg_1" />
+            <geom name="robot/left_leg_1_collision" class="robot/collision" size="0.058 0.035" pos="0.065 0 -0.005" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+            <body name="robot/left_leg_2" pos="0.066366 0 -0.13989">
+              <inertial pos="-0.00011 -0.01615 0.00843" quat="0.515107 0.484369 0.529074 0.469182" mass="5.30032" diaginertia="0.0268591 0.0184312 0.0180897" />
+              <joint name="robot/joint_left_leg_2" pos="0 0 0" axis="0 0 1" limited="true" range="-0.768643 1.5708" armature="0.6" damping="0.5" frictionloss="1.5" />
+              <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_leg_2" />
+              <geom name="robot/left_leg_2_collision" class="robot/collision" size="0.075 0.0975" quat="0.707105 0.707108 0 0" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+              <body name="robot/left_leg_3" pos="0 0.029 0">
+                <inertial pos="0.01384 -0.02509 -0.18332" quat="0.841483 0.010512 -0.0170889 0.53991" mass="7.58273" diaginertia="0.0861121 0.0846964 0.0124715" />
+                <joint name="robot/joint_left_leg_3" pos="0 0 0" axis="0 -1 0" limited="true" range="-1.64148 1.28229" armature="1.8" damping="1" frictionloss="2.5" />
+                <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_leg_3" />
+                <geom name="robot/left_leg_3_collision" class="robot/collision" size="0.0675 0.065 0.1275" pos="0.025 -0.01 -0.21" type="box" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+                <body name="robot/left_leg_4" pos="0.034862 -0.001 -0.39848">
+                  <inertial pos="-0.01394 -0.01517 -0.1151" quat="0.720128 0.019483 0.0337157 0.692748" mass="1.77554" diaginertia="0.0214374 0.0212149 0.0010377" />
+                  <joint name="robot/joint_left_leg_4" pos="0 0 0" axis="0 1 0" limited="true" range="-0.0588176 2.14763" armature="1.4" damping="0.8" frictionloss="2.2" />
+                  <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_leg_4" />
+                  <geom name="robot/left_leg_4_collision" class="robot/collision" size="0.0325 0.03 0.11" pos="0 0 -0.1" type="box" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+                  <body name="robot/left_wheel_1" pos="-0.031235 0.014 -0.3486">
+                    <inertial pos="0 -0.00472 0" quat="0.707107 0 0 0.707107" mass="1.5965" diaginertia="0.01097 0.0058 0.0058" />
+                    <joint name="robot/joint_left_wheel_1" pos="0 0 0" axis="0 1 0" armature="0.00674" damping="0.01" frictionloss="0.25" />
+                    <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_wheel_1" />
+                    <geom name="robot/left_wheel_1_collision" class="robot/collision" size="0.107 0.0325" pos="0 -0.01 0" quat="0.707105 0.707108 0 0" type="cylinder" condim="6" priority="3" friction="0.95 0.015 0.002" solimp="0.85 0.99 0.003" material="robot/silver_mat" />
+                  </body>
+                  <body name="robot/left_leg_5" pos="-0.0087011 -0.0451 -0.097111">
+                    <inertial pos="-0.00043 -0.02427 -0.17316" quat="0.996763 -0.0780808 0.00130813 0.0191354" mass="0.57763" diaginertia="0.00454038 0.00428262 0.000446999" />
+                    <joint name="robot/joint_left_leg_5" pos="0 0 0" axis="0 1 0" solreflimit="0.005" solimplimit="0.95 0.99" limited="true" range="-1.31196 0" armature="0.1" damping="0.08" frictionloss="0.25" />
+                    <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_leg_5" />
+                    <geom name="robot/left_leg_5_collision" class="robot/collision" size="0.025 0.0075 0.09" pos="0 -0.007 -0.08" type="box" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+                    <body name="robot/left_wheel_2" pos="0 -0.043 -0.275">
+                      <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="0.55913" diaginertia="0.00144 0.00085 0.00085" />
+                      <joint name="robot/joint_left_wheel_2" pos="0 0 0" axis="0 -1 0" armature="0.0002" damping="0.003" frictionloss="0.03" />
+                      <geom class="robot/visual" material="robot/silver_mat" mesh="robot/left_wheel_2" />
+                      <geom name="robot/left_wheel_2_collision" class="robot/collision" size="0.075 0.0255" quat="0.707105 0.707108 0 0" type="cylinder" condim="6" priority="2" friction="0.05 0.001 0.0005" solref="0.015" solimp="0.9 0.99 0.002" material="robot/silver_mat" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+          <body name="robot/right_leg_1" pos="0 -0.135 -0.02">
+            <inertial pos="0.06008 1e-05 -0.02669" quat="0 0.820654 0 0.571425" mass="2.60468" diaginertia="0.00219988 0.00171 0.00137012" />
+            <joint name="robot/joint_right_leg_1" pos="0 0 0" axis="-1 0 0" limited="true" range="-0.319919 1.55282" armature="0.6" damping="0.5" frictionloss="1.5" />
+            <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_leg_1" />
+            <geom name="robot/right_leg_1_collision" class="robot/collision" size="0.058 0.035" pos="0.065 0 -0.005" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+            <body name="robot/right_leg_2" pos="0.066366 0 -0.13989">
+              <inertial pos="0.00011 0.01615 0.00843" quat="0.484369 0.515107 0.469182 0.529074" mass="5.30032" diaginertia="0.0268591 0.0184312 0.0180897" />
+              <joint name="robot/joint_right_leg_2" pos="0 0 0" axis="0 0 1" limited="true" range="-1.5708 0.768643" armature="0.6" damping="0.5" frictionloss="1.5" />
+              <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_leg_2" />
+              <geom name="robot/right_leg_2_collision" class="robot/collision" size="0.075 0.0975" quat="0.707105 0.707108 0 0" type="cylinder" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+              <body name="robot/right_leg_3" pos="0 -0.029 0">
+                <inertial pos="0.01384 0.02509 -0.18332" quat="0.53991 -0.0170889 0.010512 0.841483" mass="7.58273" diaginertia="0.0861121 0.0846964 0.0124715" />
+                <joint name="robot/joint_right_leg_3" pos="0 0 0" axis="0 1 0" limited="true" range="-1.28229 1.64148" armature="1.8" damping="1" frictionloss="2.5" />
+                <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_leg_3" />
+                <geom name="robot/right_leg_3_collision" class="robot/collision" size="0.0675 0.065 0.1275" pos="0.025 0.01 -0.21" type="box" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+                <body name="robot/right_leg_4" pos="0.034862 0.001 -0.39848">
+                  <inertial pos="-0.01394 0.01517 -0.1151" quat="0.692748 0.0337157 0.019483 0.720128" mass="1.77554" diaginertia="0.0214374 0.0212149 0.0010377" />
+                  <joint name="robot/joint_right_leg_4" pos="0 0 0" axis="0 -1 0" limited="true" range="-2.14763 0.0588176" armature="1.4" damping="0.8" frictionloss="2.2" />
+                  <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_leg_4" />
+                  <geom name="robot/right_leg_4_collision" class="robot/collision" size="0.0325 0.03 0.11" pos="0 0 -0.1" type="box" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+                  <body name="robot/right_wheel_1" pos="-0.031235 -0.014 -0.3486">
+                    <inertial pos="0 0.00472 0" quat="0.707107 0 0 0.707107" mass="1.5965" diaginertia="0.01097 0.0058 0.0058" />
+                    <joint name="robot/joint_right_wheel_1" pos="0 0 0" axis="0 -1 0" armature="0.00674" damping="0.01" frictionloss="0.25" />
+                    <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_wheel_1" />
+                    <geom name="robot/right_wheel_1_collision" class="robot/collision" size="0.107 0.0325" pos="0 0.01 0" quat="0.707105 0.707108 0 0" type="cylinder" condim="6" priority="3" friction="0.95 0.015 0.002" solimp="0.85 0.99 0.003" material="robot/silver_mat" />
+                  </body>
+                  <body name="robot/right_leg_5" pos="-0.0087011 0.0451 -0.097111">
+                    <inertial pos="-0.00043 0.02427 -0.17316" quat="0.996763 0.0780808 0.00130813 -0.0191354" mass="0.57763" diaginertia="0.00454038 0.00428262 0.000446999" />
+                    <joint name="robot/joint_right_leg_5" pos="0 0 0" axis="0 -1 0" solreflimit="0.005" solimplimit="0.95 0.99" limited="true" range="0 1.31196" armature="0.1" damping="0.08" frictionloss="0.25" />
+                    <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_leg_5" />
+                    <geom name="robot/right_leg_5_collision" class="robot/collision" size="0.025 0.0075 0.09" pos="0 0.007 -0.08" type="box" priority="1" friction="0.6 0.01" material="robot/silver_mat" />
+                    <body name="robot/right_wheel_2" pos="0 0.043 -0.275">
+                      <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="0.55913" diaginertia="0.00144 0.00085 0.00085" />
+                      <joint name="robot/joint_right_wheel_2" pos="0 0 0" axis="0 1 0" armature="0.0002" damping="0.003" frictionloss="0.03" />
+                      <geom class="robot/visual" material="robot/silver_mat" mesh="robot/right_wheel_2" />
+                      <geom name="robot/right_wheel_2_collision" class="robot/collision" size="0.075 0.0255" quat="0.707105 0.707108 0 0" type="cylinder" condim="6" priority="2" friction="0.05 0.001 0.0005" solref="0.015" solimp="0.9 0.99 0.002" material="robot/silver_mat" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="robot/body" body2="robot/waist2" />
+    <exclude body1="robot/left_leg_4" body2="robot/left_wheel_1" />
+    <exclude body1="robot/left_leg_4" body2="robot/left_leg_5" />
+    <exclude body1="robot/left_leg_5" body2="robot/left_wheel_2" />
+    <exclude body1="robot/right_leg_4" body2="robot/right_wheel_1" />
+    <exclude body1="robot/right_leg_4" body2="robot/right_leg_5" />
+    <exclude body1="robot/right_leg_5" body2="robot/right_wheel_2" />
+  </contact>
+  <actuator>
+    <general name="robot/joint_head" joint="robot/joint_head" ctrllimited="false" ctrlrange="-2.0208 2.0208" forcelimited="true" forcerange="-18 18" biastype="affine" gainprm="40" biasprm="0 -40 -2.5" />
+    <general name="robot/joint_waist1" joint="robot/joint_waist1" ctrllimited="false" ctrlrange="-0.804626 0.804626" forcelimited="true" forcerange="-133 133" biastype="affine" gainprm="200" biasprm="0 -200 -12" />
+    <general name="robot/joint_waist2" joint="robot/joint_waist2" ctrllimited="false" ctrlrange="-0.890322 0.890322" forcelimited="true" forcerange="-133 133" biastype="affine" gainprm="200" biasprm="0 -200 -12" />
+    <general name="robot/joint_left_arm_1" joint="robot/joint_left_arm_1" ctrllimited="false" ctrlrange="-4.02826 4.02826" forcelimited="true" forcerange="-133 133" biastype="affine" gainprm="150" biasprm="0 -150 -8" />
+    <general name="robot/joint_left_arm_2" joint="robot/joint_left_arm_2" ctrllimited="false" ctrlrange="-1.62704 3.17078" forcelimited="true" forcerange="-133 133" biastype="affine" gainprm="150" biasprm="0 -150 -8" />
+    <general name="robot/joint_right_arm_1" joint="robot/joint_right_arm_1" ctrllimited="false" ctrlrange="-4.02826 4.02826" forcelimited="true" forcerange="-133 133" biastype="affine" gainprm="150" biasprm="0 -150 -8" />
+    <general name="robot/joint_right_arm_2" joint="robot/joint_right_arm_2" ctrllimited="false" ctrlrange="-3.17078 1.62704" forcelimited="true" forcerange="-133 133" biastype="affine" gainprm="150" biasprm="0 -150 -8" />
+    <general name="robot/joint_left_arm_3" joint="robot/joint_left_arm_3" ctrllimited="false" ctrlrange="-3.63159 3.63159" forcelimited="true" forcerange="-49 49" biastype="affine" gainprm="100" biasprm="0 -100 -5" />
+    <general name="robot/joint_right_arm_3" joint="robot/joint_right_arm_3" ctrllimited="false" ctrlrange="-3.63159 3.63159" forcelimited="true" forcerange="-49 49" biastype="affine" gainprm="100" biasprm="0 -100 -5" />
+    <general name="robot/joint_left_arm_4" joint="robot/joint_left_arm_4" ctrllimited="false" ctrlrange="-1.31092 3.08767" forcelimited="true" forcerange="-61 61" biastype="affine" gainprm="100" biasprm="0 -100 -5" />
+    <general name="robot/joint_right_arm_4" joint="robot/joint_right_arm_4" ctrllimited="false" ctrlrange="-1.31092 3.08767" forcelimited="true" forcerange="-61 61" biastype="affine" gainprm="100" biasprm="0 -100 -5" />
+    <general name="robot/joint_left_arm_5" joint="robot/joint_left_arm_5" ctrllimited="false" ctrlrange="-3.47909 3.47909" forcelimited="true" forcerange="-13.5 13.5" biastype="affine" gainprm="40" biasprm="0 -40 -2.5" />
+    <general name="robot/joint_right_arm_5" joint="robot/joint_right_arm_5" ctrllimited="false" ctrlrange="-3.47909 3.47909" forcelimited="true" forcerange="-13.5 13.5" biastype="affine" gainprm="40" biasprm="0 -40 -2.5" />
+    <general name="robot/joint_left_leg_1" joint="robot/joint_left_leg_1" ctrllimited="false" ctrlrange="-1.99615 0.763252" forcelimited="true" forcerange="-133 133" biastype="affine" gainprm="300" biasprm="0 -300 -20" />
+    <general name="robot/joint_left_leg_2" joint="robot/joint_left_leg_2" ctrllimited="false" ctrlrange="-1.21198 2.01413" forcelimited="true" forcerange="-133 133" biastype="affine" gainprm="300" biasprm="0 -300 -20" />
+    <general name="robot/joint_right_leg_1" joint="robot/joint_right_leg_1" ctrllimited="false" ctrlrange="-0.763252 1.99615" forcelimited="true" forcerange="-133 133" biastype="affine" gainprm="300" biasprm="0 -300 -20" />
+    <general name="robot/joint_right_leg_2" joint="robot/joint_right_leg_2" ctrllimited="false" ctrlrange="-2.01413 1.21198" forcelimited="true" forcerange="-133 133" biastype="affine" gainprm="300" biasprm="0 -300 -20" />
+    <general name="robot/joint_left_leg_3" joint="robot/joint_left_leg_3" ctrllimited="false" ctrlrange="-1.97523 1.61604" forcelimited="true" forcerange="-267 267" biastype="affine" gainprm="800" biasprm="0 -800 -50" />
+    <general name="robot/joint_right_leg_3" joint="robot/joint_right_leg_3" ctrllimited="false" ctrlrange="-1.61604 1.97523" forcelimited="true" forcerange="-267 267" biastype="affine" gainprm="800" biasprm="0 -800 -50" />
+    <general name="robot/joint_left_leg_4" joint="robot/joint_left_leg_4" ctrllimited="false" ctrlrange="-0.392568 2.48138" forcelimited="true" forcerange="-267 267" biastype="affine" gainprm="800" biasprm="0 -800 -50" />
+    <general name="robot/joint_right_leg_4" joint="robot/joint_right_leg_4" ctrllimited="false" ctrlrange="-2.48138 0.392568" forcelimited="true" forcerange="-267 267" biastype="affine" gainprm="800" biasprm="0 -800 -50" />
+    <general name="robot/joint_left_leg_5" joint="robot/joint_left_leg_5" ctrllimited="false" ctrlrange="-1.53696 0.225" forcelimited="true" forcerange="-13.5 13.5" biastype="affine" gainprm="60" biasprm="0 -60 -3" />
+    <general name="robot/joint_right_leg_5" joint="robot/joint_right_leg_5" ctrllimited="false" ctrlrange="-0.225 1.53696" forcelimited="true" forcerange="-13.5 13.5" biastype="affine" gainprm="60" biasprm="0 -60 -3" />
+    <general name="robot/joint_left_wheel_1" joint="robot/joint_left_wheel_1" ctrllimited="false" forcelimited="true" forcerange="-18 18" biastype="affine" gainprm="1.8" biasprm="0 0 -1.8" />
+    <general name="robot/joint_right_wheel_1" joint="robot/joint_right_wheel_1" ctrllimited="false" forcelimited="true" forcerange="-18 18" biastype="affine" gainprm="1.8" biasprm="0 0 -1.8" />
+  </actuator>
+  <sensor>
+    <framequat objtype="site" objname="robot/imu" name="robot/quat_sensor" />
+    <gyro site="robot/imu" name="robot/gyro_sensor" />
+    <accelerometer site="robot/imu" name="robot/accel_sensor" />
+    <framequat objtype="site" objname="robot/imu" name="robot/imu_quat" />
+    <gyro site="robot/imu" name="robot/imu_gyro" />
+    <contact body1="robot/left_wheel_1" body2="terrain" reduce="netforce" name="wheel_contacts_left_wheel_1_found" />
+    <contact body1="robot/left_wheel_1" body2="terrain" data="force" reduce="netforce" name="wheel_contacts_left_wheel_1_force" />
+    <contact body1="robot/left_wheel_2" body2="terrain" reduce="netforce" name="wheel_contacts_left_wheel_2_found" />
+    <contact body1="robot/left_wheel_2" body2="terrain" data="force" reduce="netforce" name="wheel_contacts_left_wheel_2_force" />
+    <contact body1="robot/right_wheel_1" body2="terrain" reduce="netforce" name="wheel_contacts_right_wheel_1_found" />
+    <contact body1="robot/right_wheel_1" body2="terrain" data="force" reduce="netforce" name="wheel_contacts_right_wheel_1_force" />
+    <contact body1="robot/right_wheel_2" body2="terrain" reduce="netforce" name="wheel_contacts_right_wheel_2_found" />
+    <contact body1="robot/right_wheel_2" body2="terrain" data="force" reduce="netforce" name="wheel_contacts_right_wheel_2_force" />
+    <contact body1="robot/body" body2="terrain" name="illegal_contacts_body_found" />
+    <contact body1="robot/head" body2="terrain" name="illegal_contacts_head_found" />
+    <contact body1="robot/left_arm_2" body2="terrain" name="illegal_contacts_left_arm_2_found" />
+    <contact body1="robot/left_arm_3" body2="terrain" name="illegal_contacts_left_arm_3_found" />
+    <contact body1="robot/left_arm_4" body2="terrain" name="illegal_contacts_left_arm_4_found" />
+    <contact body1="robot/left_arm_5" body2="terrain" name="illegal_contacts_left_arm_5_found" />
+    <contact body1="robot/right_arm_2" body2="terrain" name="illegal_contacts_right_arm_2_found" />
+    <contact body1="robot/right_arm_3" body2="terrain" name="illegal_contacts_right_arm_3_found" />
+    <contact body1="robot/right_arm_4" body2="terrain" name="illegal_contacts_right_arm_4_found" />
+    <contact body1="robot/right_arm_5" body2="terrain" name="illegal_contacts_right_arm_5_found" />
+    <contact body1="robot/waist2" body2="terrain" name="illegal_contacts_waist2_found" />
+    <contact body1="robot/left_leg_1" body2="terrain" name="illegal_contacts_left_leg_1_found" />
+    <contact body1="robot/left_leg_2" body2="terrain" name="illegal_contacts_left_leg_2_found" />
+    <contact body1="robot/left_leg_3" body2="terrain" name="illegal_contacts_left_leg_3_found" />
+    <contact body1="robot/left_leg_4" body2="terrain" name="illegal_contacts_left_leg_4_found" />
+    <contact body1="robot/left_leg_5" body2="terrain" name="illegal_contacts_left_leg_5_found" />
+    <contact body1="robot/right_leg_1" body2="terrain" name="illegal_contacts_right_leg_1_found" />
+    <contact body1="robot/right_leg_2" body2="terrain" name="illegal_contacts_right_leg_2_found" />
+    <contact body1="robot/right_leg_3" body2="terrain" name="illegal_contacts_right_leg_3_found" />
+    <contact body1="robot/right_leg_4" body2="terrain" name="illegal_contacts_right_leg_4_found" />
+    <contact body1="robot/right_leg_5" body2="terrain" name="illegal_contacts_right_leg_5_found" />
+  </sensor>
+  <keyframe>
+    <key name="init_state" qpos="0 0 1.298 1 0 0 0 0 0 0.139626 0 0.436332 0 0 -0.139626 0 0.436332 0 0 0 0 0 0.139626 0.785398 0 -1.3119 0 0 0 -0.139626 -0.785398 0 1.3119 0" ctrl="0 0 0 0 0.139626 0 -0.139626 0 0 0.436332 0.436332 0 0 0 0 0 0 0.139626 -0.139626 0.785398 -0.785398 -1.3119 1.3119 0 0" />
+  </keyframe>
+</mujoco>

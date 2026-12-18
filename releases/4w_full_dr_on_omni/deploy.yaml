@@ -1,0 +1,313 @@
+schema_version: 1
+git_commit: 20dedc4
+task: Mjlab-Gensong-Sim2Real-4W
+phase: 4w
+source_checkpoint: /home/robot-zhao/work/gensong_mjlab/logs/rsl_rl/gensong_sim2real_4w/2026-12-09_08-52-25_4w_full_dr/model_2499.pt
+compiled_scene_xml: compiled_scene.xml
+onnx_model: policy.onnx
+onnx_parity_max_abs_err: 4.76837158203125e-07
+physics_dt: 0.002
+decimation: 10
+control_dt: 0.02
+control_hz: 50.0
+wheel_mode: velocity
+wheel_vel_clip: 15.0
+entity_prefix: robot/
+obs_dim: 648
+single_obs_dim: 81
+history_length: 8
+history_order: term_major_oldest_to_newest
+obs_terms:
+- name: base_ang_vel
+  dim: 3
+  scale: 0.25
+  sensor: robot/imu_gyro
+- name: projected_gravity
+  dim: 3
+  scale: 1.0
+  sensor: robot/imu_quat
+- name: commands
+  dim: 5
+  scale: 1.0
+  layout:
+  - vx
+  - wz
+  - h_base
+  - mode
+  - flag
+- name: joint_pos_rel
+  dim: 22
+  scale: 1.0
+- name: joint_vel
+  dim: 24
+  scale: 0.05
+- name: last_action
+  dim: 24
+  scale: 1.0
+  upper_pad_dim: 12
+joint_names_24:
+- joint_left_arm_1
+- joint_left_arm_2
+- joint_left_arm_3
+- joint_left_arm_4
+- joint_left_arm_5
+- joint_right_arm_1
+- joint_right_arm_2
+- joint_right_arm_3
+- joint_right_arm_4
+- joint_right_arm_5
+- joint_waist1
+- joint_waist2
+- joint_left_leg_1
+- joint_left_leg_2
+- joint_left_leg_3
+- joint_left_leg_4
+- joint_left_leg_5
+- joint_right_leg_1
+- joint_right_leg_2
+- joint_right_leg_3
+- joint_right_leg_4
+- joint_right_leg_5
+- joint_left_wheel_1
+- joint_right_wheel_1
+pos_obs_joints_22:
+- joint_left_arm_1
+- joint_left_arm_2
+- joint_left_arm_3
+- joint_left_arm_4
+- joint_left_arm_5
+- joint_right_arm_1
+- joint_right_arm_2
+- joint_right_arm_3
+- joint_right_arm_4
+- joint_right_arm_5
+- joint_waist1
+- joint_waist2
+- joint_left_leg_1
+- joint_left_leg_2
+- joint_left_leg_3
+- joint_left_leg_4
+- joint_left_leg_5
+- joint_right_leg_1
+- joint_right_leg_2
+- joint_right_leg_3
+- joint_right_leg_4
+- joint_right_leg_5
+locked_upper_joints_12:
+- joint_left_arm_1
+- joint_left_arm_2
+- joint_left_arm_3
+- joint_left_arm_4
+- joint_left_arm_5
+- joint_right_arm_1
+- joint_right_arm_2
+- joint_right_arm_3
+- joint_right_arm_4
+- joint_right_arm_5
+- joint_waist1
+- joint_waist2
+active_action_joints_12:
+- joint_left_leg_1
+- joint_left_leg_2
+- joint_left_leg_3
+- joint_left_leg_4
+- joint_left_leg_5
+- joint_right_leg_1
+- joint_right_leg_2
+- joint_right_leg_3
+- joint_right_leg_4
+- joint_right_leg_5
+- joint_left_wheel_1
+- joint_right_wheel_1
+leg_action_joints_10:
+- joint_left_leg_1
+- joint_left_leg_2
+- joint_left_leg_3
+- joint_left_leg_4
+- joint_left_leg_5
+- joint_right_leg_1
+- joint_right_leg_2
+- joint_right_leg_3
+- joint_right_leg_4
+- joint_right_leg_5
+wheel_action_joints_2:
+- joint_left_wheel_1
+- joint_right_wheel_1
+action_dim: 12
+action_clip: 10.0
+action_scales_12:
+- 0.12
+- 0.12
+- 0.25
+- 0.3
+- 0.1
+- 0.12
+- 0.12
+- 0.25
+- 0.3
+- 0.1
+- 6.0
+- 6.0
+default_q:
+  joint_left_arm_1: 0.0
+  joint_left_arm_2: 0.13962634015954636
+  joint_left_arm_3: 0.0
+  joint_left_arm_4: 0.4363323129985824
+  joint_left_arm_5: 0.0
+  joint_right_arm_1: 0.0
+  joint_right_arm_2: -0.13962634015954636
+  joint_right_arm_3: 0.0
+  joint_right_arm_4: 0.4363323129985824
+  joint_right_arm_5: 0.0
+  joint_waist1: 0.0
+  joint_waist2: 0.0
+  joint_left_leg_1: 0.0
+  joint_left_leg_2: 0.0
+  joint_left_leg_3: 0.4363323129985824
+  joint_left_leg_4: 1.0821041362364843
+  joint_left_leg_5: -1.3089969389957472
+  joint_right_leg_1: 0.0
+  joint_right_leg_2: 0.0
+  joint_right_leg_3: -0.4363323129985824
+  joint_right_leg_4: -1.0821041362364843
+  joint_right_leg_5: 1.3089969389957472
+  joint_left_wheel_1: 0.0
+  joint_right_wheel_1: 0.0
+default_head_q: 0.0
+kp:
+  joint_left_arm_1: 150.0
+  joint_left_arm_2: 150.0
+  joint_left_arm_3: 100.0
+  joint_left_arm_4: 100.0
+  joint_left_arm_5: 40.0
+  joint_right_arm_1: 150.0
+  joint_right_arm_2: 150.0
+  joint_right_arm_3: 100.0
+  joint_right_arm_4: 100.0
+  joint_right_arm_5: 40.0
+  joint_waist1: 200.0
+  joint_waist2: 200.0
+  joint_left_leg_1: 200.0
+  joint_left_leg_2: 200.0
+  joint_left_leg_3: 350.0
+  joint_left_leg_4: 350.0
+  joint_left_leg_5: 60.0
+  joint_right_leg_1: 200.0
+  joint_right_leg_2: 200.0
+  joint_right_leg_3: 350.0
+  joint_right_leg_4: 350.0
+  joint_right_leg_5: 60.0
+  joint_left_wheel_1: 0.0
+  joint_right_wheel_1: 0.0
+kd:
+  joint_left_arm_1: 8.0
+  joint_left_arm_2: 8.0
+  joint_left_arm_3: 5.0
+  joint_left_arm_4: 5.0
+  joint_left_arm_5: 2.5
+  joint_right_arm_1: 8.0
+  joint_right_arm_2: 8.0
+  joint_right_arm_3: 5.0
+  joint_right_arm_4: 5.0
+  joint_right_arm_5: 2.5
+  joint_waist1: 12.0
+  joint_waist2: 12.0
+  joint_left_leg_1: 12.0
+  joint_left_leg_2: 12.0
+  joint_left_leg_3: 20.0
+  joint_left_leg_4: 20.0
+  joint_left_leg_5: 3.0
+  joint_right_leg_1: 12.0
+  joint_right_leg_2: 12.0
+  joint_right_leg_3: 20.0
+  joint_right_leg_4: 20.0
+  joint_right_leg_5: 3.0
+  joint_left_wheel_1: 1.8
+  joint_right_wheel_1: 1.8
+effort_limit:
+  joint_left_arm_1: 133.0
+  joint_left_arm_2: 133.0
+  joint_left_arm_3: 49.0
+  joint_left_arm_4: 61.0
+  joint_left_arm_5: 13.5
+  joint_right_arm_1: 133.0
+  joint_right_arm_2: 133.0
+  joint_right_arm_3: 49.0
+  joint_right_arm_4: 61.0
+  joint_right_arm_5: 13.5
+  joint_waist1: 133.0
+  joint_waist2: 133.0
+  joint_left_leg_1: 133.0
+  joint_left_leg_2: 133.0
+  joint_left_leg_3: 267.0
+  joint_left_leg_4: 267.0
+  joint_left_leg_5: 13.5
+  joint_right_leg_1: 133.0
+  joint_right_leg_2: 133.0
+  joint_right_leg_3: 267.0
+  joint_right_leg_4: 267.0
+  joint_right_leg_5: 13.5
+  joint_left_wheel_1: 18.0
+  joint_right_wheel_1: 18.0
+vel_limit:
+  joint_left_arm_1: 3.77
+  joint_left_arm_2: 3.77
+  joint_left_arm_3: 4.29
+  joint_left_arm_4: 4.19
+  joint_left_arm_5: 6.39
+  joint_right_arm_1: 3.77
+  joint_right_arm_2: 3.77
+  joint_right_arm_3: 4.29
+  joint_right_arm_4: 4.19
+  joint_right_arm_5: 6.39
+  joint_waist1: 3.77
+  joint_waist2: 3.77
+  joint_left_leg_1: 3.77
+  joint_left_leg_2: 3.77
+  joint_left_leg_3: 2.51
+  joint_left_leg_4: 3.04
+  joint_left_leg_5: 6.39
+  joint_right_leg_1: 3.77
+  joint_right_leg_2: 3.77
+  joint_right_leg_3: 2.51
+  joint_right_leg_4: 3.04
+  joint_right_leg_5: 6.39
+  joint_left_wheel_1: 45.0
+  joint_right_wheel_1: 45.0
+ecconfig_expected_orien:
+  joint_left_arm_1: -1
+  joint_left_arm_2: 1
+  joint_left_arm_3: 1
+  joint_left_arm_4: 1
+  joint_left_arm_5: -1
+  joint_right_arm_1: -1
+  joint_right_arm_2: 1
+  joint_right_arm_3: 1
+  joint_right_arm_4: 1
+  joint_right_arm_5: -1
+  joint_waist1: 1
+  joint_waist2: -1
+  joint_left_leg_1: -1
+  joint_left_leg_2: -1
+  joint_left_leg_3: -1
+  joint_left_leg_4: 1
+  joint_left_leg_5: -1
+  joint_right_leg_1: -1
+  joint_right_leg_2: -1
+  joint_right_leg_3: -1
+  joint_right_leg_4: 1
+  joint_right_leg_5: -1
+  joint_left_wheel_1: -1
+  joint_right_wheel_1: -1
+nominal_height: 1.258
+mode_value: 0.0
+init_base_pos:
+- 0.0
+- 0.0
+- 1.258
+safety_limits:
+  leg5_gate_torque_nm: 11.5
+  wheel1_torque_nm: 18.0
+  tilt_soft_stop_deg: 18.0
+  ramp_in_s: 1.0
+  soft_stop_s: 1.0

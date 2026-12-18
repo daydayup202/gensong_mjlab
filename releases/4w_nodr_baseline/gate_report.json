@@ -1,0 +1,78 @@
+{
+  "release_dir": "releases/4w_nodr_baseline",
+  "gates": {
+    "M1_contract_onnx": {
+      "input_shape": [
+        "s79",
+        648
+      ],
+      "output_shape": [
+        "s79",
+        12
+      ],
+      "finite": true,
+      "output_std": 13.060527,
+      "pass": true
+    },
+    "M2_joint_order_sign": {
+      "issues": [],
+      "pass": true
+    },
+    "M3_gain_limit_parity": {
+      "mismatches": [],
+      "pass": true
+    },
+    "M4_limits_and_redlines": {
+      "episodes": 10,
+      "survival_rate": 1.0,
+      "max_leg5_tau_nm": 6.727,
+      "leg5_gate_nm": 11.5,
+      "max_wheel1_tau_nm": 18.0,
+      "pass": true
+    },
+    "M5_delay_sweep": {
+      "target_delay_ms": 50.0,
+      "sweep": {
+        "0ms": {
+          "survival_rate": 1.0,
+          "vx_mae": 0.0168
+        },
+        "10ms": {
+          "survival_rate": 1.0,
+          "vx_mae": 0.0179
+        },
+        "20ms": {
+          "survival_rate": 1.0,
+          "vx_mae": 0.0179
+        },
+        "30ms": {
+          "survival_rate": 1.0,
+          "vx_mae": 0.023
+        },
+        "40ms": {
+          "survival_rate": 1.0,
+          "vx_mae": 0.0686
+        },
+        "50ms": {
+          "survival_rate": 1.0,
+          "vx_mae": 0.0969
+        }
+      },
+      "pass": true
+    },
+    "M6_ramp_in_soft_stop": {
+      "survived": true,
+      "active_survived": true,
+      "max_tilt_deg": 97.408,
+      "active_max_tilt_deg": 8.177,
+      "soft_stop_max_ang_vel_rads": 4.36,
+      "max_leg5_tau_nm": 4.027,
+      "max_wheel1_tau_nm": 7.742,
+      "max_target_overshoot_rad": 0.02244,
+      "vx_mae": 0.137,
+      "ort_p99_ms": 0.0621,
+      "pass": true
+    }
+  },
+  "all_passed": true
+}
