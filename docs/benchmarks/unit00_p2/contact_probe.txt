@@ -1,0 +1,2 @@
+state peak 19-axis difference with contacts disabled 4.280246099497287e-07
+vel peak 19-axis difference with contacts disabled 4.468228393393267e-05

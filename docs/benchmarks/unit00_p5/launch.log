@@ -1,0 +1,1359 @@
+[INFO] [launch]: All log files can be found below /tmp/.ros/log/2026-12-18-14-45-09-473587-e7b483bc10b5-37
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [mobile_manipulator_sqp_mpc_node-1]: process started with pid [52]
+[INFO] [mobile_manipulator_target-2]: process started with pid [54]
+[INFO] [sim-3]: process started with pid [56]
+[mobile_manipulator_target-2] [INFO] [1797605109.570968118] [mobile_manipulator_target]: The TargetTrajectories is publishing on mobile_manipulator_mpc_target topic.
+[mobile_manipulator_sqp_mpc_node-1] Loading task file: /ws/gensong_asseets/robots/unit00/task.info
+[mobile_manipulator_sqp_mpc_node-1] Loading library folder: /tmp/libs/mpc
+[mobile_manipulator_sqp_mpc_node-1] Loading urdf file: /tmp/body.urdf
+[mobile_manipulator_sqp_mpc_node-1] [HumanoidWheelInterface] Loading task file: "/ws/gensong_asseets/robots/unit00/task.info"
+[mobile_manipulator_sqp_mpc_node-1] [HumanoidWheelInterface] Loading Pinocchio model from: "/tmp/body.urdf"
+[mobile_manipulator_sqp_mpc_node-1] [HumanoidWheelInterface] Generated library path: "/tmp/libs/mpc"
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### Model Information:
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### model_information.manipulatorModelType: 1
+[mobile_manipulator_sqp_mpc_node-1]  #### model_information.removeJoints: "left_wheel_drive_joint" "right_wheel_drive_joint" 
+[mobile_manipulator_sqp_mpc_node-1]  #### model_information.baseFrame: "base_link"
+[mobile_manipulator_sqp_mpc_node-1]  #### model_information.torsoFrame: "waist_link"
+[mobile_manipulator_sqp_mpc_node-1]  #### model_information.eeFrames: 
+[mobile_manipulator_sqp_mpc_node-1] "left_tool_flange" "right_tool_flange"  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] model.nv = 22
+[mobile_manipulator_sqp_mpc_node-1] model.nq = 22
+[mobile_manipulator_sqp_mpc_node-1] model.njoints = 21
+[mobile_manipulator_sqp_mpc_node-1] model.nbodies = 21
+[mobile_manipulator_sqp_mpc_node-1] model.nframes = 59
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1] Joints:
+[mobile_manipulator_sqp_mpc_node-1]             universe:   ID = 0
+[mobile_manipulator_sqp_mpc_node-1]           root_joint:   ID = 1
+[mobile_manipulator_sqp_mpc_node-1]          ankle_joint:   ID = 2
+[mobile_manipulator_sqp_mpc_node-1]           knee_joint:   ID = 3
+[mobile_manipulator_sqp_mpc_node-1]      hip_pitch_joint:   ID = 4
+[mobile_manipulator_sqp_mpc_node-1]       hip_roll_joint:   ID = 5
+[mobile_manipulator_sqp_mpc_node-1]          waist_joint:   ID = 6
+[mobile_manipulator_sqp_mpc_node-1] left_shoulder_pitch_joint:   ID = 7
+[mobile_manipulator_sqp_mpc_node-1] left_shoulder_roll_joint:   ID = 8
+[mobile_manipulator_sqp_mpc_node-1] left_shoulder_yaw_joint:   ID = 9
+[mobile_manipulator_sqp_mpc_node-1]     left_elbow_joint:   ID = 10
+[mobile_manipulator_sqp_mpc_node-1] left_wrist_roll_joint:   ID = 11
+[mobile_manipulator_sqp_mpc_node-1] left_wrist_yaw_joint:   ID = 12
+[mobile_manipulator_sqp_mpc_node-1] left_wrist_pitch_joint:   ID = 13
+[mobile_manipulator_sqp_mpc_node-1] right_shoulder_pitch_joint:   ID = 14
+[mobile_manipulator_sqp_mpc_node-1] right_shoulder_roll_joint:   ID = 15
+[mobile_manipulator_sqp_mpc_node-1] right_shoulder_yaw_joint:   ID = 16
+[mobile_manipulator_sqp_mpc_node-1]    right_elbow_joint:   ID = 17
+[mobile_manipulator_sqp_mpc_node-1] right_wrist_roll_joint:   ID = 18
+[mobile_manipulator_sqp_mpc_node-1] right_wrist_yaw_joint:   ID = 19
+[mobile_manipulator_sqp_mpc_node-1] right_wrist_pitch_joint:   ID = 20
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1] Frames:
+[mobile_manipulator_sqp_mpc_node-1]             universe:   ID = 0, parentJoint = 0, type = "FIXED_JOINT "
+[mobile_manipulator_sqp_mpc_node-1]           root_joint:   ID = 1, parentJoint = 1, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1]            base_link:   ID = 2, parentJoint = 1, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1]          ankle_joint:   ID = 3, parentJoint = 2, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1]           ankle_link:   ID = 4, parentJoint = 2, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1]           knee_joint:   ID = 5, parentJoint = 3, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1]            knee_link:   ID = 6, parentJoint = 3, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1]      hip_pitch_joint:   ID = 7, parentJoint = 4, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1]       hip_pitch_link:   ID = 8, parentJoint = 4, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1]       hip_roll_joint:   ID = 9, parentJoint = 5, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1]        hip_roll_link:   ID = 10, parentJoint = 5, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1]          waist_joint:   ID = 11, parentJoint = 6, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1]           waist_link:   ID = 12, parentJoint = 6, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1]    camera_head_joint:   ID = 13, parentJoint = 6, type = "FIXED_JOINT "
+[mobile_manipulator_sqp_mpc_node-1]     camera_head_link:   ID = 14, parentJoint = 6, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] left_shoulder_pitch_joint:   ID = 15, parentJoint = 7, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] left_shoulder_pitch_link:   ID = 16, parentJoint = 7, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] left_shoulder_roll_joint:   ID = 17, parentJoint = 8, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] left_shoulder_roll_link:   ID = 18, parentJoint = 8, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] left_shoulder_yaw_joint:   ID = 19, parentJoint = 9, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] left_shoulder_yaw_link:   ID = 20, parentJoint = 9, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1]     left_elbow_joint:   ID = 21, parentJoint = 10, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1]      left_elbow_link:   ID = 22, parentJoint = 10, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] left_wrist_roll_joint:   ID = 23, parentJoint = 11, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] left_wrist_roll_link:   ID = 24, parentJoint = 11, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] left_wrist_yaw_joint:   ID = 25, parentJoint = 12, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1]  left_wrist_yaw_link:   ID = 26, parentJoint = 12, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] left_wrist_pitch_joint:   ID = 27, parentJoint = 13, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] left_wrist_pitch_link:   ID = 28, parentJoint = 13, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] camera_wrist_left_joint:   ID = 29, parentJoint = 13, type = "FIXED_JOINT "
+[mobile_manipulator_sqp_mpc_node-1] camera_wrist_left_link:   ID = 30, parentJoint = 13, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] left_tool_flange_fixed:   ID = 31, parentJoint = 13, type = "FIXED_JOINT "
+[mobile_manipulator_sqp_mpc_node-1]     left_tool_flange:   ID = 32, parentJoint = 13, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] right_shoulder_pitch_joint:   ID = 33, parentJoint = 14, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] right_shoulder_pitch_link:   ID = 34, parentJoint = 14, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] right_shoulder_roll_joint:   ID = 35, parentJoint = 15, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] right_shoulder_roll_link:   ID = 36, parentJoint = 15, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] right_shoulder_yaw_joint:   ID = 37, parentJoint = 16, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] right_shoulder_yaw_link:   ID = 38, parentJoint = 16, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1]    right_elbow_joint:   ID = 39, parentJoint = 17, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1]     right_elbow_link:   ID = 40, parentJoint = 17, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] right_wrist_roll_joint:   ID = 41, parentJoint = 18, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] right_wrist_roll_link:   ID = 42, parentJoint = 18, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] right_wrist_yaw_joint:   ID = 43, parentJoint = 19, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] right_wrist_yaw_link:   ID = 44, parentJoint = 19, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] right_wrist_pitch_joint:   ID = 45, parentJoint = 20, type = "JOINT "
+[mobile_manipulator_sqp_mpc_node-1] right_wrist_pitch_link:   ID = 46, parentJoint = 20, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] camera_wrist_right_joint:   ID = 47, parentJoint = 20, type = "FIXED_JOINT "
+[mobile_manipulator_sqp_mpc_node-1] camera_wrist_right_link:   ID = 48, parentJoint = 20, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] right_tool_flange_fixed:   ID = 49, parentJoint = 20, type = "FIXED_JOINT "
+[mobile_manipulator_sqp_mpc_node-1]    right_tool_flange:   ID = 50, parentJoint = 20, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] left_wheel_drive_joint:   ID = 51, parentJoint = 1, type = "FIXED_JOINT "
+[mobile_manipulator_sqp_mpc_node-1] wheel_drive_left_link:   ID = 52, parentJoint = 1, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] left_wheel_driven_joint:   ID = 53, parentJoint = 1, type = "FIXED_JOINT "
+[mobile_manipulator_sqp_mpc_node-1] wheel_driven_left_link:   ID = 54, parentJoint = 1, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] right_wheel_drive_joint:   ID = 55, parentJoint = 1, type = "FIXED_JOINT "
+[mobile_manipulator_sqp_mpc_node-1] wheel_drive_right_link:   ID = 56, parentJoint = 1, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] right_wheel_driven_joint:   ID = 57, parentJoint = 1, type = "FIXED_JOINT "
+[mobile_manipulator_sqp_mpc_node-1] wheel_driven_right_link:   ID = 58, parentJoint = 1, type = "BODY "
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### Model Settings:
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'usePreComputation'......................................................1
+[mobile_manipulator_sqp_mpc_node-1]  #### 'recompileLibraries'.....................................................1
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605109.598178869] [humanoid_wheel_interface_init]: Set '/robot_init_state_param' parameter success !!!
+[mobile_manipulator_sqp_mpc_node-1] [HumanoidWheelInterface] robot_init_state_param: 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[mobile_manipulator_sqp_mpc_node-1] Initial State:   0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### DDP Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'algorithm'............................................................SLQ
+[mobile_manipulator_sqp_mpc_node-1]  #### 'nThreads'...............................................................9
+[mobile_manipulator_sqp_mpc_node-1]  #### 'threadPriority'.........................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'maxNumIterations'......................................................50
+[mobile_manipulator_sqp_mpc_node-1]  #### 'minRelCost'...........................................................0.1
+[mobile_manipulator_sqp_mpc_node-1]  #### 'constraintTolerance'................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'displayInfo'............................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'displayShortSummary'....................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'checkNumericalStability'................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'debugPrintRollout'......................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'AbsTolODE'..........................................................1e-05
+[mobile_manipulator_sqp_mpc_node-1]  #### 'RelTolODE'..........................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'maxNumStepsPerSecond'..............................................100000
+[mobile_manipulator_sqp_mpc_node-1]  #### 'timeStep'...........................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'backwardPassIntegratorType'.........................................ODE45
+[mobile_manipulator_sqp_mpc_node-1]  #### 'constraintPenaltyInitialValue'.........................................20
+[mobile_manipulator_sqp_mpc_node-1]  #### 'constraintPenaltyIncreaseRate'..........................................2
+[mobile_manipulator_sqp_mpc_node-1]  #### 'preComputeRiccatiTerms'.................................................1
+[mobile_manipulator_sqp_mpc_node-1]  #### 'useFeedbackPolicy'......................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'riskSensitiveCoeff'.....................................................0 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'strategy'.....................................................LINE_SEARCH
+[mobile_manipulator_sqp_mpc_node-1]  #### LINE_SEARCH Settings: {
+[mobile_manipulator_sqp_mpc_node-1]  #### 'minStepLength'.......................................................0.01
+[mobile_manipulator_sqp_mpc_node-1]  #### 'maxStepLength'..........................................................1
+[mobile_manipulator_sqp_mpc_node-1]  #### 'contractionRate'......................................................0.5 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'armijoCoefficient'.................................................0.0001 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'hessianCorrectionStrategy'.................................DIAGONAL_SHIFT
+[mobile_manipulator_sqp_mpc_node-1]  #### 'hessianCorrectionMultiple'..........................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### }
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### Multiple-Shooting SQP Settings:
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'sqpIteration'...........................................................2
+[mobile_manipulator_sqp_mpc_node-1]  #### 'deltaTol'..........................................................0.0001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'alpha_decay'..........................................................0.5 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'alpha_min'.........................................................0.0001 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'gamma_c'............................................................1e-06 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'g_max'...............................................................0.01
+[mobile_manipulator_sqp_mpc_node-1]  #### 'g_min'..............................................................1e-06
+[mobile_manipulator_sqp_mpc_node-1]  #### 'armijoFactor'......................................................0.0001 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'costTol'...........................................................0.0001 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'dt'..................................................................0.02
+[mobile_manipulator_sqp_mpc_node-1]  #### 'useFeedbackPolicy'......................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'createValueFunction'....................................................0 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'integratorType'.......................................................RK2
+[mobile_manipulator_sqp_mpc_node-1]  #### 'inequalityConstraintMu'...............................................0.1
+[mobile_manipulator_sqp_mpc_node-1]  #### 'inequalityConstraintDelta'..............................................5
+[mobile_manipulator_sqp_mpc_node-1]  #### 'projectStateInputEqualityConstraints'...................................1
+[mobile_manipulator_sqp_mpc_node-1]  #### 'extractProjectionMultiplier'............................................0 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'printSolverStatus'......................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'printSolverStatistics'..................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'printLinesearch'........................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'enableLogging'..........................................................1 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'logSize'.............................................................1000 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'logFilePath'.........................................../tmp/ocs2/sqp_log/ (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'nThreads'...............................................................8
+[mobile_manipulator_sqp_mpc_node-1]  #### 'threadPriority'.........................................................0
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### HPIPM Settings:
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mode'...................................................................1 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'iter_max'..............................................................30 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'alpha_min'..........................................................1e-12 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu0'...................................................................10 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'tol_stat'...........................................................1e-06 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'tol_eq'.............................................................1e-08 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'tol_ineq'...........................................................1e-08 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'tol_comp'...........................................................1e-08 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'reg_prim'...........................................................1e-12 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'warm_start'.............................................................0 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'pred_corr'..............................................................1 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'ric_alg'................................................................0 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### MPC Settings:
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'timeHorizon'..........................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'solutionTimeWindow'...................................................0.2
+[mobile_manipulator_sqp_mpc_node-1]  #### 'coldStart'..............................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'debugPrint'.............................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mpcDesiredFrequency'..................................................100
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mrtDesiredFrequency'..................................................500
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]   gensong_track_base_in_arm_ee_only: 1
+[sim-3] [INFO] [1797605109.606589378] [humanoid_controller_manager]: Initializing HumanoidControllerNodelet nodelet...
+[mobile_manipulator_sqp_mpc_node-1] [MobileManipulatorReferenceManager] Loaded Parameters from Task File:
+[mobile_manipulator_sqp_mpc_node-1]   wheel_move_spd_: 0.8 0.8 1.6
+[mobile_manipulator_sqp_mpc_node-1]   wheel_move_acc_: 0.9 0.9 1.3
+[mobile_manipulator_sqp_mpc_node-1]   wheel_move_jerk_: 3 3 9
+[mobile_manipulator_sqp_mpc_node-1]   torsoPose_move_spd_:  0.9 0.35 2.08 2.08
+[mobile_manipulator_sqp_mpc_node-1]   torsoPose_move_acc_:    9    2 10.4 10.4
+[mobile_manipulator_sqp_mpc_node-1]   torsoPose_move_jerk_: 15.6 15.6 40.6 40.6
+[mobile_manipulator_sqp_mpc_node-1]   dualArm_move_spd_:    1    1    1 3.14 3.14 3.14
+[mobile_manipulator_sqp_mpc_node-1]   dualArm_move_acc_: 999 999 999 999 999 999
+[mobile_manipulator_sqp_mpc_node-1]   dualArm_move_jerk_: 999 999 999 999 999 999
+[mobile_manipulator_sqp_mpc_node-1]   legJoint_move_spd_: 3.14
+[mobile_manipulator_sqp_mpc_node-1]   legJoint_move_acc_: 5.14
+[mobile_manipulator_sqp_mpc_node-1]   legJoint_move_jerk_: 60
+[mobile_manipulator_sqp_mpc_node-1]   armJoint_move_spd_: 5.14
+[mobile_manipulator_sqp_mpc_node-1]   armJoint_move_acc_: 25
+[mobile_manipulator_sqp_mpc_node-1]   armJoint_move_jerk_: 100
+[mobile_manipulator_sqp_mpc_node-1]   lockBaseInArmEeOnly_: true
+[mobile_manipulator_sqp_mpc_node-1]   allowTorsoTiltInArmEeOnly_: false
+[mobile_manipulator_sqp_mpc_node-1]   keepTorsoTargetWithLegTrack_: true
+[mobile_manipulator_sqp_mpc_node-1]   armAnchorScale: 0  legAnchorScale: 0 (0=off)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.05
+[mobile_manipulator_sqp_mpc_node-1]   torsoVel integrate: schemeA ΔinitTime, nom ruckigDt_=0.01 (1/mpcDesiredFrequency)
+[mobile_manipulator_sqp_mpc_node-1] baseStateDim: 3
+[mobile_manipulator_sqp_mpc_node-1] baseInputDim: 2
+[mobile_manipulator_sqp_mpc_node-1] armStateDim: 19
+[mobile_manipulator_sqp_mpc_node-1] WARNING: Loaded at least one default value in matrix: "baseCost.Q.base.wheelBasedMobileManipulator"
+[mobile_manipulator_sqp_mpc_node-1] WARNING: Loaded at least one default value in matrix: "baseCost.R.base.wheelBasedMobileManipulator"
+[mobile_manipulator_sqp_mpc_node-1] WARNING: Loaded at least one default value in matrix: "baseCost.Q.arm"
+[sim-3] humanoidControllerWheelWbc init...
+[sim-3] [WARN] [1797605109.610543048] [humanoid_controller]: WBC stationary mode: fixed local base, zero chassis commands; joint/policy watchdogs remain active
+[sim-3] is_real: 0
+[sim-3] [HumanoidWheelInterface] Loading task file: "/ws/gensong_asseets/robots/unit00/task.info"
+[sim-3] [HumanoidWheelInterface] Loading Pinocchio model from: "/tmp/body.urdf"
+[sim-3] [HumanoidWheelInterface] Generated library path: "/tmp/libs/wbc"
+[mobile_manipulator_sqp_mpc_node-1] WARNING: Loaded at least one default value in matrix: "baseCost.R.arm"
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### State Input Cost Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] stateCost.Q:  
+[mobile_manipulator_sqp_mpc_node-1]  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0 600   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0 600   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0 600   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0 600   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0 120   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100
+[mobile_manipulator_sqp_mpc_node-1] inputCost.R:  
+[mobile_manipulator_sqp_mpc_node-1] 100   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0 100   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   3   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   3   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   3   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   3   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0 1.5   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0
+[mobile_manipulator_sqp_mpc_node-1]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### Model Information:
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### model_information.manipulatorModelType: 1
+[sim-3]  #### model_information.removeJoints: "left_wheel_drive_joint" "right_wheel_drive_joint" 
+[sim-3]  #### model_information.baseFrame: "base_link"
+[sim-3]  #### model_information.torsoFrame: "waist_link"
+[sim-3]  #### model_information.eeFrames: 
+[sim-3] "left_tool_flange" "right_tool_flange"  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### TorsoTracking Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] muWeights: 20 20 20 10 10 10
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'activate'...............................................................1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### torsoBoxSoftCost Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.8
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.05
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.8
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.01
+[sim-3] model.nv = 22
+[sim-3] model.nq = 22
+[sim-3] model.njoints = 21
+[sim-3] model.nbodies = 21
+[sim-3] model.nframes = 59
+[sim-3] 
+[sim-3] Joints:
+[sim-3]             universe:   ID = 0
+[sim-3]           root_joint:   ID = 1
+[sim-3]          ankle_joint:   ID = 2
+[sim-3]           knee_joint:   ID = 3
+[sim-3]      hip_pitch_joint:   ID = 4
+[sim-3]       hip_roll_joint:   ID = 5
+[sim-3]          waist_joint:   ID = 6
+[sim-3] left_shoulder_pitch_joint:   ID = 7
+[sim-3] left_shoulder_roll_joint:   ID = 8
+[sim-3] left_shoulder_yaw_joint:   ID = 9
+[sim-3]     left_elbow_joint:   ID = 10
+[sim-3] left_wrist_roll_joint:   ID = 11
+[sim-3] left_wrist_yaw_joint:   ID = 12
+[sim-3] left_wrist_pitch_joint:   ID = 13
+[sim-3] right_shoulder_pitch_joint:   ID = 14
+[sim-3] right_shoulder_roll_joint:   ID = 15
+[sim-3] right_shoulder_yaw_joint:   ID = 16
+[sim-3]    right_elbow_joint:   ID = 17
+[sim-3] right_wrist_roll_joint:   ID = 18
+[sim-3] right_wrist_yaw_joint:   ID = 19
+[sim-3] right_wrist_pitch_joint:   ID = 20
+[sim-3] 
+[sim-3] Frames:
+[sim-3]             universe:   ID = 0, parentJoint = 0, type = "FIXED_JOINT "
+[sim-3]           root_joint:   ID = 1, parentJoint = 1, type = "JOINT "
+[sim-3]            base_link:   ID = 2, parentJoint = 1, type = "BODY "
+[sim-3]          ankle_joint:   ID = 3, parentJoint = 2, type = "JOINT "
+[sim-3]           ankle_link:   ID = 4, parentJoint = 2, type = "BODY "
+[sim-3]           knee_joint:   ID = 5, parentJoint = 3, type = "JOINT "
+[sim-3]            knee_link:   ID = 6, parentJoint = 3, type = "BODY "
+[sim-3]      hip_pitch_joint:   ID = 7, parentJoint = 4, type = "JOINT "
+[sim-3]       hip_pitch_link:   ID = 8, parentJoint = 4, type = "BODY "
+[sim-3]       hip_roll_joint:   ID = 9, parentJoint = 5, type = "JOINT "
+[sim-3]        hip_roll_link:   ID = 10, parentJoint = 5, type = "BODY "
+[sim-3]          waist_joint:   ID = 11, parentJoint = 6, type = "JOINT "
+[sim-3]           waist_link:   ID = 12, parentJoint = 6, type = "BODY "
+[sim-3]    camera_head_joint:   ID = 13, parentJoint = 6, type = "FIXED_JOINT "
+[sim-3]     camera_head_link:   ID = 14, parentJoint = 6, type = "BODY "
+[sim-3] left_shoulder_pitch_joint:   ID = 15, parentJoint = 7, type = "JOINT "
+[sim-3] left_shoulder_pitch_link:   ID = 16, parentJoint = 7, type = "BODY "
+[sim-3] left_shoulder_roll_joint:   ID = 17, parentJoint = 8, type = "JOINT "
+[sim-3] left_shoulder_roll_link:   ID = 18, parentJoint = 8, type = "BODY "
+[sim-3] left_shoulder_yaw_joint:   ID = 19, parentJoint = 9, type = "JOINT "
+[sim-3] left_shoulder_yaw_link:   ID = 20, parentJoint = 9, type = "BODY "
+[sim-3]     left_elbow_joint:   ID = 21, parentJoint = 10, type = "JOINT "
+[sim-3]      left_elbow_link:   ID = 22, parentJoint = 10, type = "BODY "
+[sim-3] left_wrist_roll_joint:   ID = 23, parentJoint = 11, type = "JOINT "
+[sim-3] left_wrist_roll_link:   ID = 24, parentJoint = 11, type = "BODY "
+[sim-3] left_wrist_yaw_joint:   ID = 25, parentJoint = 12, type = "JOINT "
+[sim-3]  left_wrist_yaw_link:   ID = 26, parentJoint = 12, type = "BODY "
+[sim-3] left_wrist_pitch_joint:   ID = 27, parentJoint = 13, type = "JOINT "
+[sim-3] left_wrist_pitch_link:   ID = 28, parentJoint = 13, type = "BODY "
+[sim-3] camera_wrist_left_joint:   ID = 29, parentJoint = 13, type = "FIXED_JOINT "
+[sim-3] camera_wrist_left_link:   ID = 30, parentJoint = 13, type = "BODY "
+[sim-3] left_tool_flange_fixed:   ID = 31, parentJoint = 13, type = "FIXED_JOINT "
+[sim-3]     left_tool_flange:   ID = 32, parentJoint = 13, type = "BODY "
+[sim-3] right_shoulder_pitch_joint:   ID = 33, parentJoint = 14, type = "JOINT "
+[sim-3] right_shoulder_pitch_link:   ID = 34, parentJoint = 14, type = "BODY "
+[sim-3] right_shoulder_roll_joint:   ID = 35, parentJoint = 15, type = "JOINT "
+[sim-3] right_shoulder_roll_link:   ID = 36, parentJoint = 15, type = "BODY "
+[sim-3] right_shoulder_yaw_joint:   ID = 37, parentJoint = 16, type = "JOINT "
+[sim-3] right_shoulder_yaw_link:   ID = 38, parentJoint = 16, type = "BODY "
+[sim-3]    right_elbow_joint:   ID = 39, parentJoint = 17, type = "JOINT "
+[sim-3]     right_elbow_link:   ID = 40, parentJoint = 17, type = "BODY "
+[sim-3] right_wrist_roll_joint:   ID = 41, parentJoint = 18, type = "JOINT "
+[sim-3] right_wrist_roll_link:   ID = 42, parentJoint = 18, type = "BODY "
+[sim-3] right_wrist_yaw_joint:   ID = 43, parentJoint = 19, type = "JOINT "
+[sim-3] right_wrist_yaw_link:   ID = 44, parentJoint = 19, type = "BODY "
+[sim-3] right_wrist_pitch_joint:   ID = 45, parentJoint = 20, type = "JOINT "
+[sim-3] right_wrist_pitch_link:   ID = 46, parentJoint = 20, type = "BODY "
+[sim-3] camera_wrist_right_joint:   ID = 47, parentJoint = 20, type = "FIXED_JOINT "
+[sim-3] camera_wrist_right_link:   ID = 48, parentJoint = 20, type = "BODY "
+[sim-3] right_tool_flange_fixed:   ID = 49, parentJoint = 20, type = "FIXED_JOINT "
+[sim-3]    right_tool_flange:   ID = 50, parentJoint = 20, type = "BODY "
+[sim-3] left_wheel_drive_joint:   ID = 51, parentJoint = 1, type = "FIXED_JOINT "
+[sim-3] wheel_drive_left_link:   ID = 52, parentJoint = 1, type = "BODY "
+[sim-3] left_wheel_driven_joint:   ID = 53, parentJoint = 1, type = "FIXED_JOINT "
+[sim-3] wheel_driven_left_link:   ID = 54, parentJoint = 1, type = "BODY "
+[sim-3] right_wheel_drive_joint:   ID = 55, parentJoint = 1, type = "FIXED_JOINT "
+[sim-3] wheel_drive_right_link:   ID = 56, parentJoint = 1, type = "BODY "
+[sim-3] right_wheel_driven_joint:   ID = 57, parentJoint = 1, type = "FIXED_JOINT "
+[sim-3] wheel_driven_right_link:   ID = 58, parentJoint = 1, type = "BODY "
+[sim-3] 
+[sim-3]  #### Model Settings:
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'usePreComputation'......................................................1
+[sim-3]  #### 'recompileLibraries'.....................................................1
+[sim-3]  #### =============================================================================
+[sim-3] Initial State:   0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[mobile_manipulator_sqp_mpc_node-1] pose_lower: -0.01 -0.01 -0.01  -0.5  -0.5  -1.5
+[mobile_manipulator_sqp_mpc_node-1] pose_upper: 0.01 0.01 0.01  0.5  0.5  1.5
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### DDP Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'algorithm'............................................................SLQ
+[sim-3]  #### 'nThreads'...............................................................9
+[sim-3]  #### 'threadPriority'.........................................................0
+[sim-3]  #### 'maxNumIterations'......................................................50
+[sim-3]  #### 'minRelCost'...........................................................0.1
+[sim-3]  #### 'constraintTolerance'................................................0.001
+[sim-3]  #### 'displayInfo'............................................................0
+[sim-3]  #### 'displayShortSummary'....................................................0
+[sim-3]  #### 'checkNumericalStability'................................................0
+[sim-3]  #### 'debugPrintRollout'......................................................0
+[sim-3]  #### 'AbsTolODE'..........................................................1e-05
+[sim-3]  #### 'RelTolODE'..........................................................0.001
+[sim-3]  #### 'maxNumStepsPerSecond'..............................................100000
+[sim-3]  #### 'timeStep'...........................................................0.001
+[sim-3]  #### 'backwardPassIntegratorType'.........................................ODE45
+[sim-3]  #### 'constraintPenaltyInitialValue'.........................................20
+[sim-3]  #### 'constraintPenaltyIncreaseRate'..........................................2
+[sim-3]  #### 'preComputeRiccatiTerms'.................................................1
+[sim-3]  #### 'useFeedbackPolicy'......................................................0
+[sim-3]  #### 'riskSensitiveCoeff'.....................................................0 (default)
+[sim-3]  #### 'strategy'.....................................................LINE_SEARCH
+[mobile_manipulator_sqp_mpc_node-1]  #### 'activate'...............................................................1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### JointPositionLimits Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### lowerBound: -0.001294         0   -1.5707  -0.17453   -2.0767   -3.1241         0   -3.1241   -1.5534   -1.5708   -1.5533   -1.5533   -3.1241   -1.5534   -3.1241   -0.7678   -1.5708   -1.5533   -1.5533
+[mobile_manipulator_sqp_mpc_node-1]  #### upperBound:  1.1429  2.4871  1.3324 0.17453   2.618  3.1241  1.5534  3.1241  0.7678  1.5708  1.5533  1.5533  3.1241       0  3.1241  1.5534  1.5708  1.5533  1.5533
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'..................................................................0.01
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[sim-3]  #### LINE_SEARCH Settings: {
+[sim-3]  #### 'minStepLength'.......................................................0.01
+[sim-3]  #### 'maxStepLength'..........................................................1
+[sim-3]  #### 'contractionRate'......................................................0.5 (default)
+[sim-3]  #### 'armijoCoefficient'.................................................0.0001 (default)
+[sim-3]  #### 'hessianCorrectionStrategy'.................................DIAGONAL_SHIFT
+[sim-3]  #### 'hessianCorrectionMultiple'..........................................0.001
+[sim-3]  #### }
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### Multiple-Shooting SQP Settings:
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'sqpIteration'...........................................................2
+[sim-3]  #### 'deltaTol'..........................................................0.0001
+[sim-3]  #### 'alpha_decay'..........................................................0.5 (default)
+[sim-3]  #### 'alpha_min'.........................................................0.0001 (default)
+[sim-3]  #### 'gamma_c'............................................................1e-06 (default)
+[sim-3]  #### 'g_max'...............................................................0.01
+[sim-3]  #### 'g_min'..............................................................1e-06
+[sim-3]  #### 'armijoFactor'......................................................0.0001 (default)
+[sim-3]  #### 'costTol'...........................................................0.0001 (default)
+[sim-3]  #### 'dt'..................................................................0.02
+[sim-3]  #### 'useFeedbackPolicy'......................................................0
+[sim-3]  #### 'createValueFunction'....................................................0 (default)
+[sim-3]  #### 'integratorType'.......................................................RK2
+[sim-3]  #### 'inequalityConstraintMu'...............................................0.1
+[sim-3]  #### 'inequalityConstraintDelta'..............................................5
+[sim-3]  #### 'projectStateInputEqualityConstraints'...................................1
+[sim-3]  #### 'extractProjectionMultiplier'............................................0 (default)
+[sim-3]  #### 'printSolverStatus'......................................................0
+[sim-3]  #### 'printSolverStatistics'..................................................0
+[sim-3]  #### 'printLinesearch'........................................................0
+[sim-3]  #### 'enableLogging'..........................................................1 (default)
+[sim-3]  #### 'logSize'.............................................................1000 (default)
+[sim-3]  #### 'logFilePath'.........................................../tmp/ocs2/sqp_log/ (default)
+[sim-3]  #### 'nThreads'...............................................................8
+[sim-3]  #### 'threadPriority'.........................................................0
+[sim-3] 
+[sim-3]  #### HPIPM Settings:
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'mode'...................................................................1 (default)
+[sim-3]  #### 'iter_max'..............................................................30 (default)
+[sim-3]  #### 'alpha_min'..........................................................1e-12 (default)
+[sim-3]  #### 'mu0'...................................................................10 (default)
+[sim-3]  #### 'tol_stat'...........................................................1e-06 (default)
+[sim-3]  #### 'tol_eq'.............................................................1e-08 (default)
+[sim-3]  #### 'tol_ineq'...........................................................1e-08 (default)
+[sim-3]  #### 'tol_comp'...........................................................1e-08 (default)
+[sim-3]  #### 'reg_prim'...........................................................1e-12 (default)
+[sim-3]  #### 'warm_start'.............................................................0 (default)
+[sim-3]  #### 'pred_corr'..............................................................1 (default)
+[sim-3]  #### 'ric_alg'................................................................0 (default)
+[sim-3]  #### =============================================================================
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### MPC Settings:
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'timeHorizon'..........................................................0.3
+[sim-3]  #### 'solutionTimeWindow'...................................................0.2
+[sim-3]  #### 'coldStart'..............................................................0
+[sim-3]  #### 'debugPrint'.............................................................0
+[sim-3]  #### 'mpcDesiredFrequency'..................................................100
+[sim-3]  #### 'mrtDesiredFrequency'..................................................500
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### JointVelocityLimits Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'lowerBound':   -0.65   -0.5 -25.33 -25.33 -25.33 -25.33  -3.14  -18.8     -8   -7.5     -8  -17.5  -17.5  -17.5  -18.8     -8   -7.5     -8  -17.5  -17.5  -17.5
+[mobile_manipulator_sqp_mpc_node-1]  #### 'upperBound':   0.65   0.5 25.33 25.33 25.33 25.33  3.14  18.8     8   7.5     8  17.5  17.5  17.5  18.8     8   7.5     8  17.5  17.5  17.5
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'..................................................................0.01
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'activate'...............................................................1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffector Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] endEffector_mu:  10  10  10 120 120 120
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### finalEndEffector Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] endEffector_mu:  10  10  10 120 120 120
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffectorBox Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.01
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'................................................................0.1
+[sim-3]   gensong_track_base_in_arm_ee_only: 1
+[mobile_manipulator_sqp_mpc_node-1] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffectorBox Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.01
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'................................................................0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffector Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] endEffector_mu:  10  10  10 120 120 120
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### finalEndEffector Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] endEffector_mu:  10  10  10 120 120 120
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffectorBox Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.01
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'................................................................0.1
+[sim-3] [MobileManipulatorReferenceManager] Loaded Parameters from Task File:
+[sim-3]   wheel_move_spd_: 0.8 0.8 1.6
+[sim-3]   wheel_move_acc_: 0.9 0.9 1.3
+[sim-3]   wheel_move_jerk_: 3 3 9
+[sim-3]   torsoPose_move_spd_:  0.9 0.35 2.08 2.08
+[sim-3]   torsoPose_move_acc_:    9    2 10.4 10.4
+[sim-3]   torsoPose_move_jerk_: 15.6 15.6 40.6 40.6
+[sim-3]   dualArm_move_spd_:    1    1    1 3.14 3.14 3.14
+[sim-3]   dualArm_move_acc_: 999 999 999 999 999 999
+[sim-3]   dualArm_move_jerk_: 999 999 999 999 999 999
+[sim-3]   legJoint_move_spd_: 3.14
+[sim-3]   legJoint_move_acc_: 5.14
+[sim-3]   legJoint_move_jerk_: 60
+[sim-3]   armJoint_move_spd_: 5.14
+[sim-3]   armJoint_move_acc_: 25
+[sim-3]   armJoint_move_jerk_: 100
+[sim-3]   lockBaseInArmEeOnly_: true
+[sim-3]   allowTorsoTiltInArmEeOnly_: false
+[sim-3]   keepTorsoTargetWithLegTrack_: false
+[mobile_manipulator_sqp_mpc_node-1] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffectorBox Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.01
+[sim-3]   armAnchorScale: 0  legAnchorScale: 0 (0=off)
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.05
+[sim-3]   torsoVel integrate: schemeA ΔinitTime, nom ruckigDt_=0.01 (1/mpcDesiredFrequency)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'................................................................0.1
+[sim-3] baseStateDim: 3
+[sim-3] baseInputDim: 2
+[sim-3] armStateDim: 19
+[mobile_manipulator_sqp_mpc_node-1] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[sim-3] WARNING: Loaded at least one default value in matrix: "baseCost.Q.base.wheelBasedMobileManipulator"
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffector Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[sim-3] WARNING: Loaded at least one default value in matrix: "baseCost.R.base.wheelBasedMobileManipulator"
+[mobile_manipulator_sqp_mpc_node-1] endEffector_mu:  10  10  10 120 120 120
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### finalEndEffector Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] endEffector_mu:  10  10  10 120 120 120
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffectorLocalBox Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.01
+[sim-3] WARNING: Loaded at least one default value in matrix: "baseCost.Q.arm"
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'................................................................0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[sim-3] WARNING: Loaded at least one default value in matrix: "baseCost.R.arm"
+[sim-3] 
+[sim-3]  #### State Input Cost Settings: 
+[sim-3]  #### =============================================================================
+[sim-3] stateCost.Q:  
+[sim-3]  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0 600   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0 600   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0 600   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0 600   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0 120   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffectorLocalBox Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.01
+[sim-3]   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0 100
+[sim-3] inputCost.R:  
+[sim-3] 100   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0 100   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   3   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   3   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   3   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   3   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0 1.5   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'................................................................0.1
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0
+[sim-3]   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### TorsoTracking Settings: 
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[sim-3] muWeights: 20 20 20 10 10 10
+[sim-3] 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'activate'...............................................................1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffector Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### torsoBoxSoftCost Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'mu'...................................................................0.8
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.05
+[mobile_manipulator_sqp_mpc_node-1] endEffector_mu:  10  10  10 120 120 120
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### finalEndEffector Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[sim-3]  #### 'mu'...................................................................0.8
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.01
+[mobile_manipulator_sqp_mpc_node-1] endEffector_mu:  10  10  10 120 120 120
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffectorLocalBox Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.01
+[sim-3] pose_lower: -0.01 -0.01 -0.01  -0.5  -0.5  -1.5
+[sim-3] pose_upper: 0.01 0.01 0.01  0.5  0.5  1.5
+[sim-3] 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'activate'...............................................................1
+[sim-3] 
+[sim-3]  #### JointPositionLimits Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### lowerBound: -0.001294         0   -1.5707  -0.17453   -2.0767   -3.1241         0   -3.1241   -1.5534   -1.5708   -1.5533   -1.5533   -3.1241   -1.5534   -3.1241   -0.7678   -1.5708   -1.5533   -1.5533
+[sim-3]  #### upperBound:  1.1429  2.4871  1.3324 0.17453   2.618  3.1241  1.5534  3.1241  0.7678  1.5708  1.5533  1.5533  3.1241       0  3.1241  1.5534  1.5708  1.5533  1.5533
+[sim-3]  #### 'mu'..................................................................0.01
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'................................................................0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### endEffectorLocalBox Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'...............................................................0.01
+[sim-3] 
+[sim-3]  #### JointVelocityLimits Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'lowerBound':   -0.65   -0.5 -25.33 -25.33 -25.33 -25.33  -3.14  -18.8     -8   -7.5     -8  -17.5  -17.5  -17.5  -18.8     -8   -7.5     -8  -17.5  -17.5  -17.5
+[sim-3]  #### 'upperBound':   0.65   0.5 25.33 25.33 25.33 25.33  3.14  18.8     8   7.5     8  17.5  17.5  17.5  18.8     8   7.5     8  17.5  17.5  17.5
+[sim-3]  #### 'mu'..................................................................0.01
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'activate'...............................................................1
+[sim-3] 
+[sim-3]  #### endEffector Settings: 
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'..............................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mu'...................................................................0.3
+[mobile_manipulator_sqp_mpc_node-1]  #### 'delta'................................................................0.1
+[sim-3] endEffector_mu:  10  10  10 120 120 120
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### finalEndEffector Settings: 
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[mobile_manipulator_sqp_mpc_node-1] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'activate'...............................................................1
+[sim-3] endEffector_mu:  10  10  10 120 120 120
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### EndEffector Joint Bias Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### endEffectorBox Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.01
+[mobile_manipulator_sqp_mpc_node-1]  #### 'eeJointBias.biasJointNames': {left_shoulder_roll_joint, left_shoulder_yaw_joint, left_elbow_joint, left_wrist_yaw_joint, right_shoulder_roll_joint, right_shoulder_yaw_joint, right_elbow_joint, right_wrist_yaw_joint, }
+[mobile_manipulator_sqp_mpc_node-1]  #### 'eeJointBias.biasDir': {False, True, True, True, True, False, True, True, }
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'................................................................0.1
+[mobile_manipulator_sqp_mpc_node-1]  #### 'eeJointBias.biasCenter': {0, 0, 0, 0, 0, 0, 0, 0, }
+[mobile_manipulator_sqp_mpc_node-1]  #### 'eeJointBias.biasMu': {0.001, 0.001, 0.002, 0.001, 0.001, 0.001, 0.002, 0.001, }
+[sim-3] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[sim-3] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[sim-3] 
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'eeJointBias.biasDelta': {0.1, 0.01, 0.01, 0.4, 0.1, 0.01, 0.01, 0.4, }
+[mobile_manipulator_sqp_mpc_node-1]  #### 'mpcArmsDof'............................................................14
+[mobile_manipulator_sqp_mpc_node-1] armStartIndex: 8
+[mobile_manipulator_sqp_mpc_node-1] eeJointBias joint=left_shoulder_roll_joint state_index=9
+[mobile_manipulator_sqp_mpc_node-1] eeJointBias joint=left_shoulder_yaw_joint state_index=10
+[mobile_manipulator_sqp_mpc_node-1] eeJointBias joint=left_elbow_joint state_index=11
+[mobile_manipulator_sqp_mpc_node-1] eeJointBias joint=left_wrist_yaw_joint state_index=13
+[mobile_manipulator_sqp_mpc_node-1] eeJointBias joint=right_shoulder_roll_joint state_index=16
+[mobile_manipulator_sqp_mpc_node-1] eeJointBias joint=right_shoulder_yaw_joint state_index=17
+[mobile_manipulator_sqp_mpc_node-1] eeJointBias joint=right_elbow_joint state_index=18
+[mobile_manipulator_sqp_mpc_node-1] eeJointBias joint=right_wrist_yaw_joint state_index=20
+[mobile_manipulator_sqp_mpc_node-1]  #### 'activate'...............................................................1
+[mobile_manipulator_sqp_mpc_node-1]  #### 'weight'..............................................................2500
+[mobile_manipulator_sqp_mpc_node-1]  #### 'activate'...............................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'activate'...............................................................1
+[mobile_manipulator_sqp_mpc_node-1] [hug posture] enabling 14-joint MPC tracking, state index=8, weight=2500
+[sim-3] 
+[sim-3]  #### endEffectorBox Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.01
+[mobile_manipulator_sqp_mpc_node-1]  #### 'selfDistanceConstraint.linkPairs': {[left_shoulder_pitch_link, left_wrist_pitch_link], [right_shoulder_pitch_link, right_wrist_pitch_link], }
+[mobile_manipulator_sqp_mpc_node-1]  #### 'selfDistanceConstraint.mu': {0.8, 0.8, }
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'................................................................0.1
+[mobile_manipulator_sqp_mpc_node-1]  #### 'selfDistanceConstraint.delta': {0.001, 0.001, }
+[mobile_manipulator_sqp_mpc_node-1]  #### 'selfDistanceConstraint.maxDistance': {0.63, 0.63, }
+[sim-3] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[sim-3] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[sim-3] 
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'selfDistanceConstraint.mu': {0.8, 0.8, }
+[sim-3] 
+[sim-3]  #### endEffector Settings: 
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'selfDistanceConstraint.delta': {0.001, 0.001, }
+[sim-3] endEffector_mu:  10  10  10 120 120 120
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'selfDistanceConstraint.maxDistance': {0.63, 0.63, }
+[sim-3] 
+[sim-3]  #### finalEndEffector Settings: 
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] [CppAdInterface] Compiling Shared Library: /tmp/libs/mpc/dynamics_flow_map/cppad_generated/dynamics_flow_map_libcppadcg_tmp59252.so
+[sim-3] endEffector_mu:  10  10  10 120 120 120
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### endEffectorBox Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.01
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'................................................................0.1
+[sim-3] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[sim-3] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[sim-3] 
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### endEffectorBox Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.01
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'................................................................0.1
+[sim-3] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[sim-3] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[sim-3] 
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### endEffector Settings: 
+[sim-3]  #### =============================================================================
+[sim-3] endEffector_mu:  10  10  10 120 120 120
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### finalEndEffector Settings: 
+[sim-3]  #### =============================================================================
+[sim-3] endEffector_mu:  10  10  10 120 120 120
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### endEffectorLocalBox Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.01
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'................................................................0.1
+[sim-3] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[sim-3] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[sim-3] 
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### endEffectorLocalBox Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.01
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'................................................................0.1
+[sim-3] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[sim-3] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[sim-3] 
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### endEffector Settings: 
+[sim-3]  #### =============================================================================
+[sim-3] endEffector_mu:  10  10  10 120 120 120
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### finalEndEffector Settings: 
+[sim-3]  #### =============================================================================
+[sim-3] endEffector_mu:  10  10  10 120 120 120
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### endEffectorLocalBox Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.01
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'................................................................0.1
+[sim-3] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[sim-3] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[sim-3] 
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### endEffectorLocalBox Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'...............................................................0.01
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'..............................................................0.001
+[sim-3]  #### 'mu'...................................................................0.3
+[sim-3]  #### 'delta'................................................................0.1
+[sim-3] pose_lower: -0.001 -0.001 -0.001   -0.1   -0.1   -0.1
+[sim-3] pose_upper: 0.001 0.001 0.001   0.1   0.1   0.1
+[sim-3] 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'activate'...............................................................1
+[sim-3] 
+[sim-3]  #### EndEffector Joint Bias Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'eeJointBias.biasJointNames': {left_shoulder_roll_joint, left_shoulder_yaw_joint, left_elbow_joint, left_wrist_yaw_joint, right_shoulder_roll_joint, right_shoulder_yaw_joint, right_elbow_joint, right_wrist_yaw_joint, }
+[sim-3]  #### 'eeJointBias.biasDir': {False, True, True, True, True, False, True, True, }
+[sim-3]  #### 'eeJointBias.biasCenter': {0, 0, 0, 0, 0, 0, 0, 0, }
+[sim-3]  #### 'eeJointBias.biasMu': {0.001, 0.001, 0.002, 0.001, 0.001, 0.001, 0.002, 0.001, }
+[sim-3]  #### 'eeJointBias.biasDelta': {0.1, 0.01, 0.01, 0.4, 0.1, 0.01, 0.01, 0.4, }
+[sim-3]  #### 'mpcArmsDof'............................................................14
+[sim-3] armStartIndex: 8
+[sim-3] eeJointBias joint=left_shoulder_roll_joint state_index=9
+[sim-3] eeJointBias joint=left_shoulder_yaw_joint state_index=10
+[sim-3] eeJointBias joint=left_elbow_joint state_index=11
+[sim-3] eeJointBias joint=left_wrist_yaw_joint state_index=13
+[sim-3] eeJointBias joint=right_shoulder_roll_joint state_index=16
+[sim-3] eeJointBias joint=right_shoulder_yaw_joint state_index=17
+[sim-3] eeJointBias joint=right_elbow_joint state_index=18
+[sim-3] eeJointBias joint=right_wrist_yaw_joint state_index=20
+[sim-3]  #### 'activate'...............................................................1
+[sim-3]  #### 'weight'..............................................................2500
+[sim-3]  #### 'activate'...............................................................0
+[sim-3]  #### 'activate'...............................................................1
+[sim-3] [hug posture] enabling 14-joint MPC tracking, state index=8, weight=2500
+[sim-3]  #### 'selfDistanceConstraint.linkPairs': {[left_shoulder_pitch_link, left_wrist_pitch_link], [right_shoulder_pitch_link, right_wrist_pitch_link], }
+[sim-3]  #### 'selfDistanceConstraint.mu': {0.8, 0.8, }
+[sim-3]  #### 'selfDistanceConstraint.delta': {0.001, 0.001, }
+[sim-3]  #### 'selfDistanceConstraint.maxDistance': {0.63, 0.63, }
+[sim-3]  #### 'selfDistanceConstraint.mu': {0.8, 0.8, }
+[sim-3]  #### 'selfDistanceConstraint.delta': {0.001, 0.001, }
+[sim-3]  #### 'selfDistanceConstraint.maxDistance': {0.63, 0.63, }
+[sim-3] [CppAdInterface] Compiling Shared Library: /tmp/libs/wbc/dynamics_flow_map/cppad_generated/dynamics_flow_map_libcppadcg_tmp27156.so
+[mobile_manipulator_sqp_mpc_node-1] [CppAdInterface] Renaming /tmp/libs/mpc/dynamics_flow_map/cppad_generated/dynamics_flow_map_libcppadcg_tmp59252.so to /tmp/libs/mpc/dynamics_flow_map/cppad_generated/dynamics_flow_map_lib.so
+[mobile_manipulator_sqp_mpc_node-1] [CppAdInterface] Compiling Shared Library: /tmp/libs/mpc/dynamics_jump_map/cppad_generated/dynamics_jump_map_libcppadcg_tmp92652.so
+[sim-3] [CppAdInterface] Renaming /tmp/libs/wbc/dynamics_flow_map/cppad_generated/dynamics_flow_map_libcppadcg_tmp27156.so to /tmp/libs/wbc/dynamics_flow_map/cppad_generated/dynamics_flow_map_lib.so
+[sim-3] [CppAdInterface] Compiling Shared Library: /tmp/libs/wbc/dynamics_jump_map/cppad_generated/dynamics_jump_map_libcppadcg_tmp15656.so
+[mobile_manipulator_sqp_mpc_node-1] [CppAdInterface] Renaming /tmp/libs/mpc/dynamics_jump_map/cppad_generated/dynamics_jump_map_libcppadcg_tmp92652.so to /tmp/libs/mpc/dynamics_jump_map/cppad_generated/dynamics_jump_map_lib.so
+[mobile_manipulator_sqp_mpc_node-1] [CppAdInterface] Compiling Shared Library: /tmp/libs/mpc/dynamics_guard_surfaces/cppad_generated/dynamics_guard_surfaces_libcppadcg_tmp68752.so
+[sim-3] [CppAdInterface] Renaming /tmp/libs/wbc/dynamics_jump_map/cppad_generated/dynamics_jump_map_libcppadcg_tmp15656.so to /tmp/libs/wbc/dynamics_jump_map/cppad_generated/dynamics_jump_map_lib.so
+[sim-3] [CppAdInterface] Compiling Shared Library: /tmp/libs/wbc/dynamics_guard_surfaces/cppad_generated/dynamics_guard_surfaces_libcppadcg_tmp17156.so
+[sim-3] [CppAdInterface] Renaming /tmp/libs/wbc/dynamics_guard_surfaces/cppad_generated/dynamics_guard_surfaces_libcppadcg_tmp17156.so to /tmp/libs/wbc/dynamics_guard_surfaces/cppad_generated/dynamics_guard_surfaces_lib.so
+[sim-3] 
+[sim-3]  #### Rollout Settings: 
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'AbsTolODE'..........................................................1e-05
+[sim-3]  #### 'RelTolODE'..........................................................0.001
+[sim-3]  #### 'maxNumStepsPerSecond'..............................................100000
+[sim-3]  #### 'timeStep'............................................................0.01
+[sim-3]  #### 'integratorType'.....................................................ODE45
+[sim-3]  #### 'checkNumericalStability'................................................0
+[sim-3]  #### 'reconstructInputTrajectory'.............................................1 (default)
+[sim-3]  #### 'rootFindingAlgorithm'...................................................0 (default)
+[sim-3]  #### 'maxSingleEventIterations'..............................................10 (default)
+[sim-3]  #### 'useTrajectorySpreadingController'.......................................0 (default)
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] [CppAdInterface] Renaming /tmp/libs/mpc/dynamics_guard_surfaces/cppad_generated/dynamics_guard_surfaces_libcppadcg_tmp68752.so to /tmp/libs/mpc/dynamics_guard_surfaces/cppad_generated/dynamics_guard_surfaces_lib.so
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1]  #### Rollout Settings: 
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1]  #### 'AbsTolODE'..........................................................1e-05
+[mobile_manipulator_sqp_mpc_node-1]  #### 'RelTolODE'..........................................................0.001
+[mobile_manipulator_sqp_mpc_node-1]  #### 'maxNumStepsPerSecond'..............................................100000
+[mobile_manipulator_sqp_mpc_node-1]  #### 'timeStep'............................................................0.01
+[mobile_manipulator_sqp_mpc_node-1]  #### 'integratorType'.....................................................ODE45
+[mobile_manipulator_sqp_mpc_node-1]  #### 'checkNumericalStability'................................................0
+[mobile_manipulator_sqp_mpc_node-1]  #### 'reconstructInputTrajectory'.............................................1 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'rootFindingAlgorithm'...................................................0 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'maxSingleEventIterations'..............................................10 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### 'useTrajectorySpreadingController'.......................................0 (default)
+[mobile_manipulator_sqp_mpc_node-1]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605110.136182366] [mobile_manipulator]: Set '/robot_init_state_param' parameter success !!!
+[mobile_manipulator_sqp_mpc_node-1] [MobileManipulatorReferenceManager] robot_init_state_param: 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605110.136231589] [mobile_manipulator]: armAnchor set from robot_init_state_param (14 dim), armAnchorScale=0.000
+[mobile_manipulator_sqp_mpc_node-1] ========== Initial Torso Pose ==========
+[mobile_manipulator_sqp_mpc_node-1] Position (x, y, z):   0.183243 0.00360818    1.14009
+[mobile_manipulator_sqp_mpc_node-1] Orientation (quaternion):
+[mobile_manipulator_sqp_mpc_node-1] quatVec:  -0.0121209  -0.0273438 1.10076e-05    0.999553
+[sim-3]  #### 'activate'...............................................................0
+[sim-3] info.stateDim 22
+[sim-3] info.inputDim 21
+[sim-3] info.armDim 19
+[sim-3] info.baseFrame base_link
+[sim-3] info.eeFrame: left_tool_flange
+[sim-3] right_tool_flange
+[sim-3] info.dofNames 
+[sim-3] ankle_joint
+[sim-3] knee_joint
+[sim-3] hip_pitch_joint
+[sim-3] hip_roll_joint
+[sim-3] waist_joint
+[sim-3] left_shoulder_pitch_joint
+[sim-3] left_shoulder_roll_joint
+[sim-3] left_shoulder_yaw_joint
+[sim-3] left_elbow_joint
+[sim-3] left_wrist_roll_joint
+[sim-3] left_wrist_yaw_joint
+[sim-3] left_wrist_pitch_joint
+[sim-3] right_shoulder_pitch_joint
+[sim-3] right_shoulder_roll_joint
+[sim-3] right_shoulder_yaw_joint
+[sim-3] right_elbow_joint
+[sim-3] right_wrist_roll_joint
+[sim-3] right_wrist_yaw_joint
+[sim-3] right_wrist_pitch_joint
+[sim-3] info.manipulatorModelType 1
+[sim-3] [INFO] [1797605110.145132860] [humanoid_controller]: [humanoidControllerWheelWbc] base_cmd_vel limit enable=true, min=(-0.650, 0.000, -0.500), max=(0.650, 0.000, 0.500)
+[sim-3] [INFO] [1797605110.145524058] [humanoid_controller]: [humanoidControllerWheelWbc] KuavoSettings filled from kuavo_configuration
+[sim-3] [wbcBase] info_.armDim: 19
+[sim-3] [wbcBase] model.nq: 22
+[sim-3] [wbcBase] model.nv: 22
+[sim-3] [wbcBase] contact_force_size_: 12
+[sim-3] [INFO] [1797605110.146120132] [humanoid_controller]: [humanoidControllerWheelWbc] useVrArmAccelTask=false, arm accel task=armAccelTask
+[sim-3] 
+[sim-3]  #### Torque Limits Task:
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### each motor: 300 360 240  70  70  84  84  30  50 9.6 9.6 9.6
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### Low Joint Accel Task:
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605110.146416206] [MPC_ROS_Interface]: MPC node is setting up ...
+[sim-3] 
+[sim-3]  #### arm Accel Task:
+[sim-3]  #### =============================================================================
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605110.147312156] [MPC_ROS_Interface]: Publishing SLQ-MPC messages on a separate thread.
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605110.147319656] [MPC_ROS_Interface]: MPC node is ready.
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605110.147321348] [MPC_ROS_Interface]: Start spinning now ...
+[sim-3] 
+[sim-3]  #### vrArm Accel Task loaded: true
+[sim-3] 
+[sim-3]  #### WBC weight:
+[sim-3]  #### =============================================================================
+[sim-3]  #### 'accLowJoint'...........................................................80
+[sim-3]  #### 'accLegLow'.............................................................20
+[sim-3]  #### 'accArm'................................................................60
+[sim-3]  #### 'accTorsoZero'...........................................................0
+[sim-3]  #### 'contactForce'.........................................................500
+[sim-3]  #### 'contactForceErrorThreshold'..........................................0.15
+[sim-3]  #### 'weightArmAccelReduced'.................................................30
+[sim-3]  #### 'forceThreshold'.........................................................5
+[sim-3]  #### 'transitionTime'.......................................................0.3
+[sim-3]  #### 'interpolationSpeed'...................................................300
+[sim-3] 
+[sim-3]  #### Contact Force Task Weight:
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### weightContactForce: 500
+[sim-3] 
+[sim-3]  #### contactForceErrorThreshold: 0.15 rad
+[sim-3] 
+[sim-3]  #### Adaptive Weight Settings:
+[sim-3]  ####   weightArmAccelOriginal: 60
+[sim-3] 
+[sim-3]  ####   weightArmAccelReduced: 30
+[sim-3] 
+[sim-3]  ####   forceThreshold: 5 N
+[sim-3] 
+[sim-3]  ####   transitionTime: 0.3 s
+[sim-3] 
+[sim-3]  ####   interpolationSpeed: 300 N/s
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### Force Control Kp/Kd Settings:
+[sim-3]  #### =============================================================================
+[sim-3] 
+[sim-3]  #### armJointKpForceControl: 350  32  32 150  35  35  35 350  32  32 150  35  35  35
+[sim-3] 
+[sim-3]  #### armJointKdForceControl:  9  6  6 20 15 15 15  9  6  6 20 15 15 15
+[sim-3]  #### =============================================================================
+[sim-3] robotVersion_: 60
+[sim-3] use_vr_control: 0
+[sim-3] enable_mpc: 1
+[sim-3] enable_manipulation_mpc: true
+[sim-3] wbc_frequency: 500
+[sim-3] WARNING: Loaded at least one default value in matrix: "observationKinematicLimit.max_vel"
+[sim-3] WARNING: Loaded at least one default value in matrix: "observationKinematicLimit.max_acc"
+[sim-3] WARNING: Loaded at least one default value in matrix: "observationKinematicLimit.max_jerk"
+[sim-3] WARNING: Loaded at least one default value in matrix: "optimizedTrajKinematicLimit.max_vel"
+[sim-3] WARNING: Loaded at least one default value in matrix: "optimizedTrajKinematicLimit.max_acc"
+[sim-3] WARNING: Loaded at least one default value in matrix: "optimizedTrajKinematicLimit.max_jerk"
+[sim-3] [INFO] [1797605110.154670905] [humanoid_controller]: [humanoidControllerWheelWbc] arm trajectory interpolator enable=false
+[sim-3] [jointCmdLimiter] qpos lowerBound: -0.001294         0   -1.5707  -0.17453   -2.0767   -3.1241         0   -3.1241   -1.5534   -1.5708   -1.5533   -1.5533   -3.1241   -1.5534   -3.1241   -0.7678   -1.5708   -1.5533   -1.5533
+[sim-3] [jointCmdLimiter] qpos upperBound:  1.1429  2.4871  1.3324 0.17453   2.618  3.1241  1.5534  3.1241  0.7678  1.5708  1.5533  1.5533  3.1241       0  3.1241  1.5534  1.5708  1.5533  1.5533
+[sim-3] [jointCmdLimiter] qvel lowerBound: -25.33 -25.33 -25.33 -25.33  -3.14  -18.8     -8   -7.5     -8  -17.5  -17.5  -17.5  -18.8     -8   -7.5     -8  -17.5  -17.5  -17.5
+[sim-3] [jointCmdLimiter] qvel upperBound: 25.33 25.33 25.33 25.33  3.14  18.8     8   7.5     8  17.5  17.5  17.5  18.8     8   7.5     8  17.5  17.5  17.5
+[sim-3] [jointCmdLimiter] torque Limit: 300 360 240  70  70  84  84  30  50 9.6 9.6 9.6  84  84  30  50 9.6 9.6 9.6
+[sim-3]  #### 'enable'.................................................................0
+[sim-3]  #### 'realTimeAccEnable'......................................................0
+[sim-3] [INFO] [1797605110.158175052] [humanoid_controller]: [humanoidControllerWheelWbc] final arm joint-limit velocity damper enable=true, soft_zone=0.14, stop_acceleration=80, max_velocity=4, settle_velocity=0.001, hard_epsilon=0.0001
+[sim-3] odom init: 0
+[sim-3] 0
+[sim-3] 0
+[sim-3] 0
+[sim-3] 0
+[sim-3] 0
+[sim-3] [INFO] [1797605110.159671434] [humanoid_controller]: [ControlDataManager] Using ROS topics for communication
+[sim-3] [INFO] [1797605110.159681168] [humanoid_controller]: ControlDataManager initialized: is_real=0, arm_num=14, low_joint_num=5
+[sim-3] [INFO] [1797605110.160828550] [humanoid_controller]: [ArmTrajReceiver] Subscribed /kuavo_arm_traj
+[sim-3] [INFO] [1797605110.160887071] [humanoid_controller]: [ArmTrajReceiver] init arm_num=14 service=/humanoid_wheel/set_incremental_arm_traj_link shm_capable=1 default_transport=0
+[sim-3] [INFO] [1797605110.161183958] [humanoid_controller]: ControlDataManager: All subscribers initialized (arm traj via ArmTrajReceiver, leg traj on dedicated callback thread)
+[sim-3] [INFO] [1797605110.161322286] [wheel_wbc]: [hal_recovery] subscribed /hal_recovery_event (volatile)
+[sim-3] [INFO] [1797605110.161443432] [humanoid_controller]: [ControlDataManager] Registered service: /change_arm_ctrl_mode
+[sim-3] [INFO] [1797605110.161551031] [humanoid_controller]: [ControlDataManager] Registered service: /lb_optimization_ik_service
+[sim-3] [INFO] [1797605110.161655312] [humanoid_controller]: [ControlDataManager] Registered service: /enable_lb_arm_quick_mode
+[sim-3] [INFO] [1797605110.161767733] [humanoid_controller]: [ControlDataManager] Registered service: /change_lb_mpc_obs_update_mode
+[sim-3] [INFO] [1797605110.161864816] [humanoid_controller]: [ControlDataManager] Registered service: /enable_vel_control
+[sim-3] [INFO] [1797605110.161949060] [humanoid_controller]: [ControlDataManager] Registered service: /enable_vr_arm_accel_task
+[sim-3] [INFO] [1797605110.162047116] [humanoid_controller]: [ControlDataManager] Registered service: /enable_arm_traj_interpolator
+[sim-3] [INFO] [1797605110.162139761] [humanoid_controller]: [ControlDataManager] Registered service: /enable_vr_arm_kpkd
+[sim-3] [INFO] [1797605110.162245225] [humanoid_controller]: [ControlDataManager] Registered service: /set_contact_force_params
+[sim-3] [INFO] [1797605110.162249874] [humanoid_controller]: [humanoidControllerWheelWbc] All ROS services registered through ControlDataManager
+[sim-3] [INFO] [1797605110.162255649] [humanoid_controller]: [32mModel dimensions:[0m
+[sim-3] [INFO] [1797605110.162260489] [humanoid_controller]: [32m - Number of joints (njoints): 21[0m
+[sim-3] [INFO] [1797605110.162263729] [humanoid_controller]: [32m - Configuration vector size (nq): 22[0m
+[sim-3] [INFO] [1797605110.162266261] [humanoid_controller]: [32m - Velocity vector size (nv): 22[0m
+[sim-3] [INFO] [1797605110.162268680] [humanoid_controller]: [32m
+[sim-3] Configuration vector (q) components:[0m
+[sim-3] [INFO] [1797605110.162273833] [humanoid_controller]: [32m - Joint 'universe': 1 DOF, q[0:0][0m
+[sim-3] [INFO] [1797605110.162276400] [humanoid_controller]: [32m - Joint 'root_joint': 3 DOF, q[1:3][0m
+[sim-3] [INFO] [1797605110.162279318] [humanoid_controller]: [32m - Joint 'ankle_joint': 1 DOF, q[4:4][0m
+[sim-3] [INFO] [1797605110.162281525] [humanoid_controller]: [32m - Joint 'knee_joint': 1 DOF, q[5:5][0m
+[sim-3] [INFO] [1797605110.162283838] [humanoid_controller]: [32m - Joint 'hip_pitch_joint': 1 DOF, q[6:6][0m
+[sim-3] [INFO] [1797605110.162286316] [humanoid_controller]: [32m - Joint 'hip_roll_joint': 1 DOF, q[7:7][0m
+[sim-3] [INFO] [1797605110.162304376] [humanoid_controller]: [32m - Joint 'waist_joint': 1 DOF, q[8:8][0m
+[sim-3] [INFO] [1797605110.162307046] [humanoid_controller]: [32m - Joint 'left_shoulder_pitch_joint': 1 DOF, q[9:9][0m
+[sim-3] [INFO] [1797605110.162309673] [humanoid_controller]: [32m - Joint 'left_shoulder_roll_joint': 1 DOF, q[10:10][0m
+[sim-3] [INFO] [1797605110.162312775] [humanoid_controller]: [32m - Joint 'left_shoulder_yaw_joint': 1 DOF, q[11:11][0m
+[sim-3] [INFO] [1797605110.162315625] [humanoid_controller]: [32m - Joint 'left_elbow_joint': 1 DOF, q[12:12][0m
+[sim-3] [INFO] [1797605110.162318242] [humanoid_controller]: [32m - Joint 'left_wrist_roll_joint': 1 DOF, q[13:13][0m
+[sim-3] [INFO] [1797605110.162320677] [humanoid_controller]: [32m - Joint 'left_wrist_yaw_joint': 1 DOF, q[14:14][0m
+[sim-3] [INFO] [1797605110.162323446] [humanoid_controller]: [32m - Joint 'left_wrist_pitch_joint': 1 DOF, q[15:15][0m
+[sim-3] [INFO] [1797605110.162325864] [humanoid_controller]: [32m - Joint 'right_shoulder_pitch_joint': 1 DOF, q[16:16][0m
+[sim-3] [INFO] [1797605110.162328065] [humanoid_controller]: [32m - Joint 'right_shoulder_roll_joint': 1 DOF, q[17:17][0m
+[sim-3] [INFO] [1797605110.162330255] [humanoid_controller]: [32m - Joint 'right_shoulder_yaw_joint': 1 DOF, q[18:18][0m
+[sim-3] [INFO] [1797605110.162334501] [humanoid_controller]: [32m - Joint 'right_elbow_joint': 1 DOF, q[19:19][0m
+[sim-3] [INFO] [1797605110.162336765] [humanoid_controller]: [32m - Joint 'right_wrist_roll_joint': 1 DOF, q[20:20][0m
+[sim-3] [INFO] [1797605110.162340296] [humanoid_controller]: [32m - Joint 'right_wrist_yaw_joint': 1 DOF, q[21:21][0m
+[sim-3] [INFO] [1797605110.162343053] [humanoid_controller]: [32m - Joint 'right_wrist_pitch_joint': 1 DOF, q[22:22][0m
+[sim-3] [INFO] [1797605110.162345429] [humanoid_controller]: [32m
+[sim-3] Velocity vector (v) components:[0m
+[sim-3] [INFO] [1797605110.162348730] [humanoid_controller]: [32m - Joint 'universe': 1 DOF, v[0:0][0m
+[sim-3] [INFO] [1797605110.162351049] [humanoid_controller]: [32m - Joint 'root_joint': 3 DOF, v[1:3][0m
+[sim-3] [INFO] [1797605110.162353264] [humanoid_controller]: [32m - Joint 'ankle_joint': 1 DOF, v[4:4][0m
+[sim-3] [INFO] [1797605110.162355427] [humanoid_controller]: [32m - Joint 'knee_joint': 1 DOF, v[5:5][0m
+[sim-3] [INFO] [1797605110.162357582] [humanoid_controller]: [32m - Joint 'hip_pitch_joint': 1 DOF, v[6:6][0m
+[sim-3] [INFO] [1797605110.162359787] [humanoid_controller]: [32m - Joint 'hip_roll_joint': 1 DOF, v[7:7][0m
+[sim-3] [INFO] [1797605110.162362020] [humanoid_controller]: [32m - Joint 'waist_joint': 1 DOF, v[8:8][0m
+[sim-3] [INFO] [1797605110.162364196] [humanoid_controller]: [32m - Joint 'left_shoulder_pitch_joint': 1 DOF, v[9:9][0m
+[sim-3] [INFO] [1797605110.162366479] [humanoid_controller]: [32m - Joint 'left_shoulder_roll_joint': 1 DOF, v[10:10][0m
+[sim-3] [INFO] [1797605110.162368682] [humanoid_controller]: [32m - Joint 'left_shoulder_yaw_joint': 1 DOF, v[11:11][0m
+[sim-3] [INFO] [1797605110.162371360] [humanoid_controller]: [32m - Joint 'left_elbow_joint': 1 DOF, v[12:12][0m
+[sim-3] [INFO] [1797605110.162373578] [humanoid_controller]: [32m - Joint 'left_wrist_roll_joint': 1 DOF, v[13:13][0m
+[sim-3] [INFO] [1797605110.162375777] [humanoid_controller]: [32m - Joint 'left_wrist_yaw_joint': 1 DOF, v[14:14][0m
+[sim-3] [INFO] [1797605110.162377991] [humanoid_controller]: [32m - Joint 'left_wrist_pitch_joint': 1 DOF, v[15:15][0m
+[sim-3] [INFO] [1797605110.162381605] [humanoid_controller]: [32m - Joint 'right_shoulder_pitch_joint': 1 DOF, v[16:16][0m
+[sim-3] [INFO] [1797605110.162384259] [humanoid_controller]: [32m - Joint 'right_shoulder_roll_joint': 1 DOF, v[17:17][0m
+[sim-3] [INFO] [1797605110.162386389] [humanoid_controller]: [32m - Joint 'right_shoulder_yaw_joint': 1 DOF, v[18:18][0m
+[sim-3] [INFO] [1797605110.162388526] [humanoid_controller]: [32m - Joint 'right_elbow_joint': 1 DOF, v[19:19][0m
+[sim-3] [INFO] [1797605110.162390804] [humanoid_controller]: [32m - Joint 'right_wrist_roll_joint': 1 DOF, v[20:20][0m
+[sim-3] [INFO] [1797605110.162392967] [humanoid_controller]: [32m - Joint 'right_wrist_yaw_joint': 1 DOF, v[21:21][0m
+[sim-3] [INFO] [1797605110.162395073] [humanoid_controller]: [32m - Joint 'right_wrist_pitch_joint': 1 DOF, v[22:22][0m
+[sim-3] [INFO] [1797605110.162397331] [humanoid_controller]: [32m
+[sim-3] Available joints in model with limits:[0m
+[sim-3] [INFO] [1797605110.162406307] [humanoid_controller]: [32m - Joint 1: root_joint [-1.79769e+308, 1.79769e+308][0m
+[sim-3] [INFO] [1797605110.162409515] [humanoid_controller]: [32m - Joint 2: ankle_joint [-1.79769e+308, 1.79769e+308][0m
+[sim-3] [INFO] [1797605110.162413153] [humanoid_controller]: [32m - Joint 3: knee_joint [-0.001294, 1.1429][0m
+[sim-3] [INFO] [1797605110.162416659] [humanoid_controller]: [32m - Joint 4: hip_pitch_joint [0, 2.4871][0m
+[sim-3] [INFO] [1797605110.162419253] [humanoid_controller]: [32m - Joint 5: hip_roll_joint [-1.5707, 1.3324][0m
+[sim-3] [INFO] [1797605110.162421941] [humanoid_controller]: [32m - Joint 6: waist_joint [-0.17453, 0.17453][0m
+[sim-3] [INFO] [1797605110.162424481] [humanoid_controller]: [32m - Joint 7: left_shoulder_pitch_joint [-2.0767, 2.618][0m
+[sim-3] [INFO] [1797605110.162426952] [humanoid_controller]: [32m - Joint 8: left_shoulder_roll_joint [-3.1241, 3.1241][0m
+[sim-3] [INFO] [1797605110.162429535] [humanoid_controller]: [32m - Joint 9: left_shoulder_yaw_joint [0, 1.5534][0m
+[sim-3] [INFO] [1797605110.162432142] [humanoid_controller]: [32m - Joint 10: left_elbow_joint [-3.1241, 3.1241][0m
+[sim-3] [INFO] [1797605110.162434992] [humanoid_controller]: [32m - Joint 11: left_wrist_roll_joint [-1.5534, 0.7678][0m
+[sim-3] [INFO] [1797605110.162437550] [humanoid_controller]: [32m - Joint 12: left_wrist_yaw_joint [-1.5708, 1.5708][0m
+[sim-3] [INFO] [1797605110.162440615] [humanoid_controller]: [32m - Joint 13: left_wrist_pitch_joint [-1.5533, 1.5533][0m
+[sim-3] [INFO] [1797605110.162443136] [humanoid_controller]: [32m - Joint 14: right_shoulder_pitch_joint [-1.5533, 1.5533][0m
+[sim-3] [INFO] [1797605110.162445955] [humanoid_controller]: [32m - Joint 15: right_shoulder_roll_joint [-3.1241, 3.1241][0m
+[sim-3] [INFO] [1797605110.162449712] [humanoid_controller]: [32m - Joint 16: right_shoulder_yaw_joint [-1.5534, 0][0m
+[sim-3] [INFO] [1797605110.162452206] [humanoid_controller]: [32m - Joint 17: right_elbow_joint [-3.1241, 3.1241][0m
+[sim-3] [INFO] [1797605110.162454668] [humanoid_controller]: [32m - Joint 18: right_wrist_roll_joint [-0.7678, 1.5534][0m
+[sim-3] [INFO] [1797605110.162457584] [humanoid_controller]: [32m - Joint 19: right_wrist_yaw_joint [-1.5708, 1.5708][0m
+[sim-3] [INFO] [1797605110.162460064] [humanoid_controller]: [32m - Joint 20: right_wrist_pitch_joint [-1.5533, 1.5533][0m
+[sim-3] [INFO] [1797605110.162463747] [humanoid_controller]: [WaistKinematics] Pinocchio interface set successfully. Frame 'waist_link' ID: 12
+[sim-3] [INFO] [1797605110.162466385] [humanoid_controller]: [humanoidController_wheel_wbc] WaistKinematics initialized with Pinocchio interface
+[sim-3] [INFO] [1797605110.163184311] [humanoid_controller]: [DesiredForceManager] Initialized. Subscribing to /desired_ee_force/left and /desired_ee_force/right
+[sim-3] [INFO] [1797605110.163192391] [humanoid_controller]: [DesiredForceManager] Subscribed to /enable_force_empty_detact and /force_disable
+[sim-3] [INFO] [1797605110.163195010] [humanoid_controller]: [DesiredForceManager] Interpolation speed: 300.00 N/s
+[sim-3] [INFO] [1797605110.163239615] [humanoid_controller]: Gensong grip PT gains: enabled=1 kp_scale=0.40 kd_scale=0.65
+[sim-3] [INFO] [1797605110.163244945] [humanoid_controller]: [DesiredForceManager] ContactForceWbc pointer set
+[sim-3] [INFO] [1797605110.163725404] [humanoid_controller]: [wbc_stiction] Initialized enabled=1 mode=integrator scale=1.00 coulomb_scale=0.80 gmob_beta=1.00 payload_ff=0(max=55.0N) payload_xy_ff=0(max=15.0N,scale=0.85) v0=0.030 v_gate=0.120 deadband=0.0015 leak=40.0s cushion=1 gmob_omega_knee=30.0 d_max_knee=100.0 d_max_arm=3.0 knee_lim=[0.00,2.49] ankle_lim=[-0.00,1.14] (source=env:GENSONG_STICTION_COMP=1)
+[sim-3] [INFO] [1797605110.164208474] [humanoid_controller]: [wbc_ee_trim] Initialized enabled=1 k_trim=2.20 k_rot=1.20 v_gate=0.060 deadband=0.0018m deadband_rot=0.0080rad max_trim=0.080rad slew=0.12rad/s grip_mask_y=1 adaptive_ff=0 frames_ready=1 (source=defaults(unit01_ee_trim))
+[sim-3] [INFO] [1797605110.164316835] [humanoid_controller]: [wbc_tool] Applied tool=bare_flange mass_L=0kg mass_R=0kg ramp=0s
+[sim-3] [INFO] [1797605110.164323830] [humanoid_controller]: [wbc_tool] Loaded startup tool inertial from /ws/gensong_asseets/composed/unit00/bare_flange/tool_inertial.json: Applied tool=bare_flange mass_L=0kg mass_R=0kg ramp=0s
+[sim-3] [INFO] [1797605110.164714489] [humanoid_controller]: [humanoidControllerWheelWbc] enable_base_emergency_stop: true
+[sim-3] [INFO] [1797605110.164926006] [humanoid_controller]: [humanoidControllerWheelWbc] Subscribed to /move_base/base_cmd_vel_status for base emergency stop protection
+[sim-3] [INFO] [1797605110.165015963] [humanoid_controller]: [humanoidControllerWheelWbc] Subscribed to /gensong_ik_replay/base_hold
+[sim-3] [INFO] [1797605110.165104829] [humanoid_controller]: [humanoidControllerWheelWbc] Subscribed to /hug/base_track_debug for Hug MPC clock alignment
+[sim-3] [WARN] [1797605110.165112067] [humanoid_controller]: [starting] Waiting for odometry data...
+[sim-3] [WARN] [1797605110.165251967] [humanoid_controller]: [callSimStartSrv] Waiting for sim_start service...
+[sim-3] [INFO] [1797605110.165462919] [humanoid_controller]: sim_start Service call succeeded with message: P5 simulator
+[sim-3] [INFO] [1797605110.165468129] [humanoid_controller]: Waiting for ControlDataManager data...
+[sim-3] [INFO] [1797605110.165488859] [humanoid_controller]: Data ready. Controller starting complete.
+[sim-3] [INFO] [1797605110.165497566] [humanoid_controller_manager]: Wbc control frequency: 500
+[sim-3] [INFO] [1797605110.166454385] [humanoid_controller]: [GensongBodyPt] body PT gains kp=[2200.0, 2000.0, 1600.0, 1200.0, 900.0] kd=[120.0, 110.0, 90.0, 70.0, 50.0] (source=env:GENSONG_BODY_PT_KD)
+[sim-3] [INFO] [1797605110.166471701] [humanoid_controller]: [GensongArmPt] override arm PT kp=[750.0, 650.0, 500.0, 360.0, 150.0, 120.0, 120.0]
+[sim-3] [INFO] [1797605110.166477611] [humanoid_controller]: [GensongArmPt] override arm PT kd=[25.0, 20.0, 15.0, 10.0, 8.0, 6.0, 6.0]
+[sim-3] [INFO] [1797605110.166482954] [humanoid_controller]: [GensongArmPt] enabled arm Coulomb FF=[0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00] Nm (v0=0.050 rad/s)
+[sim-3] [INFO] [1797605110.166490553] [humanoid_controller]: [GensongArmPt] enabled arm low-speed PT Ki=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] Nm/(rad*s) imax=[4.00, 3.50, 2.50, 2.50, 1.00, 0.80, 0.80] Nm (vmax=0.030 rad/s)
+[sim-3] [INFO] [1797605110.166500827] [humanoid_controller]: [SimRealParity] Enabled real WBC gains + GMOB/stiction + PT arm/body gains (armKpScales=[0.40,0.40,0.40,0.40,0.40,0.40,0.40]) + legPtMask=[1,1,1,1,1] legPtKp=[2200,2000,1600,1200,900] legPtKd=[120,110,90,70,50] wbcDelayCycles=0
+[sim-3] [INFO] [1797605110.415757041] [humanoid_controller]: [startup_home] Measured-state ramp: 2.00 s, max 30.00 deg/s, 60.00 deg/s^2
+[sim-3] [INFO] [1797605112.415803998] [humanoid_controller]: [startup_home] Settling: max position error 0.00 deg (joint 0), max velocity 0.00 deg/s (joint 0)
+[sim-3] [INFO] [1797605113.413828220] [humanoid_controller]: [startup_home] Feedback stationary; holding measured pose while waiting for MPC
+[sim-3] [INFO] [1797605113.415401163] [MRT_ROS_Interface]: MRT node is setting up ...
+[sim-3] [INFO] [1797605113.416347698] [MRT_ROS_Interface]: Publishing MRT messages on a separate thread.
+[sim-3] [INFO] [1797605113.416357665] [MRT_ROS_Interface]: MRT node is ready.
+[sim-3] [INFO] [1797605113.416694563] [humanoid_controller]: Waiting for the initial policy ...
+[mobile_manipulator_sqp_mpc_node-1] 
+[mobile_manipulator_sqp_mpc_node-1] #####################################################
+[mobile_manipulator_sqp_mpc_node-1] #####################################################
+[mobile_manipulator_sqp_mpc_node-1] #################  MPC is reset.  ###################
+[mobile_manipulator_sqp_mpc_node-1] #####################################################
+[mobile_manipulator_sqp_mpc_node-1] #####################################################
+[mobile_manipulator_sqp_mpc_node-1] [WARN] [1797605113.419823213] [humanoid_wheel_interface]: [MobileManipulatorReferenceManager] chest_link roll residual 0.024232; projecting torso pose to yaw/pitch
+[mobile_manipulator_sqp_mpc_node-1] [chase-dbg] RESETALL t=0
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605113.419871805] [mobile_manipulator]: [MobileManipulatorReferenceManager] reset torso require time: 0.104502 s, err:           0           0           0 0.000685071   0.0547068           0
+[mobile_manipulator_sqp_mpc_node-1] [chase-dbg] MTICK arm0 flag=0 desire=2 mpcMode=4 offlineArm=0 offlineAll=0 extern=2
+[mobile_manipulator_sqp_mpc_node-1] [chase-dbg] MTICK arm1 flag=0 desire=2 mpcMode=4 offlineArm=0 offlineAll=0 extern=2
+[sim-3] [INFO] [1797605113.424254075] [humanoid_controller]: [startup_home] Complete; MPC/WBC control ready
+[sim-3] reset MPC node
+[mobile_manipulator_sqp_mpc_node-1] [MobileManipulatorReferenceManager] MPC Control mode changed from 4 to 5: Switched to BodyEeOnly mode - coordinating the body with fixed chassis input
+[mobile_manipulator_sqp_mpc_node-1] [chase-dbg] SRV_RESET_TORSO t=1.79761e+09
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605114.640114605] [mobile_manipulator]: [setFocusEeCallback] focus_ee: [ 1 ]
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605114.640503107] [mobile_manipulator]: [setFocusZCallback] use_focus_z: [ 0 ]
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605114.644536848] [mobile_manipulator]: [MobileManipulatorReferenceManager] reset torso require time: 0.104502 s, err:           0           0           0 0.000685071   0.0547068           0
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605114.757437700] [mobile_manipulator]: [setFocusEeCallback] focus_ee: [ 1 ]
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605114.757551280] [mobile_manipulator]: [setFocusZCallback] use_focus_z: [ 0 ]
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605114.909531288] [mobile_manipulator]: [setFocusEeCallback] focus_ee: [ 1 ]
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605114.909604452] [mobile_manipulator]: [setFocusZCallback] use_focus_z: [ 0 ]
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605115.051382719] [mobile_manipulator]: [setFocusEeCallback] focus_ee: [ 1 ]
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605115.051457322] [mobile_manipulator]: [setFocusZCallback] use_focus_z: [ 0 ]
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605115.156985982] [mobile_manipulator]: [setLbMultiTimedOfflineTrajService] Replaced 2 timed trajectories; call enable to start at t=0
+[mobile_manipulator_sqp_mpc_node-1] [INFO] [1797605115.157620294] [mobile_manipulator]: [setLbOfflineTrajEnableService] Offline trajectory enable successfully
+[mobile_manipulator_sqp_mpc_node-1] [WARN] [1797605115.419932280] [humanoid_wheel_interface]: [MobileManipulatorReferenceManager] chest_link roll residual 0.028513; projecting torso pose to yaw/pitch
+[mobile_manipulator_sqp_mpc_node-1] [REFMGR-PROF][PUB] n=146 preAvg=7us eeLockPubAvg=2us eeMax=85us
+[mobile_manipulator_sqp_mpc_node-1] [chase-dbg] MTICK arm0 flag=0 desire=1 mpcMode=5 offlineArm=1 offlineAll=1 extern=2
+[mobile_manipulator_sqp_mpc_node-1] [chase-dbg] MTICK arm1 flag=0 desire=1 mpcMode=5 offlineArm=1 offlineAll=1 extern=2
+[mobile_manipulator_sqp_mpc_node-1] [WARN] [1797605117.421587316] [humanoid_wheel_interface]: [MobileManipulatorReferenceManager] chest_link roll residual 0.039829; projecting torso pose to yaw/pitch
+[mobile_manipulator_sqp_mpc_node-1] [REFMGR-PROF][PUB] n=427 preAvg=1us eeLockPubAvg=0us eeMax=3us
+[mobile_manipulator_sqp_mpc_node-1] [WARN] [1797605119.425816593] [humanoid_wheel_interface]: [MobileManipulatorReferenceManager] chest_link roll residual 0.014977; projecting torso pose to yaw/pitch
+[mobile_manipulator_sqp_mpc_node-1] [REFMGR-PROF][PUB] n=416 preAvg=1us eeLockPubAvg=0us eeMax=8us
+[mobile_manipulator_sqp_mpc_node-1] [chase-dbg] MTICK arm0 flag=0 desire=1 mpcMode=5 offlineArm=1 offlineAll=1 extern=2
+[mobile_manipulator_sqp_mpc_node-1] [chase-dbg] MTICK arm1 flag=0 desire=1 mpcMode=5 offlineArm=1 offlineAll=1 extern=2
+[mobile_manipulator_sqp_mpc_node-1] [WARN] [1797605121.442957853] [humanoid_wheel_interface]: [MobileManipulatorReferenceManager] chest_link roll residual 0.033590; projecting torso pose to yaw/pitch
+[mobile_manipulator_sqp_mpc_node-1] [REFMGR-PROF][PUB] n=407 preAvg=1us eeLockPubAvg=0us eeMax=4us
+[mobile_manipulator_sqp_mpc_node-1] [chase-dbg] MTICK arm0 flag=0 desire=1 mpcMode=5 offlineArm=1 offlineAll=1 extern=2
+[mobile_manipulator_sqp_mpc_node-1] [chase-dbg] MTICK arm1 flag=0 desire=1 mpcMode=5 offlineArm=1 offlineAll=1 extern=2

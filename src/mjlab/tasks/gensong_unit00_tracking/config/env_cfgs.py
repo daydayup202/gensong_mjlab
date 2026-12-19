@@ -1,0 +1,1281 @@
+"""Environment configuration for Unit00 V2.2 19-axis whole-body RL tracking."""
+
+from __future__ import annotations
+
+from mjlab.asset_zoo.robots.gensong_unit00_bare_flange import (
+  BODY_JOINTS,
+  get_unit00_scene_cfg,
+  get_unit00_sim_cfg,
+)
+from mjlab.envs import ManagerBasedRlEnvCfg
+from mjlab.envs.mdp import dr
+from mjlab.managers.action_manager import ActionTermCfg
+from mjlab.managers.command_manager import CommandTermCfg
+from mjlab.managers.curriculum_manager import CurriculumTermCfg
+from mjlab.managers.event_manager import EventTermCfg
+from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationTermCfg
+from mjlab.managers.reward_manager import RewardTermCfg
+from mjlab.managers.scene_entity_config import SceneEntityCfg
+from mjlab.managers.termination_manager import TerminationTermCfg
+from mjlab.tasks.gensong_unit00_tracking import mdp
+from mjlab.viewer import ViewerConfig
+
+
+def gensong_unit00_tracking_env_cfg(
+  *,
+  play: bool = False,
+  decimation: int = 10,
+  num_envs: int = 4096,
+  round2_rewards: bool = False,
+  enable_dr: bool = False,
+  curriculum_preset: str = "default",
+) -> ManagerBasedRlEnvCfg:
+  """Create fixed-base Unit00 V2.2 19-axis whole-body residual-PD tracking env cfg.
+
+  Args:
+    play: Disable training noise / initial-state perturbations / DR for deterministic eval.
+    decimation: Physics substeps per policy step at 500 Hz (10 -> 50 Hz, 5 -> 100 Hz).
+    num_envs: Default parallel GPU environments.
+    round2_rewards: Enable Round 2 worst-axis / per-axis fine / idle-axis anti-jitter terms.
+    enable_dr: Enable lightweight per-env joint friction & damping DR (training only).
+    curriculum_preset: Named stage schedule in ``mdp.CURRICULUM_PRESETS``.
+  """
+  ##
+  # Observations
+  # Actor: 354 dims, 100% real-robot deployable (encoders + reference + analytical FK).
+  # Critic: 398 dims = 354 clean actor dims + 44 privileged sim dims.
+  ##
+  actor_terms: dict[str, ObservationTermCfg] = {
+    "joint_pos": ObservationTermCfg(
+      func=mdp.body_joint_pos,
+      params={"command_name": "tracking"},
+    ),
+    "joint_vel": ObservationTermCfg(
+      func=mdp.body_joint_vel,
+      params={"command_name": "tracking"},
+    ),
+    "q_ref": ObservationTermCfg(
+      func=mdp.ref_joint_pos,
+      params={"command_name": "tracking"},
+    ),
+    "dq_ref": ObservationTermCfg(
+      func=mdp.ref_joint_vel,
+      params={"command_name": "tracking"},
+    ),
+    "q_err_history": ObservationTermCfg(
+      func=mdp.joint_pos_error,
+      params={"command_name": "tracking"},
+      history_length=mdp.Q_ERR_HISTORY_LEN,
+      flatten_history_dim=True,
+    ),
+    "dq_err": ObservationTermCfg(
+      func=mdp.joint_vel_error,
+      params={"command_name": "tracking"},
+    ),
+    "future_q_delta": ObservationTermCfg(
+      func=mdp.future_ref_pos_delta,
+      params={"command_name": "tracking"},
+    ),
+    "future_dq": ObservationTermCfg(
+      func=mdp.future_ref_vel,
+      params={"command_name": "tracking"},
+    ),
+    "flange_pos_err": ObservationTermCfg(
+      func=mdp.flange_pos_error,
+      params={"command_name": "tracking"},
+    ),
+    "flange_rot_err": ObservationTermCfg(
+      func=mdp.flange_rot_error,
+      params={"command_name": "tracking"},
+    ),
+    "last_action": ObservationTermCfg(
+      func=mdp.last_residual_action,
+      params={"action_name": "body_residual"},
+    ),
+  }
+
+  critic_terms: dict[str, ObservationTermCfg] = {
+    **actor_terms,
+    "joint_acc": ObservationTermCfg(
+      func=mdp.body_joint_acc,
+      params={"command_name": "tracking"},
+    ),
+    "actuator_torque_norm": ObservationTermCfg(
+      func=mdp.actuator_torque_norm,
+      params={"action_name": "body_residual"},
+    ),
+    "flange_pos_curr": ObservationTermCfg(
+      func=mdp.flange_pos_current,
+      params={"command_name": "tracking"},
+    ),
+  }
+
+  observations = {
+    "actor": ObservationGroupCfg(
+      terms=actor_terms,
+      concatenate_terms=True,
+      enable_corruption=not play,
+    ),
+    "critic": ObservationGroupCfg(
+      terms=critic_terms,
+      concatenate_terms=True,
+      enable_corruption=False,
+    ),
+  }
+
+  ##
+  # Actions (19-axis residual around 500 Hz reference + exact P2 low-level PD)
+  ##
+  actions: dict[str, ActionTermCfg] = {
+    "body_residual": mdp.Unit00ResidualPDActionCfg(
+      entity_name="robot",
+      command_name="tracking",
+    ),
+  }
+
+  ##
+  # Commands (pure-GPU analytical trajectory generator, 3 curriculum stages)
+  ##
+  episode_length_s = 10.0
+  default_stage_probs = (0.20, 0.30, 0.50) if round2_rewards else (0.15, 0.25, 0.60)
+  commands: dict[str, CommandTermCfg] = {
+    "tracking": mdp.Unit00TrackingCommandCfg(
+      entity_name="robot",
+      resampling_time_range=(episode_length_s + 5.0, episode_length_s + 5.0),
+      preview_offsets_s=mdp.DEFAULT_PREVIEW_OFFSETS_S,
+      stage_probs=default_stage_probs,
+      amplitude_scale=1.0,
+      freq_scale=1.0,
+      init_pos_noise_std=0.0 if play else 0.01,
+      init_vel_noise_std=0.0 if play else 0.02,
+      horizon_s=episode_length_s + 0.5,
+    ),
+  }
+
+  ##
+  # Events (plus optional lightweight joint friction & damping DR on training resets)
+  ##
+  events: dict[str, EventTermCfg | None] = {
+    "reset_scene": EventTermCfg(
+      func=mdp.reset_scene_to_default,
+      mode="reset",
+    ),
+  }
+  if enable_dr and not play:
+    body_joint_cfg = SceneEntityCfg("robot", joint_names=BODY_JOINTS)
+    events["joint_friction_dr"] = EventTermCfg(
+      func=dr.joint_friction,
+      mode="reset",
+      params={
+        "asset_cfg": body_joint_cfg,
+        "ranges": (0.85, 1.20),
+        "operation": "scale",
+      },
+    )
+    events["joint_damping_dr"] = EventTermCfg(
+      func=dr.joint_damping,
+      mode="reset",
+      params={
+        "asset_cfg": body_joint_cfg,
+        "ranges": (0.90, 1.10),
+        "operation": "scale",
+      },
+    )
+
+  ##
+  # Rewards (multi-scale joint pos, dual-flange pos/rot, velocity, smoothness, safety)
+  ##
+  q_s0, q_s1, q_s2 = mdp.JOINT_POS_SCALES_RAD
+  fp_s0, fp_s1, fp_s2 = mdp.FLANGE_POS_SCALES_M
+  fr_s0, fr_s1, fr_s2 = mdp.FLANGE_ROT_SCALES_RAD
+
+  rewards: dict[str, RewardTermCfg] = {
+    # Joint position multi-scale: 5 deg / 1 deg / 0.2 deg
+    "track_q_5deg": RewardTermCfg(
+      func=mdp.track_joint_pos_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": q_s0},
+    ),
+    "track_q_1deg": RewardTermCfg(
+      func=mdp.track_joint_pos_exp,
+      weight=3.0,
+      params={"command_name": "tracking", "std": q_s1},
+    ),
+    "track_q_0p2deg": RewardTermCfg(
+      func=mdp.track_joint_pos_exp,
+      weight=4.0,
+      params={"command_name": "tracking", "std": q_s2},
+    ),
+    # Dual-flange position multi-scale: 50 mm / 10 mm / 2 mm
+    "track_flange_pos_50mm": RewardTermCfg(
+      func=mdp.track_flange_pos_exp,
+      weight=1.5,
+      params={"command_name": "tracking", "std": fp_s0},
+    ),
+    "track_flange_pos_10mm": RewardTermCfg(
+      func=mdp.track_flange_pos_exp,
+      weight=2.5,
+      params={"command_name": "tracking", "std": fp_s1},
+    ),
+    "track_flange_pos_2mm": RewardTermCfg(
+      func=mdp.track_flange_pos_exp,
+      weight=3.5,
+      params={"command_name": "tracking", "std": fp_s2},
+    ),
+    # Dual-flange orientation multi-scale: 10 deg / 2 deg / 0.5 deg
+    "track_flange_rot_10deg": RewardTermCfg(
+      func=mdp.track_flange_rot_exp,
+      weight=1.0,
+      params={"command_name": "tracking", "std": fr_s0},
+    ),
+    "track_flange_rot_2deg": RewardTermCfg(
+      func=mdp.track_flange_rot_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": fr_s1},
+    ),
+    "track_flange_rot_0p5deg": RewardTermCfg(
+      func=mdp.track_flange_rot_exp,
+      weight=3.0,
+      params={"command_name": "tracking", "std": fr_s2},
+    ),
+    # Joint velocity tracking (coarse + fine)
+    "track_dq_coarse": RewardTermCfg(
+      func=mdp.track_joint_vel_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": 0.15},
+    ),
+    "track_dq_fine": RewardTermCfg(
+      func=mdp.track_joint_vel_exp,
+      weight=2.0 if round2_rewards else 1.5,
+      params={"command_name": "tracking", "std": 0.03},
+    ),
+    # Action regularization and smoothness (1st & 2nd difference)
+    "action_l2": RewardTermCfg(
+      func=mdp.residual_action_l2,
+      weight=-0.005,
+      params={"action_name": "body_residual"},
+    ),
+    "action_rate_l2": RewardTermCfg(
+      func=mdp.residual_action_rate_l2,
+      weight=-0.05,
+    ),
+    "action_acc_l2": RewardTermCfg(
+      func=mdp.residual_action_acc_l2,
+      weight=-0.02,
+    ),
+    # Torque, saturation, joint limits, and acceleration stability
+    "torque_l2": RewardTermCfg(
+      func=mdp.normalized_torque_l2,
+      weight=-0.02,
+      params={"action_name": "body_residual"},
+    ),
+    "torque_saturation": RewardTermCfg(
+      func=mdp.torque_saturation_penalty,
+      weight=-2.0,
+      params={"threshold": 0.95, "action_name": "body_residual"},
+    ),
+    "joint_pos_limits": RewardTermCfg(
+      func=mdp.unit00_joint_pos_limits,
+      weight=-20.0,
+      params={"command_name": "tracking"},
+    ),
+    "joint_acc_l2": RewardTermCfg(
+      func=mdp.unit00_joint_acc_l2,
+      weight=-1.0e-4,
+      params={"command_name": "tracking"},
+    ),
+  }
+  if round2_rewards:
+    rewards.update(
+      {
+        # Per-axis ultra-fine & worst-axis (L_inf) tracking so low-leverage yaw axes
+        # cannot hide inside the 19-axis mean squared error.
+        "track_q_per_axis_0p08deg": RewardTermCfg(
+          func=mdp.track_joint_pos_per_axis_exp,
+          weight=3.5,
+          params={"command_name": "tracking", "std": mdp.JOINT_POS_ULTRA_FINE_RAD},
+        ),
+        "track_q_max_0p15deg": RewardTermCfg(
+          func=mdp.track_joint_pos_max_exp,
+          weight=3.5,
+          params={"command_name": "tracking", "std": mdp.JOINT_POS_MAX_SCALE_RAD},
+        ),
+        "track_dq_max_fine": RewardTermCfg(
+          func=mdp.track_joint_vel_max_exp,
+          weight=1.0,
+          params={"command_name": "tracking", "std": 0.04},
+        ),
+        # Stationary/idle-axis anti-jitter regularization (preview-aware; never adds
+        # |a_i|^2 so static gravity-compensation residuals remain unobstructed; balanced
+        # so low-inertia wrist exploration std does not collapse prematurely at 100 Hz).
+        "idle_q_fine": RewardTermCfg(
+          func=mdp.idle_joint_pos_fine_penalty,
+          weight=-1.5,
+          params={"command_name": "tracking", "std": 5.0e-4},
+        ),
+        "idle_dq_l2": RewardTermCfg(
+          func=mdp.idle_joint_vel_l2_penalty,
+          weight=-1.0,
+          params={"command_name": "tracking"},
+        ),
+        "idle_dq_fine": RewardTermCfg(
+          func=mdp.idle_joint_vel_fine_penalty,
+          weight=-1.2,
+          params={"command_name": "tracking", "std": 3.0e-3},
+        ),
+        "idle_action_rate_l2": RewardTermCfg(
+          func=mdp.idle_action_rate_l2_penalty,
+          weight=-0.08,
+          params={"command_name": "tracking"},
+        ),
+      }
+    )
+
+  ##
+  # Terminations
+  ##
+  terminations: dict[str, TerminationTermCfg] = {
+    "time_out": TerminationTermCfg(func=mdp.time_out, time_out=True),
+    "tracking_divergence": TerminationTermCfg(
+      func=mdp.tracking_divergence,
+      params={"max_pos_err_rad": 1.2, "command_name": "tracking"},
+    ),
+  }
+
+  ##
+  # Curriculum interface (exposes runtime schedule & logs difficulty state)
+  ##
+  curriculum: dict[str, CurriculumTermCfg] = {
+    "tracking_difficulty": CurriculumTermCfg(
+      func=mdp.tracking_difficulty_curriculum,
+      params={
+        "command_name": "tracking",
+        "action_name": "body_residual",
+        "stage_preset": curriculum_preset,
+        "enabled": False,
+      },
+    ),
+  }
+
+  ##
+  # Scene & Simulation (strictly P2.5 fixed_base=True, 500 Hz physics)
+  ##
+  scene = get_unit00_scene_cfg(mjwarp=True, fixed_base=True)
+  scene.num_envs = 1 if play else num_envs
+  scene.env_spacing = 2.5
+
+  sim = get_unit00_sim_cfg()
+  # Fixed-base Unit00 has 0 wheel-floor contacts and <= 40 total constraints;
+  # tight allocation keeps RTX 5060 (8 GB) VRAM low even at 2048-4096 envs.
+  sim.nconmax = 16
+  sim.njmax = 64
+
+  return ManagerBasedRlEnvCfg(
+    scene=scene,
+    observations=observations,
+    actions=actions,
+    commands=commands,
+    events=events,
+    rewards=rewards,
+    terminations=terminations,
+    curriculum=curriculum,
+    viewer=ViewerConfig(
+      origin_type=ViewerConfig.OriginType.ASSET_BODY,
+      entity_name="robot",
+      body_name="waist_link",
+      distance=2.6,
+      fovy=50.0,
+      elevation=-10.0,
+      azimuth=180.0,
+    ),
+    sim=sim,
+    decimation=decimation,
+    episode_length_s=episode_length_s,
+  )
+
+
+def gensong_unit00_mobile_tracking_env_cfg(
+  *,
+  play: bool = False,
+  decimation: int = 5,
+  num_envs: int = 4096,
+  enable_dr: bool = True,
+  enable_curriculum: bool = True,
+) -> ManagerBasedRlEnvCfg:
+  """Create P6 mobile-base Unit00 V2.2 19-axis whole-body residual-PD tracking env cfg.
+
+  Strictly follows Route 11A:
+    - Real planar mobile base (``fixed_base=False``) with 4 wheel-ground contacts.
+    - 2 drive wheels are driven exclusively by the ``kuavo-ros2`` differential wheel
+      speed controller at 500 Hz.
+    - 100 Hz RL outputs only the 19-axis body residual ``Δq_RL`` while observing
+      deployable base twist/acceleration and future base command preview.
+  """
+  ##
+  # Observations
+  # Actor: 370 dims = 354 P4 local body/flange dims + 16 deployable mobile-base dims.
+  # Critic: 422 dims = 370 clean actor dims + 44 P4 privileged body + 8 privileged base/wheel.
+  ##
+  actor_terms: dict[str, ObservationTermCfg] = {
+    "joint_pos": ObservationTermCfg(
+      func=mdp.body_joint_pos,
+      params={"command_name": "tracking"},
+    ),
+    "joint_vel": ObservationTermCfg(
+      func=mdp.body_joint_vel,
+      params={"command_name": "tracking"},
+    ),
+    "q_ref": ObservationTermCfg(
+      func=mdp.ref_joint_pos,
+      params={"command_name": "tracking"},
+    ),
+    "dq_ref": ObservationTermCfg(
+      func=mdp.ref_joint_vel,
+      params={"command_name": "tracking"},
+    ),
+    "q_err_history": ObservationTermCfg(
+      func=mdp.joint_pos_error,
+      params={"command_name": "tracking"},
+      history_length=mdp.Q_ERR_HISTORY_LEN,
+      flatten_history_dim=True,
+    ),
+    "dq_err": ObservationTermCfg(
+      func=mdp.joint_vel_error,
+      params={"command_name": "tracking"},
+    ),
+    "future_q_delta": ObservationTermCfg(
+      func=mdp.future_ref_pos_delta,
+      params={"command_name": "tracking"},
+    ),
+    "future_dq": ObservationTermCfg(
+      func=mdp.future_ref_vel,
+      params={"command_name": "tracking"},
+    ),
+    "flange_pos_err": ObservationTermCfg(
+      func=mdp.flange_pos_error,
+      params={"command_name": "tracking"},
+    ),
+    "flange_rot_err": ObservationTermCfg(
+      func=mdp.flange_rot_error,
+      params={"command_name": "tracking"},
+    ),
+    "last_action": ObservationTermCfg(
+      func=mdp.last_residual_action,
+      params={"action_name": "body_residual"},
+    ),
+    # Mobile-base deployable observations (wheel odometry / IMU / planner preview).
+    "base_vel_body": ObservationTermCfg(
+      func=mdp.base_vel_body,
+      params={"command_name": "tracking"},
+    ),
+    "base_acc_body": ObservationTermCfg(
+      func=mdp.base_acc_body,
+      params={"command_name": "tracking"},
+    ),
+    "base_cmd_curr": ObservationTermCfg(
+      func=mdp.base_cmd_curr,
+      params={"command_name": "tracking"},
+    ),
+    "future_base_cmd": ObservationTermCfg(
+      func=mdp.future_base_cmd,
+      params={"command_name": "tracking"},
+    ),
+  }
+
+  critic_terms: dict[str, ObservationTermCfg] = {
+    **actor_terms,
+    "joint_acc": ObservationTermCfg(
+      func=mdp.body_joint_acc,
+      params={"command_name": "tracking"},
+    ),
+    "actuator_torque_norm": ObservationTermCfg(
+      func=mdp.actuator_torque_norm,
+      params={"action_name": "body_residual"},
+    ),
+    "flange_pos_curr": ObservationTermCfg(
+      func=mdp.flange_pos_current,
+      params={"command_name": "tracking"},
+    ),
+    "base_qacc_body": ObservationTermCfg(
+      func=mdp.base_qacc_body,
+      params={"command_name": "tracking"},
+    ),
+    "drive_wheel_vel": ObservationTermCfg(
+      func=mdp.drive_wheel_vel,
+      params={"command_name": "tracking"},
+    ),
+    "wheel_torque_norm": ObservationTermCfg(
+      func=mdp.wheel_torque_norm,
+      params={"action_name": "body_residual"},
+    ),
+    "base_vel_track_err_norm": ObservationTermCfg(
+      func=mdp.base_vel_track_err_norm,
+      params={"command_name": "tracking"},
+    ),
+  }
+
+  observations = {
+    "actor": ObservationGroupCfg(
+      terms=actor_terms,
+      concatenate_terms=True,
+      enable_corruption=not play,
+    ),
+    "critic": ObservationGroupCfg(
+      terms=critic_terms,
+      concatenate_terms=True,
+      enable_corruption=False,
+    ),
+  }
+
+  ##
+  # Actions (Route 11A: 19-axis RL residual PD + 500 Hz differential wheel controller)
+  ##
+  actions: dict[str, ActionTermCfg] = {
+    "body_residual": mdp.Unit00MobileResidualPDActionCfg(
+      entity_name="robot",
+      command_name="tracking",
+    ),
+  }
+
+  ##
+  # Commands (coupled 19-axis [3.0 rad/s elbow/wrist] + 4-regime mobile base)
+  ##
+  episode_length_s = 10.0
+  commands: dict[str, CommandTermCfg] = {
+    "tracking": mdp.Unit00MobileTrackingCommandCfg(
+      entity_name="robot",
+      resampling_time_range=(episode_length_s + 5.0, episode_length_s + 5.0),
+      preview_offsets_s=mdp.DEFAULT_PREVIEW_OFFSETS_S,
+      stage_probs=(0.20, 0.25, 0.55),
+      amplitude_scale=1.0,
+      freq_scale=1.0,
+      base_regime_probs=(0.20, 0.30, 0.20, 0.30),
+      base_vel_scale=1.0,
+      base_acc_scale=1.0,
+      causal_preview_prob=0.0 if play else 0.20,
+      init_pos_noise_std=0.0 if play else 0.01,
+      init_vel_noise_std=0.0 if play else 0.02,
+      horizon_s=episode_length_s + 0.5,
+    ),
+  }
+
+  ##
+  # Events (lightweight body joint friction & damping DR during training)
+  ##
+  events: dict[str, EventTermCfg | None] = {
+    "reset_scene": EventTermCfg(
+      func=mdp.reset_scene_to_default,
+      mode="reset",
+    ),
+  }
+  if enable_dr and not play:
+    body_joint_cfg = SceneEntityCfg("robot", joint_names=BODY_JOINTS)
+    events["joint_friction_dr"] = EventTermCfg(
+      func=dr.joint_friction,
+      mode="reset",
+      params={
+        "asset_cfg": body_joint_cfg,
+        "ranges": (0.85, 1.20),
+        "operation": "scale",
+      },
+    )
+    events["joint_damping_dr"] = EventTermCfg(
+      func=dr.joint_damping,
+      mode="reset",
+      params={
+        "asset_cfg": body_joint_cfg,
+        "ranges": (0.90, 1.10),
+        "operation": "scale",
+      },
+    )
+
+  ##
+  # Rewards (proven P4 Round 2 multi-scale + worst-axis + base-aware idle suppression)
+  ##
+  q_s0, q_s1, q_s2 = mdp.JOINT_POS_SCALES_RAD
+  fp_s0, fp_s1, fp_s2 = mdp.FLANGE_POS_SCALES_M
+  fr_s0, fr_s1, fr_s2 = mdp.FLANGE_ROT_SCALES_RAD
+
+  rewards: dict[str, RewardTermCfg] = {
+    "track_q_5deg": RewardTermCfg(
+      func=mdp.track_joint_pos_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": q_s0},
+    ),
+    "track_q_1deg": RewardTermCfg(
+      func=mdp.track_joint_pos_exp,
+      weight=3.0,
+      params={"command_name": "tracking", "std": q_s1},
+    ),
+    "track_q_0p2deg": RewardTermCfg(
+      func=mdp.track_joint_pos_exp,
+      weight=4.0,
+      params={"command_name": "tracking", "std": q_s2},
+    ),
+    "track_flange_pos_50mm": RewardTermCfg(
+      func=mdp.track_flange_pos_exp,
+      weight=1.5,
+      params={"command_name": "tracking", "std": fp_s0},
+    ),
+    "track_flange_pos_10mm": RewardTermCfg(
+      func=mdp.track_flange_pos_exp,
+      weight=2.5,
+      params={"command_name": "tracking", "std": fp_s1},
+    ),
+    "track_flange_pos_2mm": RewardTermCfg(
+      func=mdp.track_flange_pos_exp,
+      weight=3.5,
+      params={"command_name": "tracking", "std": fp_s2},
+    ),
+    "track_flange_rot_10deg": RewardTermCfg(
+      func=mdp.track_flange_rot_exp,
+      weight=1.0,
+      params={"command_name": "tracking", "std": fr_s0},
+    ),
+    "track_flange_rot_2deg": RewardTermCfg(
+      func=mdp.track_flange_rot_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": fr_s1},
+    ),
+    "track_flange_rot_0p5deg": RewardTermCfg(
+      func=mdp.track_flange_rot_exp,
+      weight=3.0,
+      params={"command_name": "tracking", "std": fr_s2},
+    ),
+    "track_dq_coarse": RewardTermCfg(
+      func=mdp.track_joint_vel_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": 0.15},
+    ),
+    "track_dq_fine": RewardTermCfg(
+      func=mdp.track_joint_vel_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": 0.03},
+    ),
+    "action_l2": RewardTermCfg(
+      func=mdp.residual_action_l2,
+      weight=-0.005,
+      params={"action_name": "body_residual"},
+    ),
+    "action_rate_l2": RewardTermCfg(
+      func=mdp.residual_action_rate_l2,
+      weight=-0.05,
+    ),
+    "action_acc_l2": RewardTermCfg(
+      func=mdp.residual_action_acc_l2,
+      weight=-0.02,
+    ),
+    "torque_l2": RewardTermCfg(
+      func=mdp.normalized_torque_l2,
+      weight=-0.02,
+      params={"action_name": "body_residual"},
+    ),
+    "torque_saturation": RewardTermCfg(
+      func=mdp.torque_saturation_penalty,
+      weight=-2.0,
+      params={"threshold": 0.95, "action_name": "body_residual"},
+    ),
+    "joint_pos_limits": RewardTermCfg(
+      func=mdp.unit00_joint_pos_limits,
+      weight=-20.0,
+      params={"command_name": "tracking"},
+    ),
+    "joint_acc_l2": RewardTermCfg(
+      func=mdp.unit00_joint_acc_l2,
+      weight=-1.0e-4,
+      params={"command_name": "tracking"},
+    ),
+    # Round 2 ultra-fine & worst-axis precision terms.
+    "track_q_per_axis_0p08deg": RewardTermCfg(
+      func=mdp.track_joint_pos_per_axis_exp,
+      weight=3.5,
+      params={"command_name": "tracking", "std": mdp.JOINT_POS_ULTRA_FINE_RAD},
+    ),
+    "track_q_max_0p15deg": RewardTermCfg(
+      func=mdp.track_joint_pos_max_exp,
+      weight=3.5,
+      params={"command_name": "tracking", "std": mdp.JOINT_POS_MAX_SCALE_RAD},
+    ),
+    "track_dq_max_fine": RewardTermCfg(
+      func=mdp.track_joint_vel_max_exp,
+      weight=1.0,
+      params={"command_name": "tracking", "std": 0.04},
+    ),
+    "idle_q_fine": RewardTermCfg(
+      func=mdp.idle_joint_pos_fine_penalty,
+      weight=-1.5,
+      params={"command_name": "tracking", "std": 5.0e-4},
+    ),
+    "idle_dq_l2": RewardTermCfg(
+      func=mdp.idle_joint_vel_l2_penalty,
+      weight=-1.0,
+      params={"command_name": "tracking"},
+    ),
+    "idle_dq_fine": RewardTermCfg(
+      func=mdp.idle_joint_vel_fine_penalty,
+      weight=-1.2,
+      params={"command_name": "tracking", "std": 3.0e-3},
+    ),
+    # Base-motion-aware idle action-rate penalty (active only when base is also still).
+    "idle_action_rate_l2": RewardTermCfg(
+      func=mdp.mobile_idle_action_rate_l2_penalty,
+      weight=-0.08,
+      params={"command_name": "tracking"},
+    ),
+  }
+
+  ##
+  # Terminations (body divergence + mobile base/wheel anomaly guard)
+  ##
+  terminations: dict[str, TerminationTermCfg] = {
+    "time_out": TerminationTermCfg(func=mdp.time_out, time_out=True),
+    "tracking_divergence": TerminationTermCfg(
+      func=mdp.mobile_tracking_divergence,
+      params={"max_pos_err_rad": 1.2, "command_name": "tracking"},
+    ),
+  }
+
+  ##
+  # Curriculum (synchronized 19-axis + mobile base speed/acceleration ramp)
+  ##
+  curriculum: dict[str, CurriculumTermCfg] = {
+    "mobile_tracking_difficulty": CurriculumTermCfg(
+      func=mdp.mobile_tracking_curriculum,
+      params={
+        "command_name": "tracking",
+        "action_name": "body_residual",
+        "enabled": enable_curriculum and not play,
+      },
+    ),
+  }
+
+  ##
+  # Scene & Simulation (real planar mobile base + 4 wheel-ground contacts, 500 Hz)
+  ##
+  scene = get_unit00_scene_cfg(mjwarp=True, fixed_base=False)
+  scene.num_envs = 1 if play else num_envs
+  scene.env_spacing = 3.0
+
+  sim = get_unit00_sim_cfg()
+  # Mobile Unit00 has 6 wheel-floor contacts (2x2 drive + 2 passive) and ~32-48 constraints.
+  sim.nconmax = 24
+  sim.njmax = 96
+
+  return ManagerBasedRlEnvCfg(
+    scene=scene,
+    observations=observations,
+    actions=actions,
+    commands=commands,
+    events=events,
+    rewards=rewards,
+    terminations=terminations,
+    curriculum=curriculum,
+    viewer=ViewerConfig(
+      origin_type=ViewerConfig.OriginType.ASSET_BODY,
+      entity_name="robot",
+      body_name="waist_link",
+      distance=2.8,
+      fovy=50.0,
+      elevation=-12.0,
+      azimuth=180.0,
+    ),
+    sim=sim,
+    decimation=decimation,
+    episode_length_s=episode_length_s,
+  )
+
+
+_SIM2REAL_UPPER_LINK_BODIES: tuple[str, ...] = (
+  "ankle_link",
+  "knee_link",
+  "hip_pitch_link",
+  "hip_roll_link",
+  "waist_link",
+  "left_shoulder_pitch_link",
+  "left_shoulder_roll_link",
+  "left_shoulder_yaw_link",
+  "left_elbow_link",
+  "left_wrist_roll_link",
+  "left_wrist_yaw_link",
+  "right_shoulder_pitch_link",
+  "right_shoulder_roll_link",
+  "right_shoulder_yaw_link",
+  "right_elbow_link",
+  "right_wrist_roll_link",
+  "right_wrist_yaw_link",
+)
+
+
+def gensong_unit00_sim2real_tracking_env_cfg(
+  *,
+  play: bool = False,
+  decimation: int = 5,
+  num_envs: int = 4096,
+  enable_dr: bool = True,
+  enable_curriculum: bool = False,
+) -> ManagerBasedRlEnvCfg:
+  """Create P7 Sim2Real Unit00 V2.2 19-axis mobile-base robust tracking env cfg.
+
+  Preserves exact 370-dim deployable Actor and 422-dim privileged Critic schemas
+  (warm-start compatible with P6 ``model_3999.pt``) while aligning with real Unit00
+  All-19 PT (Ti5 ``0x200F``, 1 kHz SOEM) hardware and injecting full Sim2Real DR:
+    1. Substep-resolution action delay (0-10 ms) & actor sensor delay (0-6 ms);
+    2. Actor-only encoder / FK / odometry+IMU Gaussian noise (Critic stays 100% clean);
+    3. Per-joint servo ``kp``/``kd`` DR (x[0.85, 1.15]), wider joint friction
+       (x[0.75, 1.35]) & damping (x[0.80, 1.25]), plus static cable torque bias;
+    4. Consistent upper-body mass/inertia DR (~+/-10%) + unknown dual bare-flange
+       payloads (0-1.0 kg each at [0.046, 0, -0.04] +/- 25 mm COM eccentricity);
+    5. Wheel-ground floor friction DR (x[0.60, 1.20]) + wheel speed-loop gain DR
+       (x[0.80, 1.20]), with 25% stationary-base share and 25% causal preview masking.
+  """
+  use_s2r = enable_dr and not play
+
+  ##
+  # Asymmetric Actor (370 dims, noisy+delayed in training) / Critic (422 dims, 100% clean)
+  ##
+  actor_terms: dict[str, ObservationTermCfg] = {
+    "joint_pos": ObservationTermCfg(
+      func=mdp.sim2real_body_joint_pos,
+      params={"command_name": "tracking", "action_name": "body_residual"},
+    ),
+    "joint_vel": ObservationTermCfg(
+      func=mdp.sim2real_body_joint_vel,
+      params={"command_name": "tracking", "action_name": "body_residual"},
+    ),
+    "q_ref": ObservationTermCfg(
+      func=mdp.ref_joint_pos,
+      params={"command_name": "tracking"},
+    ),
+    "dq_ref": ObservationTermCfg(
+      func=mdp.ref_joint_vel,
+      params={"command_name": "tracking"},
+    ),
+    "q_err_history": ObservationTermCfg(
+      func=mdp.sim2real_joint_pos_error,
+      params={"command_name": "tracking", "action_name": "body_residual"},
+      history_length=mdp.Q_ERR_HISTORY_LEN,
+      flatten_history_dim=True,
+    ),
+    "dq_err": ObservationTermCfg(
+      func=mdp.sim2real_joint_vel_error,
+      params={"command_name": "tracking", "action_name": "body_residual"},
+    ),
+    "future_q_delta": ObservationTermCfg(
+      func=mdp.future_ref_pos_delta,
+      params={"command_name": "tracking"},
+    ),
+    "future_dq": ObservationTermCfg(
+      func=mdp.future_ref_vel,
+      params={"command_name": "tracking"},
+    ),
+    "flange_pos_err": ObservationTermCfg(
+      func=mdp.sim2real_flange_pos_error,
+      params={"command_name": "tracking", "action_name": "body_residual"},
+    ),
+    "flange_rot_err": ObservationTermCfg(
+      func=mdp.sim2real_flange_rot_error,
+      params={"command_name": "tracking", "action_name": "body_residual"},
+    ),
+    "last_action": ObservationTermCfg(
+      func=mdp.last_residual_action,
+      params={"action_name": "body_residual"},
+    ),
+    "base_vel_body": ObservationTermCfg(
+      func=mdp.sim2real_base_vel_body,
+      params={"command_name": "tracking", "action_name": "body_residual"},
+    ),
+    "base_acc_body": ObservationTermCfg(
+      func=mdp.sim2real_base_acc_body,
+      params={"command_name": "tracking", "action_name": "body_residual"},
+    ),
+    "base_cmd_curr": ObservationTermCfg(
+      func=mdp.base_cmd_curr,
+      params={"command_name": "tracking"},
+    ),
+    "future_base_cmd": ObservationTermCfg(
+      func=mdp.future_base_cmd,
+      params={"command_name": "tracking"},
+    ),
+  }
+
+  # Critic always reads 100% clean, zero-delay, zero-noise state + privileged terms.
+  critic_terms: dict[str, ObservationTermCfg] = {
+    "joint_pos": ObservationTermCfg(
+      func=mdp.body_joint_pos,
+      params={"command_name": "tracking"},
+    ),
+    "joint_vel": ObservationTermCfg(
+      func=mdp.body_joint_vel,
+      params={"command_name": "tracking"},
+    ),
+    "q_ref": ObservationTermCfg(
+      func=mdp.ref_joint_pos,
+      params={"command_name": "tracking"},
+    ),
+    "dq_ref": ObservationTermCfg(
+      func=mdp.ref_joint_vel,
+      params={"command_name": "tracking"},
+    ),
+    "q_err_history": ObservationTermCfg(
+      func=mdp.joint_pos_error,
+      params={"command_name": "tracking"},
+      history_length=mdp.Q_ERR_HISTORY_LEN,
+      flatten_history_dim=True,
+    ),
+    "dq_err": ObservationTermCfg(
+      func=mdp.joint_vel_error,
+      params={"command_name": "tracking"},
+    ),
+    "future_q_delta": ObservationTermCfg(
+      func=mdp.future_ref_pos_delta,
+      params={"command_name": "tracking"},
+    ),
+    "future_dq": ObservationTermCfg(
+      func=mdp.future_ref_vel,
+      params={"command_name": "tracking"},
+    ),
+    "flange_pos_err": ObservationTermCfg(
+      func=mdp.flange_pos_error,
+      params={"command_name": "tracking"},
+    ),
+    "flange_rot_err": ObservationTermCfg(
+      func=mdp.flange_rot_error,
+      params={"command_name": "tracking"},
+    ),
+    "last_action": ObservationTermCfg(
+      func=mdp.last_residual_action,
+      params={"action_name": "body_residual"},
+    ),
+    "base_vel_body": ObservationTermCfg(
+      func=mdp.base_vel_body,
+      params={"command_name": "tracking"},
+    ),
+    "base_acc_body": ObservationTermCfg(
+      func=mdp.base_acc_body,
+      params={"command_name": "tracking"},
+    ),
+    "base_cmd_curr": ObservationTermCfg(
+      func=mdp.base_cmd_curr,
+      params={"command_name": "tracking"},
+    ),
+    "future_base_cmd": ObservationTermCfg(
+      func=mdp.future_base_cmd,
+      params={"command_name": "tracking"},
+    ),
+    "joint_acc": ObservationTermCfg(
+      func=mdp.body_joint_acc,
+      params={"command_name": "tracking"},
+    ),
+    "actuator_torque_norm": ObservationTermCfg(
+      func=mdp.actuator_torque_norm,
+      params={"action_name": "body_residual"},
+    ),
+    "flange_pos_curr": ObservationTermCfg(
+      func=mdp.flange_pos_current,
+      params={"command_name": "tracking"},
+    ),
+    "base_qacc_body": ObservationTermCfg(
+      func=mdp.base_qacc_body,
+      params={"command_name": "tracking"},
+    ),
+    "drive_wheel_vel": ObservationTermCfg(
+      func=mdp.drive_wheel_vel,
+      params={"command_name": "tracking"},
+    ),
+    "wheel_torque_norm": ObservationTermCfg(
+      func=mdp.wheel_torque_norm,
+      params={"action_name": "body_residual"},
+    ),
+    "base_vel_track_err_norm": ObservationTermCfg(
+      func=mdp.base_vel_track_err_norm,
+      params={"command_name": "tracking"},
+    ),
+  }
+
+  observations = {
+    "actor": ObservationGroupCfg(
+      terms=actor_terms,
+      concatenate_terms=True,
+      enable_corruption=use_s2r,
+    ),
+    "critic": ObservationGroupCfg(
+      terms=critic_terms,
+      concatenate_terms=True,
+      enable_corruption=False,
+    ),
+  }
+
+  ##
+  # Actions (Real Unit00 All-19 PT aligned + latency/gain/noise Sim2Real DR)
+  ##
+  actions: dict[str, ActionTermCfg] = {
+    "body_residual": mdp.Unit00Sim2RealResidualPDActionCfg(
+      entity_name="robot",
+      command_name="tracking",
+      enable_sim2real_dr=use_s2r,
+    ),
+  }
+
+  ##
+  # Commands (coupled 19-axis + 4-regime mobile base, 25% still + 25% causal preview)
+  ##
+  episode_length_s = 10.0
+  commands: dict[str, CommandTermCfg] = {
+    "tracking": mdp.Unit00MobileTrackingCommandCfg(
+      entity_name="robot",
+      resampling_time_range=(episode_length_s + 5.0, episode_length_s + 5.0),
+      preview_offsets_s=mdp.DEFAULT_PREVIEW_OFFSETS_S,
+      stage_probs=(0.20, 0.25, 0.55),
+      amplitude_scale=1.0,
+      freq_scale=1.0,
+      base_regime_probs=(0.25, 0.30, 0.20, 0.25),
+      base_vel_scale=1.0,
+      base_acc_scale=1.0,
+      causal_preview_prob=0.0 if play else 0.25,
+      init_pos_noise_std=0.0 if play else 0.015,
+      init_vel_noise_std=0.0 if play else 0.03,
+      horizon_s=episode_length_s + 0.5,
+    ),
+  }
+
+  ##
+  # Events (full Sim2Real physics DR on reset during training)
+  ##
+  events: dict[str, EventTermCfg | None] = {
+    "reset_scene": EventTermCfg(
+      func=mdp.reset_scene_to_default,
+      mode="reset",
+    ),
+  }
+  if use_s2r:
+    body_joint_cfg = SceneEntityCfg("robot", joint_names=BODY_JOINTS)
+    upper_body_cfg = SceneEntityCfg("robot", body_names=_SIM2REAL_UPPER_LINK_BODIES)
+    flange_wrist_cfg = SceneEntityCfg(
+      "robot", body_names=("left_wrist_pitch_link", "right_wrist_pitch_link")
+    )
+    events["joint_friction_dr"] = EventTermCfg(
+      func=dr.joint_friction,
+      mode="reset",
+      params={
+        "asset_cfg": body_joint_cfg,
+        "ranges": (0.75, 1.35),
+        "operation": "scale",
+      },
+    )
+    events["joint_damping_dr"] = EventTermCfg(
+      func=dr.joint_damping,
+      mode="reset",
+      params={
+        "asset_cfg": body_joint_cfg,
+        "ranges": (0.80, 1.25),
+        "operation": "scale",
+      },
+    )
+    events["upper_body_inertia_dr"] = EventTermCfg(
+      func=dr.pseudo_inertia,
+      mode="reset",
+      params={
+        "asset_cfg": upper_body_cfg,
+        "alpha_range": (-0.05, 0.05),
+        "t_range": (-0.01, 0.01),
+      },
+    )
+    events["flange_payload_dr"] = EventTermCfg(
+      func=mdp.unit00_flange_payload_dr,
+      mode="reset",
+      params={
+        "asset_cfg": flange_wrist_cfg,
+        "mass_range": (0.0, 1.0),
+        "com_jitter_m": 0.025,
+      },
+    )
+    events["floor_friction_dr"] = EventTermCfg(
+      func=mdp.unit00_floor_friction_dr,
+      mode="reset",
+      params={
+        "friction_scale_range": (0.60, 1.20),
+      },
+    )
+
+  ##
+  # Rewards (P6 proven 25-term multi-scale + worst-axis + smoothness/anti-jitter)
+  ##
+  q_s0, q_s1, q_s2 = mdp.JOINT_POS_SCALES_RAD
+  fp_s0, fp_s1, fp_s2 = mdp.FLANGE_POS_SCALES_M
+  fr_s0, fr_s1, fr_s2 = mdp.FLANGE_ROT_SCALES_RAD
+
+  rewards: dict[str, RewardTermCfg] = {
+    "track_q_5deg": RewardTermCfg(
+      func=mdp.track_joint_pos_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": q_s0},
+    ),
+    "track_q_1deg": RewardTermCfg(
+      func=mdp.track_joint_pos_exp,
+      weight=3.0,
+      params={"command_name": "tracking", "std": q_s1},
+    ),
+    "track_q_0p2deg": RewardTermCfg(
+      func=mdp.track_joint_pos_exp,
+      weight=4.0,
+      params={"command_name": "tracking", "std": q_s2},
+    ),
+    "track_flange_pos_50mm": RewardTermCfg(
+      func=mdp.track_flange_pos_exp,
+      weight=1.5,
+      params={"command_name": "tracking", "std": fp_s0},
+    ),
+    "track_flange_pos_10mm": RewardTermCfg(
+      func=mdp.track_flange_pos_exp,
+      weight=2.5,
+      params={"command_name": "tracking", "std": fp_s1},
+    ),
+    "track_flange_pos_2mm": RewardTermCfg(
+      func=mdp.track_flange_pos_exp,
+      weight=3.5,
+      params={"command_name": "tracking", "std": fp_s2},
+    ),
+    "track_flange_rot_10deg": RewardTermCfg(
+      func=mdp.track_flange_rot_exp,
+      weight=1.0,
+      params={"command_name": "tracking", "std": fr_s0},
+    ),
+    "track_flange_rot_2deg": RewardTermCfg(
+      func=mdp.track_flange_rot_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": fr_s1},
+    ),
+    "track_flange_rot_0p5deg": RewardTermCfg(
+      func=mdp.track_flange_rot_exp,
+      weight=3.0,
+      params={"command_name": "tracking", "std": fr_s2},
+    ),
+    "track_dq_coarse": RewardTermCfg(
+      func=mdp.track_joint_vel_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": 0.15},
+    ),
+    "track_dq_fine": RewardTermCfg(
+      func=mdp.track_joint_vel_exp,
+      weight=2.0,
+      params={"command_name": "tracking", "std": 0.03},
+    ),
+    "action_l2": RewardTermCfg(
+      func=mdp.residual_action_l2,
+      weight=-0.005,
+      params={"action_name": "body_residual"},
+    ),
+    "action_rate_l2": RewardTermCfg(
+      func=mdp.residual_action_rate_l2,
+      weight=-0.07,
+    ),
+    "action_acc_l2": RewardTermCfg(
+      func=mdp.residual_action_acc_l2,
+      weight=-0.03,
+    ),
+    "torque_l2": RewardTermCfg(
+      func=mdp.normalized_torque_l2,
+      weight=-0.02,
+      params={"action_name": "body_residual"},
+    ),
+    "torque_saturation": RewardTermCfg(
+      func=mdp.torque_saturation_penalty,
+      weight=-2.0,
+      params={"threshold": 0.95, "action_name": "body_residual"},
+    ),
+    "joint_pos_limits": RewardTermCfg(
+      func=mdp.unit00_joint_pos_limits,
+      weight=-20.0,
+      params={"command_name": "tracking"},
+    ),
+    "joint_acc_l2": RewardTermCfg(
+      func=mdp.unit00_joint_acc_l2,
+      weight=-1.0e-4,
+      params={"command_name": "tracking"},
+    ),
+    "track_q_per_axis_0p08deg": RewardTermCfg(
+      func=mdp.track_joint_pos_per_axis_exp,
+      weight=3.5,
+      params={"command_name": "tracking", "std": mdp.JOINT_POS_ULTRA_FINE_RAD},
+    ),
+    "track_q_max_0p15deg": RewardTermCfg(
+      func=mdp.track_joint_pos_max_exp,
+      weight=3.5,
+      params={"command_name": "tracking", "std": mdp.JOINT_POS_MAX_SCALE_RAD},
+    ),
+    "track_dq_max_fine": RewardTermCfg(
+      func=mdp.track_joint_vel_max_exp,
+      weight=1.0,
+      params={"command_name": "tracking", "std": 0.04},
+    ),
+    "idle_q_fine": RewardTermCfg(
+      func=mdp.idle_joint_pos_fine_penalty,
+      weight=-1.5,
+      params={"command_name": "tracking", "std": 5.0e-4},
+    ),
+    "idle_dq_l2": RewardTermCfg(
+      func=mdp.idle_joint_vel_l2_penalty,
+      weight=-1.0,
+      params={"command_name": "tracking"},
+    ),
+    "idle_dq_fine": RewardTermCfg(
+      func=mdp.idle_joint_vel_fine_penalty,
+      weight=-1.2,
+      params={"command_name": "tracking", "std": 3.0e-3},
+    ),
+    "idle_action_rate_l2": RewardTermCfg(
+      func=mdp.mobile_idle_action_rate_l2_penalty,
+      weight=-0.10,
+      params={"command_name": "tracking"},
+    ),
+  }
+
+  terminations: dict[str, TerminationTermCfg] = {
+    "time_out": TerminationTermCfg(func=mdp.time_out, time_out=True),
+    "tracking_divergence": TerminationTermCfg(
+      func=mdp.mobile_tracking_divergence,
+      params={"max_pos_err_rad": 1.2, "command_name": "tracking"},
+    ),
+  }
+
+  curriculum: dict[str, CurriculumTermCfg] = {
+    "mobile_tracking_difficulty": CurriculumTermCfg(
+      func=mdp.mobile_tracking_curriculum,
+      params={
+        "command_name": "tracking",
+        "action_name": "body_residual",
+        "enabled": enable_curriculum and not play,
+      },
+    ),
+  }
+
+  scene = get_unit00_scene_cfg(mjwarp=True, fixed_base=False)
+  scene.num_envs = 1 if play else num_envs
+  scene.env_spacing = 3.0
+
+  sim = get_unit00_sim_cfg()
+  sim.nconmax = 24
+  sim.njmax = 96
+
+  return ManagerBasedRlEnvCfg(
+    scene=scene,
+    observations=observations,
+    actions=actions,
+    commands=commands,
+    events=events,
+    rewards=rewards,
+    terminations=terminations,
+    curriculum=curriculum,
+    viewer=ViewerConfig(
+      origin_type=ViewerConfig.OriginType.ASSET_BODY,
+      entity_name="robot",
+      body_name="waist_link",
+      distance=2.8,
+      fovy=50.0,
+      elevation=-12.0,
+      azimuth=180.0,
+    ),
+    sim=sim,
+    decimation=decimation,
+    episode_length_s=episode_length_s,
+  )

@@ -1,0 +1,117 @@
+{
+  "command": "1c9792358b5737ec9d796c789551b12dee1b4dc3f5a5e644e97e7bfb4bf24ac2",
+  "dt": 0.002,
+  "duration_s": 18.0,
+  "windows": {
+    "static_pose": [
+      0.0,
+      3.0
+    ],
+    "single_arm": [
+      3.0,
+      7.0
+    ],
+    "dual_wholebody": [
+      7.0,
+      13.0
+    ],
+    "heldout_dynamic": [
+      13.0,
+      18.0
+    ]
+  },
+  "kp": [
+    2200.0,
+    2000.0,
+    1600.0,
+    1200.0,
+    900.0,
+    750.0,
+    650.0,
+    500.0,
+    360.0,
+    150.0,
+    120.0,
+    120.0,
+    750.0,
+    650.0,
+    500.0,
+    360.0,
+    150.0,
+    120.0,
+    120.0
+  ],
+  "kd": [
+    120.0,
+    110.0,
+    90.0,
+    70.0,
+    50.0,
+    25.0,
+    20.0,
+    15.0,
+    10.0,
+    8.0,
+    6.0,
+    6.0,
+    25.0,
+    20.0,
+    15.0,
+    10.0,
+    8.0,
+    6.0,
+    6.0
+  ],
+  "limits": [
+    169,
+    260,
+    169,
+    50,
+    50,
+    84,
+    84,
+    30,
+    50,
+    9.6,
+    9.6,
+    9.6,
+    84,
+    84,
+    30,
+    50,
+    9.6,
+    9.6,
+    9.6
+  ],
+  "order": [
+    "ankle_joint",
+    "knee_joint",
+    "hip_pitch_joint",
+    "hip_roll_joint",
+    "waist_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_yaw_joint",
+    "left_wrist_pitch_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_yaw_joint",
+    "right_wrist_pitch_joint"
+  ],
+  "initial": "zero",
+  "fixed": "remove planar joints and wheel contacts",
+  "preview_s": 0.3,
+  "decimation": 5,
+  "checkpoint": "logs/rsl_rl/gensong_unit00_tracking_100hz/2026-12-18_18-59-13_p4_round2_100hz/model_4750.pt",
+  "version": {
+    "numpy": "2.3.4",
+    "mujoco": "3.7.0",
+    "torch": "2.9.0"
+  }
+}

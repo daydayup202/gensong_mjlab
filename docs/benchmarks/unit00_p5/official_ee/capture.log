@@ -1,0 +1,13 @@
+ready ['humanoid_controller', 'humanoid_controller_manager', 'mobile_manipulator', 'mobile_manipulator', 'mobile_manipulator_mpc', 'mobile_manipulator_mrt', 'mobile_manipulator_target', 'unit00_p5_official_ee_sim']
+mode_switch: kuavo_msgs.srv.ChangeTorsoCtrlMode_Response(result=True, mode=1, message='Switched to ArmOnly mode - controlling arms only, base fixed')
+progress cidx=0/3630 (sim=0.0s wall=0.0s)
+progress cidx=400/3630 (sim=20.0s wall=20.0s)
+progress cidx=800/3630 (sim=40.0s wall=40.0s)
+progress cidx=1200/3630 (sim=60.0s wall=60.0s)
+progress cidx=1600/3630 (sim=80.0s wall=80.0s)
+progress cidx=2000/3630 (sim=100.0s wall=100.0s)
+progress cidx=2400/3630 (sim=120.0s wall=120.0s)
+progress cidx=2800/3630 (sim=140.0s wall=140.0s)
+progress cidx=3200/3630 (sim=160.0s wall=160.0s)
+progress cidx=3600/3630 (sim=180.0s wall=180.0s)
+finished n_phy=90750 policy_updates=15577 (rate=85.8 Hz) age_ms mean=6.92 p95=12.00 max=18.00

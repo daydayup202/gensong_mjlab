@@ -24,3 +24,17 @@ releases/gensong_omni_v2/
 releases/gensong_omni_v3/
 releases/gensong_omni_v4/
 releases/gensong_omni_v10b/
+
+# Local indexing & tool caches
+.codegraph/
+.pytest_cache/
+.ruff_cache/
+
+# Heavy raw 500Hz Unit00 benchmark replay traces (reproducible via scripts;
+# keep the 3 P2 traces required by tests/test_unit00_benchmark.py tracked)
+docs/benchmarks/unit00_p*/**/*.npz
+docs/benchmarks/unit00_p*/**/mrt.csv
+!docs/benchmarks/unit00_p2/wbc.npz
+!docs/benchmarks/unit00_p2/pd.npz
+!docs/benchmarks/unit00_p2/mrt.csv
+

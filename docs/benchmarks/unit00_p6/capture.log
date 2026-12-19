@@ -1,0 +1,12 @@
+ready ['humanoid_controller', 'humanoid_controller_manager', 'mobile_manipulator', 'mobile_manipulator', 'mobile_manipulator_mpc', 'mobile_manipulator_mrt', 'mobile_manipulator_target', 'unit00_p6_mobile_sim']
+mode_switch: kuavo_msgs.srv.ChangeTorsoCtrlMode_Response(result=True, mode=3, message='Switched to BaseArm mode - controlling both base and arms')
+reset_torso: std_srvs.srv.SetBool_Response(success=True, message='0.404502')
+load_traj: kuavo_msgs.srv.LbMultiTimedOfflineTraj_Response(is_success=True, message='Successfully replaced all trajectories')
+enable_traj: std_srvs.srv.SetBool_Response(success=True, message='Offline trajectory enable successfully')
+ee_debug epoch=1.200000 release=725 at k=624 flags=[1.0, 1.0, 1.0, 1.0]
+progress 2000/10001 (sim=4.0s wall=4.0s) base=[-0. -0. -0.] wbc_cmd=[0. 0. 0.]
+progress 4000/10001 (sim=8.0s wall=8.0s) base=[ 0.497 -0.    -0.   ] wbc_cmd=[-0.592  0.     0.   ]
+progress 6000/10001 (sim=12.0s wall=12.0s) base=[0.255 0.145 0.463] wbc_cmd=[ 0.164  0.    -0.253]
+progress 8000/10001 (sim=16.0s wall=16.0s) base=[1.097 0.304 0.297] wbc_cmd=[ 0.198  0.    -0.083]
+progress 10000/10001 (sim=20.0s wall=20.0s) base=[2.267 0.437 0.28 ] wbc_cmd=[0. 0. 0.]
+finished rows=10001 policy_updates=1733 age_ms mean=6.81 p95=12.00 replay_max=0.00e+00 final_base=[2.267 0.437 0.28 ]

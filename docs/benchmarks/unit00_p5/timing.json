@@ -1,0 +1,26 @@
+{
+  "ik_500hz_mean_ms": 0.4242916793341904,
+  "ik_500hz_p95_ms": 0.5910009786020964,
+  "ik_500hz_max_ms": 3.795086988247931,
+  "ik_500hz_mean_iters": 2.1250972114209534,
+  "ik_500hz_max_iters": 6,
+  "ik_500hz_converged_all": true,
+  "policy_hz": 100.0,
+  "budget_ms": 10.0,
+  "ik_100hz_step_mean_ms": 0.7655267864313613,
+  "ik_100hz_step_p95_ms": 1.122966015827842,
+  "ik_100hz_step_max_ms": 1.872227992862463,
+  "ik_4prev_mean_ms": 2.211544537751159,
+  "ik_4prev_p95_ms": 3.0632185080321506,
+  "rl_obs_cpu_mean_ms": 1.255881773125399,
+  "rl_obs_cpu_p95_ms": 1.3378674921113998,
+  "rl_policy_cpu_mean_ms": 0.06811008892970556,
+  "rl_policy_cpu_p95_ms": 0.08557298860978335,
+  "total_online_cpu_mean_ms": 4.3010631862376245,
+  "total_online_cpu_p95_ms": 5.49262500135228,
+  "total_online_cpu_max_ms": 8.117416000459343,
+  "rl_policy_gpu": {
+    "mean_ms": 0.05490325455320999,
+    "p95_ms": 0.06194091110955918
+  }
+}

@@ -1,0 +1,6 @@
+ready ['unit00_sim', 'mobile_manipulator_mpc', 'mobile_manipulator', 'mobile_manipulator_target', 'humanoid_controller_manager', 'humanoid_controller', 'mobile_manipulator', 'mobile_manipulator_mrt']
+kuavo_msgs.srv.ChangeTorsoCtrlMode_Response(result=True, mode=5, message='Switched to BodyEeOnly mode - coordinating the body with fixed chassis input')
+kuavo_msgs.srv.LbMultiTimedOfflineTraj_Response(is_success=True, message='161825304803302-1')
+kuavo_msgs.srv.SetString_Response(success=True, message='Timed joint path activated')
+epoch 1.2000000000000002 release 725 at 624
+finished 8001 277

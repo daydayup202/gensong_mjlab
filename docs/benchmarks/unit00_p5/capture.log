@@ -1,0 +1,7 @@
+ready ['humanoid_controller', 'humanoid_controller_manager', 'mobile_manipulator', 'mobile_manipulator', 'mobile_manipulator_mpc', 'mobile_manipulator_mrt', 'mobile_manipulator_target', 'unit00_p5_sim']
+mode_switch: kuavo_msgs.srv.ChangeTorsoCtrlMode_Response(result=True, mode=5, message='Switched to BodyEeOnly mode - coordinating the body with fixed chassis input')
+reset_torso: std_srvs.srv.SetBool_Response(success=True, message='0.404502')
+load_traj: kuavo_msgs.srv.LbMultiTimedOfflineTraj_Response(is_success=True, message='Successfully replaced all trajectories')
+enable_traj: std_srvs.srv.SetBool_Response(success=True, message='Offline trajectory enable successfully')
+ee_debug epoch=1.200000 release=725 at k=624 flags=[1.0, 1.0, 1.0, 1.0]
+finished rows=9001 ee_debug=313 constraint_samples=9001

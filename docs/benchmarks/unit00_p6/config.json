@@ -1,0 +1,25 @@
+{
+  "duration_s": 20.0,
+  "dt_s": 0.002,
+  "windows": {
+    "base_still": [
+      0.0,
+      4.0
+    ],
+    "straight_braking": [
+      4.0,
+      9.0
+    ],
+    "yaw_turn": [
+      9.0,
+      14.0
+    ],
+    "mobile_heldout": [
+      14.0,
+      20.0
+    ]
+  },
+  "command_id": "2330dfc3a335e235560d1d8b2594cce60182a3c70278da8ff48770d2778ba869",
+  "p4_checkpoint": "logs/rsl_rl/gensong_unit00_tracking_100hz/2026-12-18_18-59-13_p4_round2_100hz/model_4750.pt",
+  "p6_checkpoint": "logs/rsl_rl/gensong_unit00_mobile_tracking_100hz/2026-12-19_00-37-57_p6_mobile_100hz/model_3999.pt"
+}
