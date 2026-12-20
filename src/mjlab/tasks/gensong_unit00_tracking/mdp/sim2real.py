@@ -63,6 +63,81 @@ REAL_UNIT00_PT_TAU_MAX: tuple[float, ...] = (
   70.0,
 ) + (84.0, 84.0, 30.0, 50.0, 9.6, 9.6, 9.6) * 2
 
+# Deployment safety-guard limits shared with ``safety_guard.py`` and ``export_onnx.py``.
+# Conservative intersection of scene_friction.xml & bot001_wheel_save_full_allpt.yaml limits.
+UNIT00_JOINT_Q_MIN: tuple[float, ...] = (
+  -0.001,  # ankle_joint
+  -0.003,  # knee_joint
+  -1.571,  # hip_pitch_joint
+  -0.169,  # hip_roll_joint
+  -2.077,  # waist_joint
+  # left arm
+  -3.124,
+  -0.017,
+  -3.124,
+  -1.553,
+  -1.553,
+  -1.553,
+  -1.553,
+  # right arm
+  -3.124,
+  -1.553,
+  -3.124,
+  -0.768,
+  -1.553,
+  -1.553,
+  -1.553,
+)
+UNIT00_JOINT_Q_MAX: tuple[float, ...] = (
+  1.143,  # ankle_joint
+  2.487,  # knee_joint
+  1.332,  # hip_pitch_joint
+  0.175,  # hip_roll_joint
+  2.618,  # waist_joint
+  # left arm
+  3.124,
+  1.553,
+  3.124,
+  0.768,
+  1.553,
+  1.553,
+  1.553,
+  # right arm
+  3.124,
+  0.017,
+  3.124,
+  1.553,
+  1.553,
+  1.553,
+  1.553,
+)
+
+# Per-joint residual slew-rate ceiling (rad/s) at 100 Hz policy updates.
+DEFAULT_RESIDUAL_SLEW_RATE_RAD_S: tuple[float, ...] = (
+  1.5,  # ankle_joint
+  2.0,  # knee_joint
+  1.8,  # hip_pitch_joint
+  1.2,  # hip_roll_joint
+  1.5,  # waist_joint
+  # left arm
+  2.5,
+  2.5,
+  2.0,
+  3.0,
+  2.5,
+  3.0,
+  3.0,
+  # right arm
+  2.5,
+  2.5,
+  2.0,
+  3.0,
+  2.5,
+  3.0,
+  3.0,
+)
+UNIT00_TORQUE_SOFT_RATIO: float = 0.98
+
 
 @dataclass(kw_only=True)
 class Unit00Sim2RealResidualPDActionCfg(Unit00MobileResidualPDActionCfg):
@@ -71,9 +146,15 @@ class Unit00Sim2RealResidualPDActionCfg(Unit00MobileResidualPDActionCfg):
   When ``enable_sim2real_dr=False`` (e.g. ``play=True``), this collapses identically to
   nominal P6 ``Unit00MobileResidualPDAction`` with zero delay, nominal gains, and clean
   actor observations.
+
+  When ``enable_deploy_guard=True``, the policy tick and 500 Hz substeps replicate the
+  deployed C++ safety guard exactly: 100 Hz residual slew-rate clamp, ``q_cmd`` soft-limit
+  clamp, ``dq_ref`` clamp, and nominal-gain 98% torque cap with any clipped setpoint excess
+  spilled into ``tau_ff`` feedforward.
   """
 
   enable_sim2real_dr: bool = True
+  enable_deploy_guard: bool = False
 
   # Per-joint multiplicative servo gain randomization around real Unit00 All-19 PT nominal.
   kp_scale_range: tuple[float, float] = (0.85, 1.15)
@@ -171,6 +252,26 @@ class Unit00Sim2RealResidualPDAction(Unit00MobileResidualPDAction):
     )
     self._actor_flange_quat[..., 0] = 1.0
 
+    self._q_min = torch.tensor(
+      UNIT00_JOINT_Q_MIN, device=self.device, dtype=torch.float32
+    ).unsqueeze(0)
+    self._q_max = torch.tensor(
+      UNIT00_JOINT_Q_MAX, device=self.device, dtype=torch.float32
+    ).unsqueeze(0)
+    self._dq_max = torch.tensor(
+      REAL_UNIT00_DQ_MAX, device=self.device, dtype=torch.float32
+    ).unsqueeze(0)
+    self._slew_step = (
+      torch.tensor(
+        DEFAULT_RESIDUAL_SLEW_RATE_RAD_S, device=self.device, dtype=torch.float32
+      ).unsqueeze(0)
+      * float(self._env.step_dt)
+    )
+    self._torque_soft_lim = self._effort_limit * UNIT00_TORQUE_SOFT_RATIO
+    self._guard_last_delta_q = torch.zeros(
+      self.num_envs, 19, device=self.device, dtype=torch.float32
+    )
+
   @property
   def kp_scale(self) -> torch.Tensor:
     return self._kp_scale
@@ -223,6 +324,7 @@ class Unit00Sim2RealResidualPDAction(Unit00MobileResidualPDAction):
       return
 
     self._delta_q_buf[ids] = 0.0
+    self._guard_last_delta_q[ids] = 0.0
     self._just_reset_mask[ids] = True
     self._obs_cache_valid = False
 
@@ -261,6 +363,50 @@ class Unit00Sim2RealResidualPDAction(Unit00MobileResidualPDAction):
       self._act_delay_steps[ids] = 0
       self._obs_delay_steps[ids] = 0
 
+  def process_actions(self, actions: torch.Tensor) -> None:
+    if not self.cfg.enable_deploy_guard:
+      super().process_actions(actions)
+      return
+    clipped = torch.clamp(actions, -self.cfg.action_clip, self.cfg.action_clip)
+    self._raw_actions[:] = clipped
+    target = clipped * (self._scale * self.action_scale_mult)
+    diff = target - self._guard_last_delta_q
+    delta = self._guard_last_delta_q + torch.clamp(diff, -self._slew_step, self._slew_step)
+    self._delta_q[:] = delta
+    self._guard_last_delta_q[:] = delta
+    self._substep_idx = 0
+
+  def _guarded_body_torque(
+    self,
+    *,
+    q_ref: torch.Tensor,
+    dq_ref: torch.Tensor,
+    delta_q: torch.Tensor,
+    q_curr: torch.Tensor,
+    dq_curr: torch.Tensor,
+  ) -> torch.Tensor:
+    """Mirror gensong_rl_controller 500 Hz guard + PT tau_ff spill."""
+    q_raw = q_ref + delta_q
+    dq_cmd = torch.clamp(dq_ref, -self._dq_max, self._dq_max)
+    tau_raw = self._kp * (q_raw - q_curr) + self._kd * (dq_cmd - dq_curr)
+    tau_soft = torch.clamp(
+      tau_raw, -self._torque_soft_lim, self._torque_soft_lim
+    )
+    clamped = (tau_soft - tau_raw).abs() >= 1e-10
+    denom = torch.where(clamped, tau_raw, torch.ones_like(tau_raw))
+    scale = torch.where(clamped, tau_soft / denom, torch.ones_like(tau_raw))
+    q_eff = q_curr + scale * (q_raw - q_curr)
+    dq_eff = dq_curr + scale * (dq_cmd - dq_curr)
+    q_cmd = torch.clamp(q_eff, self._q_min, self._q_max)
+    dq_out = torch.clamp(dq_eff, -self._dq_max, self._dq_max)
+    tau_ff = self._kp * (q_eff - q_cmd) + self._kd * (dq_eff - dq_out)
+    kp_eff = self._kp * self._kp_scale
+    kd_eff = self._kd * self._kd_scale
+    tau_raw_eff = kp_eff * (q_cmd - q_curr) + kd_eff * (dq_out - dq_curr) + tau_ff
+    return torch.clamp(
+      tau_raw_eff + self._tau_bias, -self._effort_limit, self._effort_limit
+    )
+
   def apply_actions(self) -> None:
     cmd = self._env.command_manager.get_term(self.cfg.command_name)
     assert isinstance(cmd, Unit00MobileTrackingCommand)
@@ -285,18 +431,27 @@ class Unit00Sim2RealResidualPDAction(Unit00MobileResidualPDAction):
     delta_q_eff = self._delta_q_buf[self._env_arange, self._act_delay_steps]
 
     # 1. 19-axis body residual PD with per-env servo kp/kd DR and cable torque bias.
-    q_cmd = q_ref_sub + delta_q_eff
     q_curr = self._entity.data.joint_pos[:, self._body_ids_t]
     dq_curr = self._entity.data.joint_vel[:, self._body_ids_t]
-    kp_eff = self._kp * self._kp_scale
-    kd_eff = self._kd * self._kd_scale
-    if self.cfg.use_vel_feedforward:
-      tau_raw = kp_eff * (q_cmd - q_curr) + kd_eff * (dq_ref_sub - dq_curr)
+    if self.cfg.enable_deploy_guard:
+      tau_body = self._guarded_body_torque(
+        q_ref=q_ref_sub,
+        dq_ref=dq_ref_sub,
+        delta_q=delta_q_eff,
+        q_curr=q_curr,
+        dq_curr=dq_curr,
+      )
     else:
-      tau_raw = kp_eff * (q_cmd - q_curr) - kd_eff * dq_curr
-    tau_body = torch.clamp(
-      tau_raw + self._tau_bias, -self._effort_limit, self._effort_limit
-    )
+      q_cmd = q_ref_sub + delta_q_eff
+      kp_eff = self._kp * self._kp_scale
+      kd_eff = self._kd * self._kd_scale
+      if self.cfg.use_vel_feedforward:
+        tau_raw = kp_eff * (q_cmd - q_curr) + kd_eff * (dq_ref_sub - dq_curr)
+      else:
+        tau_raw = kp_eff * (q_cmd - q_curr) - kd_eff * dq_curr
+      tau_body = torch.clamp(
+        tau_raw + self._tau_bias, -self._effort_limit, self._effort_limit
+      )
     self._last_tau[:] = tau_body
 
     # 2. 2-axis differential wheel velocity loop with per-env wheel kv DR.

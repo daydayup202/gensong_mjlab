@@ -813,6 +813,7 @@ def gensong_unit00_sim2real_tracking_env_cfg(
   num_envs: int = 4096,
   enable_dr: bool = True,
   enable_curriculum: bool = False,
+  enable_deploy_guard: bool = False,
 ) -> ManagerBasedRlEnvCfg:
   """Create P7 Sim2Real Unit00 V2.2 19-axis mobile-base robust tracking env cfg.
 
@@ -1013,6 +1014,7 @@ def gensong_unit00_sim2real_tracking_env_cfg(
       entity_name="robot",
       command_name="tracking",
       enable_sim2real_dr=use_s2r,
+      enable_deploy_guard=enable_deploy_guard,
     ),
   }
 

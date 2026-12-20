@@ -38,84 +38,12 @@ from mjlab.tasks.gensong_unit00_tracking.mdp.actions import (
   UNIT00_PD_KP,
 )
 from mjlab.tasks.gensong_unit00_tracking.mdp.sim2real import (
+  DEFAULT_RESIDUAL_SLEW_RATE_RAD_S,
   REAL_UNIT00_DQ_MAX,
   REAL_UNIT00_HOLD_KD,
   REAL_UNIT00_HOLD_KP,
-)
-
-# Conservative intersection of scene_friction.xml & bot001_wheel_save_full_allpt.yaml limits.
-UNIT00_JOINT_Q_MIN: tuple[float, ...] = (
-  -0.001,  # ankle_joint
-  -0.003,  # knee_joint
-  -1.571,  # hip_pitch_joint
-  -0.169,  # hip_roll_joint
-  -2.077,  # waist_joint
-  # left arm
-  -3.124,
-  -0.017,
-  -3.124,
-  -1.553,
-  -1.553,
-  -1.553,
-  -1.553,
-  # right arm
-  -3.124,
-  -1.553,
-  -3.124,
-  -0.768,
-  -1.553,
-  -1.553,
-  -1.553,
-)
-UNIT00_JOINT_Q_MAX: tuple[float, ...] = (
-  1.143,  # ankle_joint
-  2.487,  # knee_joint
-  1.332,  # hip_pitch_joint
-  0.175,  # hip_roll_joint
-  2.618,  # waist_joint
-  # left arm
-  3.124,
-  1.553,
-  3.124,
-  0.768,
-  1.553,
-  1.553,
-  1.553,
-  # right arm
-  3.124,
-  0.017,
-  3.124,
-  1.553,
-  1.553,
-  1.553,
-  1.553,
-)
-
-# Per-joint residual slew-rate ceiling (rad/s) at 100 Hz policy updates.
-# Generous enough for full 3 rad/s dynamic tracking & braking feedforward while
-# blocking single-step full-scale jumps that could induce torque spikes on real Ti5 drives.
-DEFAULT_RESIDUAL_SLEW_RATE_RAD_S: tuple[float, ...] = (
-  1.5,  # ankle_joint
-  2.0,  # knee_joint
-  1.8,  # hip_pitch_joint
-  1.2,  # hip_roll_joint
-  1.5,  # waist_joint
-  # left arm
-  2.5,
-  2.5,
-  2.0,
-  3.0,
-  2.5,
-  3.0,
-  3.0,
-  # right arm
-  2.5,
-  2.5,
-  2.0,
-  3.0,
-  2.5,
-  3.0,
-  3.0,
+  UNIT00_JOINT_Q_MAX,
+  UNIT00_JOINT_Q_MIN,
 )
 
 
@@ -557,3 +485,31 @@ class Unit00SafetyGuard:
     if np.any(tau_safe != tau_raw):
       self.diag.torque_clamp_steps += 1
     return tau_safe
+
+  def compute_safe_command(
+    self,
+    *,
+    q_raw: np.ndarray,
+    dq_ref_cmd: np.ndarray,
+    q_meas: np.ndarray,
+    dq_meas: np.ndarray,
+    kp: np.ndarray | None = None,
+    kd: np.ndarray | None = None,
+  ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Keep q_cmd/dq_ref legal while spilling clipped PD setpoint excess into tau_ff."""
+    kp_v = self._kp if kp is None else kp
+    kd_v = self._kd if kd is None else kd
+    dq_cmd = np.clip(dq_ref_cmd, -self._dq_ref_max, self._dq_ref_max)
+    tau_raw = kp_v * (q_raw - q_meas) + kd_v * (dq_cmd - dq_meas)
+    tau_soft = np.clip(tau_raw, -self._torque_soft_lim, self._torque_soft_lim)
+    clamped = np.abs(tau_raw) > self._torque_soft_lim
+    if np.any(clamped):
+      self.diag.torque_clamp_steps += 1
+    denom = np.where(clamped, tau_raw, np.ones_like(tau_raw))
+    scale = np.where(clamped, tau_soft / denom, np.ones_like(tau_raw))
+    q_eff = q_meas + scale * (q_raw - q_meas)
+    dq_eff = dq_meas + scale * (dq_cmd - dq_meas)
+    q_cmd = np.clip(q_eff, self._q_min, self._q_max)
+    dq_ref = np.clip(dq_eff, -self._dq_ref_max, self._dq_ref_max)
+    tau_ff = kp_v * (q_eff - q_cmd) + kd_v * (dq_eff - dq_ref)
+    return q_cmd, dq_ref, tau_ff

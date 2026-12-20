@@ -127,13 +127,13 @@
         <joint name="left_wheel_drive_joint" class="v3_wheel_motor_10nm" type="hinge" axis="0 -1 0" actuatorfrcrange="-10 10" />
         <inertial pos="0 -0.050952 -5e-06" mass="1.2298" fullinertia="0.0043004 0.0074383 0.0043003 0 0 -0.0000004" />
         <geom name="left_wheel_drive_link_visual_0" type="mesh" mesh="robot_mesh_left_wheel_drive_link" class="robot_visual" rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
-        <geom name="left_wheel_drive_link_collision_0" pos="0 -0.0509 0" quat="0.707105482511 0.707108079859 0 0" type="cylinder" size="0.10 0.0345" class="robot_collision" />
+        <geom name="left_wheel_drive_link_collision_0" pos="0 -0.0509 0" type="sphere" size="0.10" class="robot_collision" />
       </body>
       <body name="right_wheel_drive_link" pos="-0.225 -0.2917 0.1">
         <joint name="right_wheel_drive_joint" class="v3_wheel_motor_10nm" type="hinge" axis="0 1 0" actuatorfrcrange="-10 10" />
         <inertial pos="0 0.050952 -5e-06" mass="1.2298" fullinertia="0.0043004 0.0074383 0.0043003 0 0 0.0000004" />
         <geom name="right_wheel_drive_link_visual_0" type="mesh" mesh="robot_mesh_right_wheel_drive_link" class="robot_visual" rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
-        <geom name="right_wheel_drive_link_collision_0" pos="0 0.0509 0" quat="0.707105482511 0.707108079859 0 0" type="cylinder" size="0.10 0.0345" class="robot_collision" />
+        <geom name="right_wheel_drive_link_collision_0" pos="0 0.0509 0" type="sphere" size="0.10" class="robot_collision" />
       </body>
       <body name="left_wheel_driven_link" pos="0.266 0.2565 0.075">
         <joint name="left_wheel_driven_joint" type="hinge" axis="0 1 0" />

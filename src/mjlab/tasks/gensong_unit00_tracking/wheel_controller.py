@@ -27,11 +27,14 @@ import numpy as np
 import torch
 
 WHEEL_RADIUS_M: float = 0.10
-TRACK_WIDTH_M: float = 0.5834
+# Effective tire contact track width in scene_friction.xml:
+#   drive wheel link at y = ±0.2917 m with collision center offset ∓0.0509 m -> y = ±0.2408 m.
+TRACK_WIDTH_M: float = 0.4816
 DRIVE_AXLE_TO_BASE_LINK_X_M: float = 0.225
 LEFT_WHEEL_SIGN: float = -1.0
 RIGHT_WHEEL_SIGN: float = 1.0
-WHEEL_VEL_KV: float = 120.0
+# Stable gear=5 wheel velocity P-gain (effective 100 N*m/(rad/s) at 2 ms timestep).
+WHEEL_VEL_KV: float = 20.0
 WHEEL_CTRL_LIMIT: float = 169.0
 WHEEL_MOTOR_GEAR: float = 5.0
 WHEEL_TORQUE_LIMIT_NM: float = 10.0

@@ -20,6 +20,8 @@ from mjlab.tasks.gensong_unit00_tracking.config.env_cfgs import (
   gensong_unit00_sim2real_tracking_env_cfg,
 )
 from mjlab.tasks.gensong_unit00_tracking.mdp import (
+  DEFAULT_RESIDUAL_SCALE,
+  DEFAULT_RESIDUAL_SLEW_RATE_RAD_S,
   REAL_UNIT00_DQ_MAX,
   REAL_UNIT00_HOLD_KD,
   REAL_UNIT00_HOLD_KP,
@@ -396,3 +398,127 @@ def test_safety_guard_closed_loop_bumpless_fallback_in_native_mujoco():
   assert fin_b and fin_h
   # Bumpless 0.25 s ramp-down must dramatically suppress the torque step discontinuity!
   assert jump_bumpless < jump_hardcut * 0.35
+
+
+def test_p7_deploy_guarded_task_and_action_matches_deployment_semantics():
+  """Guarded P7 task mirrors deployed 100 Hz slew + 500 Hz soft-limit/98% torque projection."""
+  tasks = set(list_tasks())
+  assert "Mjlab-Tracking-Gensong-Unit00-Sim2Real-Guarded-100Hz" in tasks
+  assert (
+    load_rl_cfg("Mjlab-Tracking-Gensong-Unit00-Sim2Real-Guarded-100Hz").experiment_name
+    == "gensong_unit00_sim2real_guarded_100hz"
+  )
+  assert (
+    load_env_cfg(
+      "Mjlab-Tracking-Gensong-Unit00-Sim2Real-Guarded-100Hz", play=False
+    ).actions["body_residual"].enable_deploy_guard
+    is True
+  )
+  assert (
+    load_env_cfg(
+      "Mjlab-Tracking-Gensong-Unit00-Sim2Real-Guarded-100Hz", play=True
+    ).actions["body_residual"].enable_deploy_guard
+    is True
+  )
+  assert (
+    load_env_cfg("Mjlab-Tracking-Gensong-Unit00-Sim2Real-100Hz", play=True)
+    .actions["body_residual"]
+    .enable_deploy_guard
+    is False
+  )
+
+  device = _sim_device()
+  cfg = gensong_unit00_sim2real_tracking_env_cfg(
+    play=False, decimation=5, num_envs=2, enable_dr=False, enable_deploy_guard=True
+  )
+  env = ManagerBasedRlEnv(cfg=cfg, device=device)
+  try:
+    env.reset()
+    act = env.action_manager.get_term("body_residual")
+    assert isinstance(act, Unit00Sim2RealResidualPDAction)
+    assert act.cfg.enable_deploy_guard is True
+
+    # 100 Hz guard slew clamp from zero residual state.
+    a_big = torch.full((2, 19), 2.0, device=device)
+    expected_step = (
+      torch.tensor(DEFAULT_RESIDUAL_SLEW_RATE_RAD_S, device=device) * 0.01
+    )
+    act.process_actions(a_big)
+    torch.testing.assert_close(
+      act.raw_action, torch.full((2, 19), 2.0, device=device)
+    )
+    torch.testing.assert_close(
+      act.delta_q, expected_step.unsqueeze(0).expand(2, 19)
+    )
+    # Slew converges to the residual authority target (2 * residual_scale).
+    target = 2.0 * torch.tensor(DEFAULT_RESIDUAL_SCALE, device=device)
+    for _ in range(40):
+      act.process_actions(a_big)
+    torch.testing.assert_close(act.delta_q, target.unsqueeze(0).expand(2, 19))
+    # Reset clears guard slew state.
+    act.reset()
+    act.process_actions(a_big)
+    torch.testing.assert_close(
+      act.delta_q, expected_step.unsqueeze(0).expand(2, 19)
+    )
+
+    # 500 Hz soft-limit clamp keeps q_cmd legal (ankle -0.001, knee -0.003) and
+    # spills the clipped PD setpoint excess into tau_ff feedforward.
+    z = torch.zeros(2, 19, device=device)
+    delta_neg = z.clone()
+    delta_neg[:, 0] = -0.05
+    delta_neg[:, 1] = -0.05
+    tau_lim = act._guarded_body_torque(
+      q_ref=z, dq_ref=z, delta_q=delta_neg, q_curr=z, dq_curr=z
+    )
+    kp = torch.tensor(UNIT00_PD_KP, device=device)
+    torch.testing.assert_close(
+      tau_lim[0, 0], kp[0] * (-0.05), atol=1e-2, rtol=0
+    )
+    torch.testing.assert_close(
+      tau_lim[0, 1], kp[1] * (-0.05), atol=1e-2, rtol=0
+    )
+    torch.testing.assert_close(tau_lim[0, 2:], torch.zeros(17, device=device))
+
+    tau_dq = act._guarded_body_torque(
+      q_ref=z,
+      dq_ref=torch.full_like(z, 5.0),
+      delta_q=z,
+      q_curr=z,
+      dq_curr=z,
+    )
+    kd = torch.tensor(UNIT00_PD_KD, device=device)
+    soft = 0.98 * torch.tensor(BODY_EFFORT_LIMITS, device=device)
+    torch.testing.assert_close(
+      tau_dq[0], torch.minimum(kd * 3.0, soft), atol=1e-2, rtol=0
+    )
+    torch.testing.assert_close(tau_dq[0, 5], kd[5] * 3.0, atol=1e-2, rtol=0)
+    torch.testing.assert_close(tau_dq[0, 0], soft[0], atol=1e-2, rtol=0)
+
+    # 98% nominal-gain torque projection back onto q_cmd, then randomized drive gains.
+    delta_pos = z.clone()
+    delta_pos[:, 0] = 0.2  # nominal ankle torque 440 Nm > 0.98 * 169 Nm
+    tau_proj = act._guarded_body_torque(
+      q_ref=z, dq_ref=z, delta_q=delta_pos, q_curr=z, dq_curr=z
+    )
+    torch.testing.assert_close(tau_proj[0, 0], soft[0], atol=1e-2, rtol=0)
+    torch.testing.assert_close(tau_proj[0, 1:], torch.zeros(18, device=device))
+
+    act._kp_scale[:, 0] = 0.9
+    tau_proj_dr = act._guarded_body_torque(
+      q_ref=z, dq_ref=z, delta_q=delta_pos, q_curr=z, dq_curr=z
+    )
+    torch.testing.assert_close(
+      tau_proj_dr[0, 0], soft[0] * 0.9, atol=1e-2, rtol=0
+    )
+    act._kp_scale[:, 0] = 1.0
+
+    # Closed-loop stepping stays finite and play actor matches clean critic.
+    for _ in range(5):
+      obs, rew, _, _, _ = env.step(torch.zeros(2, 19, device=device))
+      assert torch.isfinite(obs["actor"]).all()
+      assert torch.isfinite(obs["critic"]).all()
+      assert torch.isfinite(rew).all()
+      assert (obs["actor"] - obs["critic"][:, :370]).abs().max().item() < 1e-6
+  finally:
+    env.close()

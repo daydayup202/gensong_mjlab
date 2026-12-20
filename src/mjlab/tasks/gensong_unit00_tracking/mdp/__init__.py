@@ -237,6 +237,9 @@ from .rewards import (
   unit00_joint_pos_limits as unit00_joint_pos_limits,
 )
 from .sim2real import (
+  DEFAULT_RESIDUAL_SLEW_RATE_RAD_S as DEFAULT_RESIDUAL_SLEW_RATE_RAD_S,
+)
+from .sim2real import (
   FLANGE_OFFSET_IN_WRIST_M as FLANGE_OFFSET_IN_WRIST_M,
 )
 from .sim2real import (
@@ -256,6 +259,12 @@ from .sim2real import (
 )
 from .sim2real import (
   REAL_UNIT00_PT_TAU_MAX as REAL_UNIT00_PT_TAU_MAX,
+)
+from .sim2real import (
+  UNIT00_JOINT_Q_MAX as UNIT00_JOINT_Q_MAX,
+)
+from .sim2real import (
+  UNIT00_JOINT_Q_MIN as UNIT00_JOINT_Q_MIN,
 )
 from .sim2real import (
   Unit00Sim2RealResidualPDAction as Unit00Sim2RealResidualPDAction,
