@@ -1281,3 +1281,81 @@ def gensong_unit00_sim2real_tracking_env_cfg(
     decimation=decimation,
     episode_length_s=episode_length_s,
   )
+
+
+def gensong_unit00_sim2real_p71_tracking_env_cfg(
+  *,
+  play: bool = False,
+  decimation: int = 5,
+  num_envs: int = 4096,
+  enable_dr: bool = True,
+  enable_curriculum: bool = False,
+  enable_deploy_guard: bool = True,
+) -> ManagerBasedRlEnvCfg:
+  """Create P7.1 Real2Sim Unit00 V2.2 19-axis robust tracking env cfg.
+
+  Builds cleanly on the untouched P7 Sim2Real schema (exact 370-dim Actor /
+  422-dim Critic / 19-dim Action contract, warm-startable from P7 ``model_2499.pt``)
+  while closing the real Unit-00 (``bot001``) harmonic-drive dynamics gap found in
+  the 190.5 s Real2Sim audit:
+    1. Per-joint 3-regime Real2Sim friction & viscous damping DR spanning nominal
+       (0.75x) through real sysid (~1.6-3.6x friction, ~2.0-5.7x damping) with
+       ~1.20x upper safety margin (20% nominal / 50% log-uniform bridge / 30% real
+       neighborhood);
+    2. Deployment-aligned ``enable_deploy_guard=True`` (100 Hz residual slew-rate
+       clamp + 500 Hz legal soft limits + ``tau_ff`` overflow spill + 98% torque
+       projection) plus soft peak-torque envelope penalty above 78% effort;
+    3. Full P7 Sim2Real DR retained with sensor delay expanded to 0-8 ms (action
+       delay 0-10 ms), Mid-360 IMU noise, +/-15% servo gain DR, +/-2% static torque
+       bias, upper-body inertia DR, 0-1 kg dual bare-flange payload DR, and wheel/floor
+       friction DR across fixed/locked-leg and mobile 11A regimes.
+  """
+  cfg = gensong_unit00_sim2real_tracking_env_cfg(
+    play=play,
+    decimation=decimation,
+    num_envs=num_envs,
+    enable_dr=enable_dr,
+    enable_curriculum=enable_curriculum,
+    enable_deploy_guard=enable_deploy_guard,
+  )
+
+  use_s2r = enable_dr and not play
+
+  # Align sensor latency (0-8 ms = 0..4 substeps @ 500 Hz) & static gravity bias margin.
+  body_action = cfg.actions["body_residual"]
+  assert isinstance(body_action, mdp.Unit00Sim2RealResidualPDActionCfg)
+  body_action.obs_delay_substeps_range = (0, 4)
+  body_action.action_delay_substeps_range = (0, 5)
+  body_action.tau_bias_frac = 0.02
+
+  # Replace scalar P7 friction/damping DR with per-joint 3-regime Real2Sim DR.
+  if use_s2r:
+    cfg.events.pop("joint_friction_dr", None)
+    cfg.events.pop("joint_damping_dr", None)
+    body_joint_cfg = SceneEntityCfg("robot", joint_names=BODY_JOINTS)
+    cfg.events["real2sim_joint_dynamics_dr"] = EventTermCfg(
+      func=mdp.unit00_real2sim_joint_dynamics_dr,
+      mode="reset",
+      params={
+        "asset_cfg": body_joint_cfg,
+        "friction_scale_ranges": mdp.UNIT00_P71_FRICTION_SCALE_RANGES,
+        "damping_scale_ranges": mdp.UNIT00_P71_DAMPING_SCALE_RANGES,
+        "real_friction_ratios": mdp.UNIT00_REAL_SYSID_FRICTION_RATIOS,
+        "real_damping_ratios": mdp.UNIT00_REAL_SYSID_DAMPING_RATIOS,
+        "nominal_regime_prob": 0.20,
+        "real_neighborhood_prob": 0.30,
+        "nominal_friction_range": (0.75, 1.35),
+        "nominal_damping_range": (0.80, 1.25),
+        "real_neighborhood_margin": 0.20,
+      },
+    )
+
+  # Soft peak-torque envelope penalty aligned with deployed operational_torque_ratio=0.78
+  # so the policy naturally stays below 85% effort even under 2-5.7x real friction/damping.
+  cfg.rewards["torque_envelope_78"] = RewardTermCfg(
+    func=mdp.torque_saturation_penalty,
+    weight=-8.0,
+    params={"threshold": 0.78, "action_name": "body_residual"},
+  )
+
+  return cfg

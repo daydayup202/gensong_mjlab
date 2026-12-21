@@ -138,6 +138,162 @@ DEFAULT_RESIDUAL_SLEW_RATE_RAD_S: tuple[float, ...] = (
 )
 UNIT00_TORQUE_SOFT_RATIO: float = 0.98
 
+# ---------------------------------------------------------------------------
+# P7.1 Real2Sim identified Unit-00 (bot001) joint Coulomb friction & viscous damping
+# Source: 190.5 s real-robot system identification (REAL2SIM_SHADOW_REPORT.md /
+# real2sim_sysid.json). Nominal scene_friction.xml defaults are preserved for the
+# two unexcited torso/hip_roll joints and low-velocity unidentifiable ankle damping,
+# while P7.1 DR spans generous harmonic-drive ranges around both nominal and real.
+# ---------------------------------------------------------------------------
+
+UNIT00_NOMINAL_FRICTION_NM: tuple[float, ...] = (
+  7.12,
+  7.12,
+  7.12,
+  3.31,
+  3.31,
+  6.35,
+  6.35,
+  1.72,
+  3.31,
+  0.897,
+  0.897,
+  0.897,
+  6.35,
+  6.35,
+  1.72,
+  3.31,
+  0.897,
+  0.897,
+  0.897,
+)
+UNIT00_NOMINAL_DAMPING: tuple[float, ...] = (
+  18.96,
+  18.96,
+  18.96,
+  6.56,
+  6.56,
+  12.63,
+  12.63,
+  3.67,
+  6.56,
+  2.13,
+  2.13,
+  2.13,
+  12.63,
+  12.63,
+  3.67,
+  6.56,
+  2.13,
+  2.13,
+  2.13,
+)
+
+UNIT00_REAL_SYSID_FRICTION_NM: tuple[float, ...] = (
+  25.9144,  # ankle_joint (3.64x)
+  21.0607,  # knee_joint (2.96x)
+  20.1390,  # hip_pitch_joint (2.83x)
+  3.3100,  # hip_roll_joint (unexcited -> nominal)
+  3.3100,  # waist_joint (unexcited -> nominal)
+  12.3488,  # left_shoulder_pitch_joint (1.94x)
+  10.2891,  # left_shoulder_roll_joint (1.62x)
+  4.3263,  # left_shoulder_yaw_joint (2.52x)
+  5.8396,  # left_elbow_joint (1.76x)
+  2.2101,  # left_wrist_roll_joint (2.46x)
+  1.4827,  # left_wrist_yaw_joint (1.65x)
+  2.0795,  # left_wrist_pitch_joint (2.32x)
+  12.1928,  # right_shoulder_pitch_joint (1.92x)
+  11.6842,  # right_shoulder_roll_joint (1.84x)
+  4.8685,  # right_shoulder_yaw_joint (2.83x)
+  5.9982,  # right_elbow_joint (1.81x)
+  1.8686,  # right_wrist_roll_joint (2.08x)
+  1.6835,  # right_wrist_yaw_joint (1.88x)
+  2.2654,  # right_wrist_pitch_joint (2.53x)
+)
+UNIT00_REAL_SYSID_DAMPING: tuple[float, ...] = (
+  18.9600,  # ankle_joint (low-vel unidentifiable -> nominal)
+  107.9709,  # knee_joint (5.69x)
+  39.9354,  # hip_pitch_joint (2.11x)
+  6.5600,  # hip_roll_joint (unexcited -> nominal)
+  6.5600,  # waist_joint (unexcited -> nominal)
+  38.2285,  # left_shoulder_pitch_joint (3.03x)
+  40.6819,  # left_shoulder_roll_joint (3.22x)
+  3.2349,  # left_shoulder_yaw_joint (0.88x)
+  17.2882,  # left_elbow_joint (2.64x)
+  2.8938,  # left_wrist_roll_joint (1.36x)
+  4.2545,  # left_wrist_yaw_joint (2.00x)
+  2.3234,  # left_wrist_pitch_joint (1.09x)
+  39.1483,  # right_shoulder_pitch_joint (3.10x)
+  41.4757,  # right_shoulder_roll_joint (3.28x)
+  6.4752,  # right_shoulder_yaw_joint (1.76x)
+  18.2129,  # right_elbow_joint (2.78x)
+  2.4271,  # right_wrist_roll_joint (1.14x)
+  4.5036,  # right_wrist_yaw_joint (2.11x)
+  1.4652,  # right_wrist_pitch_joint (0.69x)
+)
+
+# Per-joint P7.1 multiplicative DR ranges around scene_friction.xml nominal defaults.
+# Lower bounds preserve nominal P7 coverage (~0.75x); upper bounds provide ~1.20x safety
+# margin above max(L, R) real Unit-00 identified ratios while preserving L/R symmetry.
+UNIT00_P71_FRICTION_SCALE_RANGES: tuple[tuple[float, float], ...] = (
+  (0.75, 4.35),  # ankle (real 3.64x)
+  (0.75, 3.55),  # knee (real 2.96x)
+  (0.75, 3.40),  # hip_pitch (real 2.83x)
+  (0.75, 2.50),  # hip_roll (unexcited, elbow-class actuator)
+  (0.75, 2.50),  # waist (unexcited, elbow-class actuator)
+  # left arm
+  (0.75, 2.35),  # shoulder_pitch (real 1.94/1.92x)
+  (0.75, 2.25),  # shoulder_roll (real 1.62/1.84x)
+  (0.75, 3.40),  # shoulder_yaw (real 2.52/2.83x)
+  (0.75, 2.20),  # elbow (real 1.76/1.81x)
+  (0.75, 2.95),  # wrist_roll (real 2.46/2.08x)
+  (0.75, 2.30),  # wrist_yaw (real 1.65/1.88x)
+  (0.75, 3.05),  # wrist_pitch (real 2.32/2.53x)
+  # right arm (symmetric bounds)
+  (0.75, 2.35),
+  (0.75, 2.25),
+  (0.75, 3.40),
+  (0.75, 2.20),
+  (0.75, 2.95),
+  (0.75, 2.30),
+  (0.75, 3.05),
+)
+UNIT00_P71_DAMPING_SCALE_RANGES: tuple[tuple[float, float], ...] = (
+  (0.75, 2.60),  # ankle (low-vel unidentifiable -> covers nominal..hip_pitch-class)
+  (0.75, 6.85),  # knee (real 5.69x)
+  (0.75, 2.60),  # hip_pitch (real 2.11x)
+  (0.75, 3.30),  # hip_roll (unexcited, elbow-class actuator)
+  (0.75, 3.30),  # waist (unexcited, elbow-class actuator)
+  # left arm
+  (0.75, 3.75),  # shoulder_pitch (real 3.03/3.10x)
+  (0.75, 3.95),  # shoulder_roll (real 3.22/3.28x)
+  (0.75, 2.15),  # shoulder_yaw (real 0.88/1.76x)
+  (0.75, 3.35),  # elbow (real 2.64/2.78x)
+  (0.70, 1.70),  # wrist_roll (real 1.36/1.14x)
+  (0.70, 2.55),  # wrist_yaw (real 2.00/2.11x)
+  (0.65, 1.40),  # wrist_pitch (real 1.09/0.69x)
+  # right arm (symmetric bounds)
+  (0.75, 3.75),
+  (0.75, 3.95),
+  (0.75, 2.15),
+  (0.75, 3.35),
+  (0.70, 1.70),
+  (0.70, 2.55),
+  (0.65, 1.40),
+)
+UNIT00_REAL_SYSID_FRICTION_RATIOS: tuple[float, ...] = tuple(
+  f_id / f_nom
+  for f_id, f_nom in zip(
+    UNIT00_REAL_SYSID_FRICTION_NM, UNIT00_NOMINAL_FRICTION_NM, strict=True
+  )
+)
+UNIT00_REAL_SYSID_DAMPING_RATIOS: tuple[float, ...] = tuple(
+  b_id / b_nom
+  for b_id, b_nom in zip(
+    UNIT00_REAL_SYSID_DAMPING, UNIT00_NOMINAL_DAMPING, strict=True
+  )
+)
+
 
 @dataclass(kw_only=True)
 class Unit00Sim2RealResidualPDActionCfg(Unit00MobileResidualPDActionCfg):
@@ -752,3 +908,105 @@ def unit00_floor_friction_dr(
   # Scale tangential + torsional friction together while preserving rolling ratio.
   new_fric = def_fric.unsqueeze(0) * scale
   env.sim.model.geom_friction[env_ids_t, floor_id] = new_fric
+
+
+@requires_model_fields("dof_frictionloss", "dof_damping")
+def unit00_real2sim_joint_dynamics_dr(
+  env: ManagerBasedRlEnv,
+  env_ids: torch.Tensor | None,
+  asset_cfg: SceneEntityCfg,
+  friction_scale_ranges: tuple[tuple[float, float], ...] = UNIT00_P71_FRICTION_SCALE_RANGES,
+  damping_scale_ranges: tuple[tuple[float, float], ...] = UNIT00_P71_DAMPING_SCALE_RANGES,
+  real_friction_ratios: tuple[float, ...] = UNIT00_REAL_SYSID_FRICTION_RATIOS,
+  real_damping_ratios: tuple[float, ...] = UNIT00_REAL_SYSID_DAMPING_RATIOS,
+  nominal_regime_prob: float = 0.20,
+  real_neighborhood_prob: float = 0.30,
+  nominal_friction_range: tuple[float, float] = (0.75, 1.35),
+  nominal_damping_range: tuple[float, float] = (0.80, 1.25),
+  real_neighborhood_margin: float = 0.20,
+) -> None:
+  """Per-joint 3-regime Real2Sim Coulomb friction & viscous damping DR.
+
+  Each resetting environment draws one of three coherent dynamics regimes:
+    1. ``nominal_regime_prob`` (default 20%): original P7 nominal band
+       (friction x[0.75, 1.35], damping x[0.80, 1.25]) to guarantee zero S1 regression;
+    2. ``1 - nominal - real`` (default 50%): per-joint log-uniform bridge spanning
+       ``[lo_j, hi_j]`` from nominal to ``~1.20x`` above real Unit-00 sysid values;
+    3. ``real_neighborhood_prob`` (default 30%): concentrated ``+/-20%`` neighborhood
+       around the real Unit-00 (``bot001``) identified friction & damping profile.
+  """
+  if env_ids is None:
+    env_ids_t = torch.arange(env.num_envs, device=env.device, dtype=torch.int)
+  else:
+    env_ids_t = env_ids.to(device=env.device, dtype=torch.int)
+  n_envs = len(env_ids_t)
+  if n_envs == 0:
+    return
+
+  asset = env.scene[asset_cfg.name]
+  joint_ids_local, _ = asset.find_joints(asset_cfg.joint_names, preserve_order=True)
+  dof_indices = asset.indexing.joint_v_adr[joint_ids_local].to(
+    device=env.device, dtype=torch.int
+  )
+  n_j = len(dof_indices)
+  if len(friction_scale_ranges) != n_j or len(damping_scale_ranges) != n_j:
+    raise ValueError(
+      f"Per-joint range length mismatch: got {len(friction_scale_ranges)}/"
+      f"{len(damping_scale_ranges)} for {n_j} joints"
+    )
+
+  dev = env.device
+  def_fric = env.sim.get_default_field("dof_frictionloss")[dof_indices].unsqueeze(0)
+  def_damp = env.sim.get_default_field("dof_damping")[dof_indices].unsqueeze(0)
+
+  f_lo = torch.tensor(
+    [r[0] for r in friction_scale_ranges], device=dev, dtype=def_fric.dtype
+  ).unsqueeze(0)
+  f_hi = torch.tensor(
+    [r[1] for r in friction_scale_ranges], device=dev, dtype=def_fric.dtype
+  ).unsqueeze(0)
+  b_lo = torch.tensor(
+    [r[0] for r in damping_scale_ranges], device=dev, dtype=def_damp.dtype
+  ).unsqueeze(0)
+  b_hi = torch.tensor(
+    [r[1] for r in damping_scale_ranges], device=dev, dtype=def_damp.dtype
+  ).unsqueeze(0)
+  f_real = torch.tensor(real_friction_ratios, device=dev, dtype=def_fric.dtype).unsqueeze(0)
+  b_real = torch.tensor(real_damping_ratios, device=dev, dtype=def_damp.dtype).unsqueeze(0)
+
+  # Regime 1: nominal P7 band.
+  nf_lo, nf_hi = nominal_friction_range
+  nb_lo, nb_hi = nominal_damping_range
+  f_nom_s = nf_lo + (nf_hi - nf_lo) * torch.rand((n_envs, n_j), device=dev)
+  b_nom_s = nb_lo + (nb_hi - nb_lo) * torch.rand((n_envs, n_j), device=dev)
+
+  # Regime 2: continuous log-uniform bridge over full [lo_j, hi_j].
+  u_f = torch.rand((n_envs, n_j), device=dev)
+  u_b = torch.rand((n_envs, n_j), device=dev)
+  f_bridge_s = torch.exp(torch.log(f_lo) + u_f * (torch.log(f_hi) - torch.log(f_lo)))
+  b_bridge_s = torch.exp(torch.log(b_lo) + u_b * (torch.log(b_hi) - torch.log(b_lo)))
+
+  # Regime 3: concentrated real Unit-00 (bot001) sysid neighborhood (+/- margin).
+  m_lo = 1.0 - float(real_neighborhood_margin)
+  m_hi = 1.0 + float(real_neighborhood_margin)
+  f_real_s = torch.clamp(
+    f_real * (m_lo + (m_hi - m_lo) * torch.rand((n_envs, n_j), device=dev)),
+    min=f_lo,
+    max=f_hi,
+  )
+  b_real_s = torch.clamp(
+    b_real * (m_lo + (m_hi - m_lo) * torch.rand((n_envs, n_j), device=dev)),
+    min=b_lo,
+    max=b_hi,
+  )
+
+  # Select regime coherently per environment.
+  regime_u = torch.rand((n_envs, 1), device=dev)
+  is_nom = regime_u < float(nominal_regime_prob)
+  is_real = regime_u >= (1.0 - float(real_neighborhood_prob))
+  f_scale = torch.where(is_nom, f_nom_s, torch.where(is_real, f_real_s, f_bridge_s))
+  b_scale = torch.where(is_nom, b_nom_s, torch.where(is_real, b_real_s, b_bridge_s))
+
+  env_grid, dof_grid = torch.meshgrid(env_ids_t, dof_indices, indexing="ij")
+  env.sim.model.dof_frictionloss[env_grid, dof_grid] = def_fric * f_scale
+  env.sim.model.dof_damping[env_grid, dof_grid] = def_damp * b_scale

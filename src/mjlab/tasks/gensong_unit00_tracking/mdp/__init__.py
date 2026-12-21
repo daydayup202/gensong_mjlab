@@ -267,6 +267,30 @@ from .sim2real import (
   UNIT00_JOINT_Q_MIN as UNIT00_JOINT_Q_MIN,
 )
 from .sim2real import (
+  UNIT00_NOMINAL_DAMPING as UNIT00_NOMINAL_DAMPING,
+)
+from .sim2real import (
+  UNIT00_NOMINAL_FRICTION_NM as UNIT00_NOMINAL_FRICTION_NM,
+)
+from .sim2real import (
+  UNIT00_P71_DAMPING_SCALE_RANGES as UNIT00_P71_DAMPING_SCALE_RANGES,
+)
+from .sim2real import (
+  UNIT00_P71_FRICTION_SCALE_RANGES as UNIT00_P71_FRICTION_SCALE_RANGES,
+)
+from .sim2real import (
+  UNIT00_REAL_SYSID_DAMPING as UNIT00_REAL_SYSID_DAMPING,
+)
+from .sim2real import (
+  UNIT00_REAL_SYSID_DAMPING_RATIOS as UNIT00_REAL_SYSID_DAMPING_RATIOS,
+)
+from .sim2real import (
+  UNIT00_REAL_SYSID_FRICTION_NM as UNIT00_REAL_SYSID_FRICTION_NM,
+)
+from .sim2real import (
+  UNIT00_REAL_SYSID_FRICTION_RATIOS as UNIT00_REAL_SYSID_FRICTION_RATIOS,
+)
+from .sim2real import (
   Unit00Sim2RealResidualPDAction as Unit00Sim2RealResidualPDAction,
 )
 from .sim2real import (
@@ -301,5 +325,8 @@ from .sim2real import (
 )
 from .sim2real import (
   unit00_floor_friction_dr as unit00_floor_friction_dr,
+)
+from .sim2real import (
+  unit00_real2sim_joint_dynamics_dr as unit00_real2sim_joint_dynamics_dr,
 )
 from .terminations import tracking_divergence as tracking_divergence

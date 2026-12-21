@@ -17,6 +17,7 @@ from mjlab.asset_zoo.robots.gensong_unit00_bare_flange import (
 )
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.tasks.gensong_unit00_tracking.config.env_cfgs import (
+  gensong_unit00_sim2real_p71_tracking_env_cfg,
   gensong_unit00_sim2real_tracking_env_cfg,
 )
 from mjlab.tasks.gensong_unit00_tracking.mdp import (
@@ -28,8 +29,12 @@ from mjlab.tasks.gensong_unit00_tracking.mdp import (
   REAL_UNIT00_KD_MAX,
   REAL_UNIT00_KP_MAX,
   REAL_UNIT00_PT_TAU_MAX,
+  UNIT00_P71_DAMPING_SCALE_RANGES,
+  UNIT00_P71_FRICTION_SCALE_RANGES,
   UNIT00_PD_KD,
   UNIT00_PD_KP,
+  UNIT00_REAL_SYSID_DAMPING_RATIOS,
+  UNIT00_REAL_SYSID_FRICTION_RATIOS,
   Unit00Sim2RealResidualPDAction,
 )
 from mjlab.tasks.gensong_unit00_tracking.policy_bridge import (
@@ -522,3 +527,89 @@ def test_p7_deploy_guarded_task_and_action_matches_deployment_semantics():
       assert (obs["actor"] - obs["critic"][:, :370]).abs().max().item() < 1e-6
   finally:
     env.close()
+
+
+def test_p71_real2sim_task_registration_and_per_joint_dynamics_dr():
+  """P7.1 task registers independently, covers real sysid friction/damping, and preserves contract."""
+  tasks = set(list_tasks())
+  assert "Mjlab-Tracking-Gensong-Unit00-Sim2Real-100Hz" in tasks
+  assert "Mjlab-Tracking-Gensong-Unit00-Sim2Real-P71-100Hz" in tasks
+
+  rl_cfg = load_rl_cfg("Mjlab-Tracking-Gensong-Unit00-Sim2Real-P71-100Hz")
+  assert rl_cfg.experiment_name == "gensong_unit00_sim2real_p71_100hz"
+
+  train_cfg = load_env_cfg("Mjlab-Tracking-Gensong-Unit00-Sim2Real-P71-100Hz", play=False)
+  assert train_cfg.actions["body_residual"].enable_deploy_guard is True
+  assert train_cfg.actions["body_residual"].obs_delay_substeps_range == (0, 4)
+  assert train_cfg.actions["body_residual"].action_delay_substeps_range == (0, 5)
+  assert "real2sim_joint_dynamics_dr" in train_cfg.events
+  assert "torque_envelope_78" in train_cfg.rewards
+
+  # Verify per-joint DR bounds strictly cover nominal (1.0x) and real sysid ratios.
+  assert len(UNIT00_P71_FRICTION_SCALE_RANGES) == 19
+  assert len(UNIT00_P71_DAMPING_SCALE_RANGES) == 19
+  for j in range(19):
+    f_lo, f_hi = UNIT00_P71_FRICTION_SCALE_RANGES[j]
+    b_lo, b_hi = UNIT00_P71_DAMPING_SCALE_RANGES[j]
+    assert f_lo <= 0.75 + 1e-9 and f_hi >= UNIT00_REAL_SYSID_FRICTION_RATIOS[j] * 1.15
+    assert b_lo <= min(0.80, UNIT00_REAL_SYSID_DAMPING_RATIOS[j]) + 1e-9
+    assert b_hi >= UNIT00_REAL_SYSID_DAMPING_RATIOS[j] * 1.15
+
+  device = _sim_device()
+  cfg = gensong_unit00_sim2real_p71_tracking_env_cfg(
+    play=False, decimation=5, num_envs=128, enable_dr=True, enable_deploy_guard=True
+  )
+  env = ManagerBasedRlEnv(cfg=cfg, device=device)
+  try:
+    obs, _ = env.reset()
+    assert obs["actor"].shape == (128, MOBILE_ACTOR_OBS_DIM)
+    assert obs["critic"].shape == (128, 422)
+
+    robot = env.scene["robot"]
+    jids, _ = robot.find_joints(BODY_JOINTS, preserve_order=True)
+    dofs = robot.indexing.joint_v_adr[jids]
+    def_f = env.sim.get_default_field("dof_frictionloss")[dofs]
+    def_b = env.sim.get_default_field("dof_damping")[dofs]
+    cur_f = env.sim.model.dof_frictionloss[:, dofs]
+    cur_b = env.sim.model.dof_damping[:, dofs]
+    f_ratios = cur_f / def_f.unsqueeze(0)
+    b_ratios = cur_b / def_b.unsqueeze(0)
+
+    # All samples stay strictly within per-joint bounds and span both nominal & high real values.
+    for j in range(19):
+      f_lo, f_hi = UNIT00_P71_FRICTION_SCALE_RANGES[j]
+      b_lo, b_hi = UNIT00_P71_DAMPING_SCALE_RANGES[j]
+      assert float(f_ratios[:, j].min()) >= f_lo - 1e-5
+      assert float(f_ratios[:, j].max()) <= f_hi + 1e-5
+      assert float(b_ratios[:, j].min()) >= b_lo - 1e-5
+      assert float(b_ratios[:, j].max()) <= b_hi + 1e-5
+
+    # Ankle friction & knee damping must cover high real values (>3.0x and >5.0x).
+    assert float(f_ratios[:, 0].max()) > 3.2
+    assert float(f_ratios[:, 0].min()) < 1.3
+    assert float(b_ratios[:, 1].max()) > 5.2
+    assert float(b_ratios[:, 1].min()) < 1.25
+
+    act = env.action_manager.get_term("body_residual")
+    assert isinstance(act, Unit00Sim2RealResidualPDAction)
+    assert int(act.obs_delay_substeps.max()) == 4
+
+    for _ in range(8):
+      obs, rew, _, _, _ = env.step(torch.zeros(128, 19, device=device))
+      assert torch.isfinite(obs["actor"]).all()
+      assert torch.isfinite(obs["critic"]).all()
+      assert torch.isfinite(rew).all()
+  finally:
+    env.close()
+
+  play_cfg = load_env_cfg("Mjlab-Tracking-Gensong-Unit00-Sim2Real-P71-100Hz", play=True)
+  play_cfg.scene.num_envs = 4
+  penv = ManagerBasedRlEnv(cfg=play_cfg, device=device)
+  try:
+    pobs, _ = penv.reset()
+    assert (pobs["actor"] - pobs["critic"][:, :370]).abs().max().item() < 1e-6
+    for _ in range(5):
+      pobs, _, _, _, _ = penv.step(torch.zeros(4, 19, device=device))
+      assert (pobs["actor"] - pobs["critic"][:, :370]).abs().max().item() < 1e-6
+  finally:
+    penv.close()
