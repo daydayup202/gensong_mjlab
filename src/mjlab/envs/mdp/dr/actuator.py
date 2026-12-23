@@ -6,7 +6,12 @@ from typing import TYPE_CHECKING, Literal
 
 import torch
 
-from mjlab.actuator import BuiltinPositionActuator, IdealPdActuator
+from mjlab.actuator import (
+  BuiltinMotorActuator,
+  BuiltinPositionActuator,
+  BuiltinVelocityActuator,
+  IdealPdActuator,
+)
 from mjlab.actuator.xml_actuator import XmlActuator
 from mjlab.entity import Entity
 from mjlab.managers.event_manager import requires_model_fields
@@ -120,6 +125,22 @@ def pd_gains(
         env.sim.model.actuator_biasprm[env_ids[:, None], ctrl_ids, 1] = -kp_samples
         env.sim.model.actuator_biasprm[env_ids[:, None], ctrl_ids, 2] = -kd_samples
 
+    elif isinstance(actuator, BuiltinVelocityActuator) or (
+      isinstance(actuator, XmlActuator) and actuator.command_field == "velocity"
+    ):
+      if operation == "scale":
+        default_gainprm = env.sim.get_default_field("actuator_gainprm")
+        default_biasprm = env.sim.get_default_field("actuator_biasprm")
+        env.sim.model.actuator_gainprm[env_ids[:, None], ctrl_ids, 0] = (
+          default_gainprm[ctrl_ids, 0] * kd_samples
+        )
+        env.sim.model.actuator_biasprm[env_ids[:, None], ctrl_ids, 2] = (
+          default_biasprm[ctrl_ids, 2] * kd_samples
+        )
+      elif operation == "abs":
+        env.sim.model.actuator_gainprm[env_ids[:, None], ctrl_ids, 0] = kd_samples
+        env.sim.model.actuator_biasprm[env_ids[:, None], ctrl_ids, 2] = -kd_samples
+
     elif isinstance(actuator, IdealPdActuator):
       assert actuator.stiffness is not None
       assert actuator.damping is not None
@@ -139,8 +160,8 @@ def pd_gains(
     else:
       raise TypeError(
         f"pd_gains only supports BuiltinPositionActuator, "
-        f"XmlActuator (position), and IdealPdActuator, "
-        f"got {type(actuator).__name__}"
+        f"BuiltinVelocityActuator, XmlActuator (position/velocity), "
+        f"and IdealPdActuator, got {type(actuator).__name__}"
       )
 
 
@@ -190,8 +211,12 @@ def effort_limits(
       env.device,
     )
 
-    if isinstance(actuator, BuiltinPositionActuator) or (
-      isinstance(actuator, XmlActuator) and actuator.command_field == "position"
+    if isinstance(
+      actuator,
+      (BuiltinPositionActuator, BuiltinVelocityActuator, BuiltinMotorActuator),
+    ) or (
+      isinstance(actuator, XmlActuator)
+      and actuator.command_field in ("position", "velocity", "effort")
     ):
       if operation == "scale":
         default_forcerange = env.sim.get_default_field("actuator_forcerange")
@@ -222,6 +247,7 @@ def effort_limits(
     else:
       raise TypeError(
         f"effort_limits only supports BuiltinPositionActuator, "
-        f"XmlActuator (position), and IdealPdActuator, "
+        f"BuiltinVelocityActuator, BuiltinMotorActuator, "
+        f"XmlActuator (position/velocity/effort), and IdealPdActuator, "
         f"got {type(actuator).__name__}"
       )

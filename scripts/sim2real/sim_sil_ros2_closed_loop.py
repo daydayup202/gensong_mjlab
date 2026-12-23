@@ -279,6 +279,9 @@ def _run_sil_episode(
 
   cmd_timeout_s = float(sh_p.get("command_timeout_s", 0.10))
   tilt_limit_deg = float(sh_p.get("tilt_limit_deg", 18.0))
+  max_cmd_vx = float(sh_p.get("max_cmd_vx", 0.60))
+  min_cmd_vx = float(sh_p.get("min_cmd_vx", -max_cmd_vx))
+  max_cmd_wz = float(sh_p.get("max_cmd_wz", 0.60))
   vx_ramp = float(sh_p.get("cmd_vx_ramp_rate", 0.80))
   wz_ramp = float(sh_p.get("cmd_wz_ramp_rate", 1.50))
   h0 = float(pol_p["cmd_init"][2])
@@ -331,6 +334,8 @@ def _run_sil_episode(
       else:
         raw_vx, raw_wz = 0.0, 0.0
 
+      raw_vx = max(min_cmd_vx, min(max_cmd_vx, raw_vx))
+      raw_wz = max(-max_cmd_wz, min(max_cmd_wz, raw_wz))
       if use_cmd_ramp:
         ramped_vx = _step_toward(ramped_vx, raw_vx, vx_ramp * 0.02)
         ramped_wz = _step_toward(ramped_wz, raw_wz, wz_ramp * 0.02)

@@ -64,3 +64,18 @@ def test_sim2real_entity_actuators_match_real_hardware_ratings() -> None:
   w_aid = mujoco.mj_name2id(m_2w, mujoco.mjtObj.mjOBJ_ACTUATOR, "joint_left_wheel_1")
   assert abs(float(m_2w.actuator_gainprm[w_aid, 0]) - 1.0) < 1e-6
   assert abs(float(m_2w.actuator_forcerange[w_aid, 1]) - 18.0) < 1e-6
+
+
+def test_audit_model_resolve_ecconfig_path(tmp_path: Path, monkeypatch) -> None:
+  mod = _load_audit_module()
+  fake_cli = tmp_path / "cli_ec.json"
+  fake_env = tmp_path / "env_ec.json"
+  fake_cli.write_text("{}", encoding="utf-8")
+  fake_env.write_text("{}", encoding="utf-8")
+
+  monkeypatch.setenv(mod.ECCONFIG_ENV_VAR, str(fake_env))
+  assert mod.resolve_ecconfig_path(fake_cli) == fake_cli
+  assert mod.resolve_ecconfig_path(None) == fake_env
+
+  monkeypatch.setenv(mod.ECCONFIG_ENV_VAR, str(tmp_path / "missing.json"))
+  assert mod.resolve_ecconfig_path(None) is None

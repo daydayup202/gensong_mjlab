@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import struct
 import sys
 import xml.etree.ElementTree as ET
@@ -300,6 +301,46 @@ def run_audit(
   }
 
 
+ECCONFIG_ENV_VAR = "GENSONG_ECCONFIG_PATH"
+_ECCONFIG_REL = Path("robotframework_ros2") / "gsrobot_hw_real" / "cfg" / "ecConfig.json"
+
+
+def resolve_ecconfig_path(cli_path: Path | None = None) -> Path | None:
+  """Resolve ecConfig.json via CLI arg -> GENSONG_ECCONFIG_PATH -> auto-discovery."""
+  if cli_path is not None:
+    return cli_path if cli_path.is_file() else None
+
+  env_val = os.environ.get(ECCONFIG_ENV_VAR)
+  if env_val:
+    env_path = Path(env_val).expanduser()
+    return env_path if env_path.is_file() else None
+
+  repo_root = Path(__file__).resolve().parents[2]
+  candidates = [
+    repo_root.parent / _ECCONFIG_REL,
+    repo_root.parent / "ros2_ws" / "src" / _ECCONFIG_REL,
+    repo_root.parent / "wheel_legged_ros2_ws" / "src" / _ECCONFIG_REL,
+    Path.home() / "wheel_legged_ros2_ws" / "src" / _ECCONFIG_REL,
+    Path.home() / "ros2_ws" / "src" / _ECCONFIG_REL,
+  ]
+  for cand in candidates:
+    if cand.is_file():
+      return cand
+
+  home = Path.home()
+  for pat in (
+    str(_ECCONFIG_REL),
+    str(Path("*") / _ECCONFIG_REL),
+    str(Path("*") / "src" / _ECCONFIG_REL),
+    str(Path("*") / "*" / "src" / _ECCONFIG_REL),
+    str(Path("*") / "*" / "*" / "src" / _ECCONFIG_REL),
+  ):
+    for match in sorted(home.glob(pat)):
+      if match.is_file():
+        return match
+  return None
+
+
 def main() -> None:
   parser = argparse.ArgumentParser(
     description="Audit gs_sim2real.xml & hardware contracts."
@@ -309,15 +350,17 @@ def main() -> None:
   parser.add_argument(
     "--ecconfig",
     type=Path,
-    default=Path(
-      "/home/robot-zhao/轮足机器人/轮足机器人/ros2_ws /src/robotframework_ros2/gsrobot_hw_real/cfg/ecConfig.json"
+    default=None,
+    help=(
+      "Path to robotframework_ros2 ecConfig.json. Defaults to "
+      f"${ECCONFIG_ENV_VAR} or local workspace auto-discovery."
     ),
   )
   parser.add_argument("--save-json", type=Path, default=None)
   parser.add_argument("--check-strict", action="store_true")
   args = parser.parse_args()
 
-  ec_path = args.ecconfig if args.ecconfig and args.ecconfig.exists() else None
+  ec_path = resolve_ecconfig_path(args.ecconfig)
   report = run_audit(xml_path=args.xml, sysid_path=args.sysid, ecconfig_path=ec_path)
 
   if args.save_json is not None:

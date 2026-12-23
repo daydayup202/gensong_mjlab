@@ -271,6 +271,9 @@ def export_sim2real_bundle(
       "tilt_soft_stop_deg": 18.0 if phase == "4w" else 15.0,
       "ramp_in_s": 1.0,
       "soft_stop_s": 1.0,
+      "min_cmd_vx": -0.50 if phase == "4w" else -0.40,
+      "max_cmd_vx": 0.60 if phase == "4w" else 0.50,
+      "max_cmd_wz": 0.60,
     },
   }
   # Sanity verify action order matches live ActionManager
@@ -363,6 +366,7 @@ def export_sim2real_bundle(
         "soft_stop_duration_s": 1.0,
         "command_timeout_s": 0.10,
         "tilt_limit_deg": 18.0 if phase == "4w" else 15.0,
+        "min_cmd_vx": -0.50 if phase == "4w" else -0.40,
         "max_cmd_vx": 0.60 if phase == "4w" else 0.50,
         "max_cmd_wz": 0.60,
         "cmd_vx_ramp_rate": 0.80,

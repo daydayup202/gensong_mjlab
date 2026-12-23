@@ -56,13 +56,13 @@ latency_steps_500hz:
     delay_min_lag: 4    # 8 ms
     delay_max_lag: 25   # 50 ms
     delay_hold_prob: 0.15
-    delay_update_period: 50  # 1.0 s at 50 Hz policy steps
+    delay_update_period: 500  # 1.0 s at 500 Hz physics steps
   can_wheel:
     measured_p99_ms: null
     delay_min_lag: 6    # 12 ms
     delay_max_lag: 28   # 56 ms
     delay_hold_prob: 0.25
-    delay_update_period: 50
+    delay_update_period: 500  # 1.0 s at 500 Hz physics steps
 
 actuators:
   # Hardware specs verified from docs/人形机器人-手臂负载测试数据.xlsx & Ti5 PRO-2 manual.

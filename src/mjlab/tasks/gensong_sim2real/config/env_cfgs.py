@@ -9,6 +9,7 @@ from typing import Literal
 from mjlab.asset_zoo.robots.gensong_gs.gensong_sim2real_cfg import (
   SIM2REAL_2W_WHEEL_TORQUE_SCALE,
   SIM2REAL_4W_LEG_ACTION_SCALE,
+  SIM2REAL_4W_WHEEL_VEL_CLIP,
   SIM2REAL_4W_WHEEL_VEL_SCALE,
   SIM2REAL_ALL_ACTIVE_JOINTS,
   SIM2REAL_ILLEGAL_CONTACT_BODIES,
@@ -112,7 +113,8 @@ def _make_sim2real_env_cfg(
       params={
         "asset_cfg": SceneEntityCfg(
           "robot", joint_names=SIM2REAL_POS_OBS_JOINTS, preserve_order=True
-        )
+        ),
+        "biased": True,
       },
       noise=Unoise(n_min=-0.015, n_max=0.015),
     ),
@@ -200,12 +202,16 @@ def _make_sim2real_env_cfg(
       actuator_names=SIM2REAL_WHEEL_JOINTS,
       scale=SIM2REAL_4W_WHEEL_VEL_SCALE,
       use_default_offset=False,
+      clip={".*wheel_1": (-SIM2REAL_4W_WHEEL_VEL_CLIP, SIM2REAL_4W_WHEEL_VEL_CLIP)},
     )
   else:
     wheel_action = JointEffortActionCfg(
       entity_name="robot",
       actuator_names=SIM2REAL_WHEEL_JOINTS,
       scale=SIM2REAL_2W_WHEEL_TORQUE_SCALE,
+      clip={
+        ".*wheel_1": (-SIM2REAL_2W_WHEEL_TORQUE_SCALE, SIM2REAL_2W_WHEEL_TORQUE_SCALE)
+      },
     )
 
   actions = {
@@ -318,7 +324,7 @@ def _make_sim2real_env_cfg(
           func=dr.effort_limits,
           mode="reset",
           params={
-            "asset_cfg": SceneEntityCfg("robot", actuator_names=(r"(?!.*wheel).*",)),
+            "asset_cfg": SceneEntityCfg("robot", actuator_names=(".*",)),
             "effort_limit_range": (0.85, 1.05),
             "operation": "scale",
           },
@@ -375,6 +381,17 @@ def _make_sim2real_env_cfg(
         ),
       }
     )
+    if resolved_wheel_mode == "velocity":
+      events["dr_wheel1_vel_gain"] = EventTermCfg(
+        func=dr.pd_gains,
+        mode="reset",
+        params={
+          "asset_cfg": SceneEntityCfg("robot", actuator_names=SIM2REAL_WHEEL_JOINTS),
+          "kp_range": (1.0, 1.0),
+          "kd_range": (0.80, 1.20),
+          "operation": "scale",
+        },
+      )
 
   # --- Rewards (tracking + upright + leg_5 redline + harmonic speed + 1st/2nd smoothness) ---
   rewards: dict[str, RewardTermCfg] = {

@@ -102,12 +102,14 @@ class LegPositionWithLockedUpperAction(ActionTerm):
     )
 
   def apply_actions(self) -> None:
+    active_bias = self._entity.data.encoder_bias[:, self._active_ids]
     self._entity.set_joint_position_target(
-      self._processed_actions, joint_ids=self._active_ids
+      self._processed_actions - active_bias, joint_ids=self._active_ids
     )
     if len(self._locked_ids) > 0:
+      locked_bias = self._entity.data.encoder_bias[:, self._locked_ids]
       self._entity.set_joint_position_target(
-        self._default_locked_q, joint_ids=self._locked_ids
+        self._default_locked_q - locked_bias, joint_ids=self._locked_ids
       )
 
   def reset(self, env_ids: torch.Tensor | slice | None = None) -> None:
