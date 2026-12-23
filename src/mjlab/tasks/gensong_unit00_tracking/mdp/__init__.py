@@ -201,6 +201,9 @@ from .rewards import (
   residual_action_acc_l2 as residual_action_acc_l2,
 )
 from .rewards import (
+  self_collision_cost as self_collision_cost,
+)
+from .rewards import (
   residual_action_l2 as residual_action_l2,
 )
 from .rewards import (

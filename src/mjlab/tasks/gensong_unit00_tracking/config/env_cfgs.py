@@ -17,6 +17,7 @@ from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationT
 from mjlab.managers.reward_manager import RewardTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 from mjlab.managers.termination_manager import TerminationTermCfg
+from mjlab.sensor import ContactMatch, ContactSensorCfg
 from mjlab.tasks.gensong_unit00_tracking import mdp
 from mjlab.viewer import ViewerConfig
 
@@ -1356,6 +1357,62 @@ def gensong_unit00_sim2real_p71_tracking_env_cfg(
     func=mdp.torque_saturation_penalty,
     weight=-8.0,
     params={"threshold": 0.78, "action_name": "body_residual"},
+  )
+
+  return cfg
+
+
+def gensong_unit00_sim2real_p72_tracking_env_cfg(
+  *,
+  play: bool = False,
+  decimation: int = 5,
+  num_envs: int = 4096,
+  enable_dr: bool = True,
+  enable_curriculum: bool = False,
+  enable_deploy_guard: bool = True,
+) -> ManagerBasedRlEnvCfg:
+  """Create P7.2 self-collision-aware Unit00 V2.2 19-axis tracking env cfg.
+
+  Builds on the untouched P7.1 schema and adds upper-body self-collision
+  detection mirroring the OCS2 ``gensong/task_v3.info`` collision pairs
+  (waist/head vs arms and arm vs arm; plate -> wrist_pitch, plus wrist cameras):
+    1. Enables collision on the 10 ``SELF_COLLISION_LINK_GEOMS`` link hulls in
+       the scene while leaving inertia untouched;
+    2. Adds a ``self_collision`` contact sensor over the robot subtree with
+       5-substep force history (one policy step at 100 Hz);
+    3. Penalizes self-collision contacts above 10 N via
+       ``mdp.self_collision_cost`` (weight -8.0).
+  """
+  cfg = gensong_unit00_sim2real_p71_tracking_env_cfg(
+    play=play,
+    decimation=decimation,
+    num_envs=num_envs,
+    enable_dr=enable_dr,
+    enable_curriculum=enable_curriculum,
+    enable_deploy_guard=enable_deploy_guard,
+  )
+
+  scene = get_unit00_scene_cfg(mjwarp=True, fixed_base=False, self_collision=True)
+  scene.num_envs = 1 if play else num_envs
+  scene.env_spacing = 3.0
+  scene.sensors = (
+    ContactSensorCfg(
+      name="self_collision",
+      primary=ContactMatch(mode="subtree", pattern="base_link", entity="robot"),
+      secondary=ContactMatch(mode="subtree", pattern="base_link", entity="robot"),
+      fields=("found", "force"),
+      reduce="maxforce",
+      num_slots=1,
+      history_length=decimation,
+    ),
+  )
+  cfg.scene = scene
+  cfg.sim.nconmax = 40
+  cfg.sim.njmax = 160
+  cfg.rewards["self_collision"] = RewardTermCfg(
+    func=mdp.self_collision_cost,
+    weight=-8.0,
+    params={"sensor_name": "self_collision", "force_threshold": 10.0},
   )
 
   return cfg

@@ -20,6 +20,20 @@ WHEEL_COLLISION_GEOMS = (
   "left_wheel_driven_link_collision_0",
   "right_wheel_driven_link_collision_0",
 )
+# Upper-body self-collision set mirroring the OCS2 gensong/task_v3.info
+# collisionLinkPairs (waist/head vs arms and arm vs arm; plate -> wrist_pitch).
+SELF_COLLISION_LINK_GEOMS = (
+  "waist_link_hull",
+  "camera_head_link_hull",
+  "left_shoulder_pitch_link_hull",
+  "right_shoulder_pitch_link_hull",
+  "left_elbow_link_hull",
+  "right_elbow_link_hull",
+  "left_wrist_pitch_link_hull",
+  "right_wrist_pitch_link_hull",
+  "camera_wrist_left_link_hull",
+  "camera_wrist_right_link_hull",
+)
 FLANGES = ("left_tool_flange", "right_tool_flange")
 BODY_JOINTS = (
   "ankle_joint",
@@ -88,7 +102,26 @@ def get_unit00_robot_cfg(*, fixed_base: bool = False) -> EntityCfg:
   )
 
 
-def _configure_world(spec: mujoco.MjSpec, *, mjwarp: bool) -> None:
+def _enable_self_collision_geoms(spec: mujoco.MjSpec) -> None:
+  wanted = set(SELF_COLLISION_LINK_GEOMS) | {
+    f"robot/{name}" for name in SELF_COLLISION_LINK_GEOMS
+  }
+  enabled: set[str] = set()
+  for geom in spec.geoms:
+    if geom.name in wanted:
+      geom.contype = 1
+      geom.conaffinity = 1
+      geom.group = 5
+      geom.margin = 0.001
+      enabled.add(geom.name.rsplit("/", 1)[-1])
+  missing = set(SELF_COLLISION_LINK_GEOMS) - enabled
+  if missing:
+    raise ValueError(f"Missing self-collision geoms: {sorted(missing)}")
+
+
+def _configure_world(
+  spec: mujoco.MjSpec, *, mjwarp: bool, self_collision: bool = False
+) -> None:
   # MjSpec.attach does not transfer global options from the entity.
   spec.option.timestep = TIMESTEP
   spec.option.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST
@@ -103,13 +136,17 @@ def _configure_world(spec: mujoco.MjSpec, *, mjwarp: bool) -> None:
     friction=[2, 0.3, 0.01],
     condim=3,
   )
+  if self_collision:
+    _enable_self_collision_geoms(spec)
 
 
-def get_unit00_scene_cfg(*, mjwarp: bool = False, fixed_base: bool = False) -> SceneCfg:
+def get_unit00_scene_cfg(
+  *, mjwarp: bool = False, fixed_base: bool = False, self_collision: bool = False
+) -> SceneCfg:
   """Use mjwarp=True for mjlab Simulation, which lacks the NoSlip solver."""
   return SceneCfg(
     entities={"robot": get_unit00_robot_cfg(fixed_base=fixed_base)},
-    spec_fn=partial(_configure_world, mjwarp=mjwarp),
+    spec_fn=partial(_configure_world, mjwarp=mjwarp, self_collision=self_collision),
   )
 
 

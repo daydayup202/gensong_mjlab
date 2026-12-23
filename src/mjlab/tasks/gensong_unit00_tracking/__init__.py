@@ -3,6 +3,7 @@
 from mjlab.tasks.gensong_unit00_tracking.config.env_cfgs import (
   gensong_unit00_mobile_tracking_env_cfg,
   gensong_unit00_sim2real_p71_tracking_env_cfg,
+  gensong_unit00_sim2real_p72_tracking_env_cfg,
   gensong_unit00_sim2real_tracking_env_cfg,
   gensong_unit00_tracking_env_cfg,
 )
@@ -135,6 +136,31 @@ register_mjlab_task(
   rl_cfg=gensong_unit00_tracking_ppo_runner_cfg(
     experiment_name="gensong_unit00_sim2real_p71_100hz",
     max_iterations=1800,
+    save_interval=200,
+    entropy_coef=0.002,
+    desired_kl=0.015,
+  ),
+)
+
+register_mjlab_task(
+  task_id="Mjlab-Tracking-Gensong-Unit00-Sim2Real-P72-100Hz",
+  env_cfg=gensong_unit00_sim2real_p72_tracking_env_cfg(
+    play=False,
+    decimation=5,
+    enable_dr=True,
+    enable_curriculum=False,
+    enable_deploy_guard=True,
+  ),
+  play_env_cfg=gensong_unit00_sim2real_p72_tracking_env_cfg(
+    play=True,
+    decimation=5,
+    enable_dr=False,
+    enable_curriculum=False,
+    enable_deploy_guard=True,
+  ),
+  rl_cfg=gensong_unit00_tracking_ppo_runner_cfg(
+    experiment_name="gensong_unit00_sim2real_p72_100hz",
+    max_iterations=1200,
     save_interval=200,
     entropy_coef=0.002,
     desired_kl=0.015,

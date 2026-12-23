@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import torch
 
 from mjlab.entity import Entity
+from mjlab.sensor import ContactSensor
 from mjlab.tasks.gensong_unit00_tracking.kinematics import quat_geodesic_angle
 from mjlab.tasks.gensong_unit00_tracking.mdp.actions import Unit00ResidualPDAction
 from mjlab.tasks.gensong_unit00_tracking.mdp.commands import Unit00TrackingCommand
@@ -160,6 +161,22 @@ def unit00_joint_pos_limits(
   under = torch.clamp(lo - q_curr, min=0.0)
   over = torch.clamp(q_curr - hi, min=0.0)
   return torch.sum(under + over, dim=-1)
+
+
+def self_collision_cost(
+  env: ManagerBasedRlEnv,
+  sensor_name: str,
+  force_threshold: float = 10.0,
+) -> torch.Tensor:
+  """Penalize upper-body self-collision contacts above a force threshold."""
+  sensor: ContactSensor = env.scene[sensor_name]
+  data = sensor.data
+  if data.force_history is not None:
+    force_mag = torch.norm(data.force_history, dim=-1)  # [B, N, H]
+    hit = (force_mag > force_threshold).any(dim=1)  # [B, H]
+    return hit.sum(dim=-1).float()
+  assert data.found is not None
+  return data.found.squeeze(-1)
 
 
 def unit00_joint_acc_l2(
