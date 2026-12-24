@@ -8,6 +8,7 @@ from mjlab.tasks.gensong_unit00_tracking.config.env_cfgs import (
   gensong_unit00_sim2real_tracking_env_cfg,
   gensong_unit00_tracking_env_cfg,
 )
+from mjlab.tasks.gensong_unit00_tracking.config.p74_rma import EXPERIMENT, TASK, p74_env
 from mjlab.tasks.gensong_unit00_tracking.config.rl_cfg import (
   gensong_unit00_tracking_ppo_runner_cfg,
 )
@@ -190,5 +191,14 @@ register_mjlab_task(
     save_interval=200,
     entropy_coef=0.0025,
     desired_kl=0.015,
+  ),
+)
+
+register_mjlab_task(
+  task_id=TASK,
+  env_cfg=p74_env(play=False),
+  play_env_cfg=p74_env(play=True),
+  rl_cfg=gensong_unit00_tracking_ppo_runner_cfg(
+    experiment_name=EXPERIMENT, max_iterations=800, save_interval=200
   ),
 )
