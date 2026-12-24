@@ -3,6 +3,9 @@
 > **Gensong Omni 分支说明（`feature/gensong-omni-unified`）**：  
 > 本分支包含 Gensong 轮足人形机器人 4W / 2W / 1W 统一全身多地形强化学习训练、34 场景 Sim2Real 评测、ONNX/TorchScript 导出与浏览器 MuJoCo WASM 仿真台。完整可复现训练与部署文档请参阅 **[`README_GENSONG_OMNI.md`](README_GENSONG_OMNI.md)**。
 
+> **Gensong 轮足 Sim2Real 协作说明（`feature/gensong-sim2real`）**：  
+> 本分支包含 4W/2W 轮足人形 Sim2Real 仿真、分层实机 SysID、PPO 训练、原子导出与离线部署门禁（M1–M6 / 35 s 耐力 / SIL1–SIL4 / Real2Sim 双轨回放）。双仓协作契约、坐标与标定对齐、SysID、训练/导出/验收命令及分支规范请参阅 **[`README_SIM2REAL.md`](README_SIM2REAL.md)**。
+
 # mjlab
 
 [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/mujocolab/mjlab/ci.yml?branch=main)](https://github.com/mujocolab/mjlab/actions/workflows/ci.yml?query=branch%3Amain)
