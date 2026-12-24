@@ -35,6 +35,8 @@ def test_gs_sim2real_static_audit_passes() -> None:
     ecconfig_path=None,
   )
   assert report["passed"], f"Audit failed: {report['errors']}"
+  assert report["hardware_ready"] is False
+  assert report["checks"]["leg5_coordinates"]["ros_config_checked"] is False
   assert report["checks"]["floating_base"]["pass"]
   assert report["checks"]["raw_xml_passive_clean"]["pass"]
   assert report["checks"]["collision_groups"]["pass"]
@@ -79,3 +81,12 @@ def test_audit_model_resolve_ecconfig_path(tmp_path: Path, monkeypatch) -> None:
 
   monkeypatch.setenv(mod.ECCONFIG_ENV_VAR, str(tmp_path / "missing.json"))
   assert mod.resolve_ecconfig_path(None) is None
+
+
+def test_audit_rejects_partial_ecconfig(tmp_path: Path) -> None:
+  config = tmp_path / "ecConfig.json"
+  config.write_text("{}")
+  report = _load_audit_module().run_audit(ecconfig_path=config)
+  assert not report["passed"]
+  assert report["hardware_ready"] is False
+  assert "X5" in report["errors"][0]

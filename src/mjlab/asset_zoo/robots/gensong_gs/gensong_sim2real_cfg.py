@@ -252,11 +252,13 @@ def _pad_solimp(
   return (v[0], v[1], v[2], v[3], v[4])
 
 
-def build_sim2real_spec(sysid_path: Path | None = None) -> mujoco.MjSpec:
+def build_sim2real_spec(
+  sysid_path: Path | None = None, *, xml_path: Path = GENSONG_SIM2REAL_XML
+) -> mujoco.MjSpec:
   """Load `gs_sim2real.xml` and apply calibrated IMU/body/contact/hard-stop params."""
   params = load_sysid_params(sysid_path)
-  spec = mujoco.MjSpec.from_file(str(GENSONG_SIM2REAL_XML))
-  mesh_dir = GENSONG_SIM2REAL_XML.parent / "meshes"
+  spec = mujoco.MjSpec.from_file(str(xml_path))
+  mesh_dir = xml_path.parent / "meshes"
   assets: dict[str, bytes] = dict(spec.assets)
   if mesh_dir.is_dir():
     for mesh_file in mesh_dir.iterdir():

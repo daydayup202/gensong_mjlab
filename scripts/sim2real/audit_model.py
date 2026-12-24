@@ -13,6 +13,7 @@ from typing import Any
 
 import mujoco
 import numpy as np
+import yaml
 
 from mjlab.asset_zoo.robots.gensong_gs.gensong_sim2real_cfg import (
   DEFAULT_Q_SIM2REAL_4W,
@@ -22,6 +23,7 @@ from mjlab.asset_zoo.robots.gensong_gs.gensong_sim2real_cfg import (
   build_sim2real_spec,
   load_sysid_params,
 )
+from mjlab.asset_zoo.robots.gensong_gs.leg5_audit import audit_leg5
 
 # STL-verified expected geometric relation between left_* and right_* parts:
 #   - ROTZ_180:       c_R = [-cx, -cy, cz], offdiag = [+Ixy, -Ixz, -Iyz]
@@ -67,6 +69,10 @@ def run_audit(
   xml_path: Path = GENSONG_SIM2REAL_XML,
   sysid_path: Path = GENSONG_SYSID_YAML,
   ecconfig_path: Path | None = None,
+  *,
+  hal_ecconfig_path: Path | None = None,
+  policies: tuple[Path, ...] = (),
+  urdfs: tuple[Path, ...] = (),
 ) -> dict[str, Any]:
   """Run comprehensive static audit on gs_sim2real.xml and hardware contracts."""
   errors: list[str] = []
@@ -75,7 +81,7 @@ def run_audit(
 
   tree = ET.parse(xml_path)
   root = tree.getroot()
-  spec = build_sim2real_spec(sysid_path=sysid_path)
+  spec = build_sim2real_spec(sysid_path=sysid_path, xml_path=xml_path)
   model = spec.compile()
   data = mujoco.MjData(model)
 
@@ -263,38 +269,69 @@ def run_audit(
     errors.append(f"4W statics/limits check failed: {checks['four_wheel_statics']}")
 
   # 8. Optional cross-check against ros2_ws ecConfig.json
-  if ecconfig_path is not None and ecconfig_path.exists():
-    ec = json.loads(ecconfig_path.read_text(encoding="utf-8"))
-    ec_mismatches: list[str] = []
-    group_prefix_map = {
-      "X2": "joint_left_arm",
-      "X3": "joint_right_arm",
-      "X4": "joint_waist",
-      "X5": "joint_left_leg",
-      "X6": "joint_right_leg",
-    }
-    for key, prefix in group_prefix_map.items():
-      if key not in ec:
-        continue
-      prop = ec[key]["property"]
-      oriens = prop["orien"]
-      for idx, orien in enumerate(oriens, start=1):
-        jname = f"{prefix}{idx}" if prefix == "joint_waist" else f"{prefix}_{idx}"
-        exp_o = ECCONFIG_EXPECTED_ORIEN.get(jname)
-        if exp_o is not None and int(orien) != exp_o:
-          ec_mismatches.append(f"{jname}: ecConfig orien={orien} != expected {exp_o}")
-    checks["ecconfig_cross_check"] = {
-      "path": str(ecconfig_path),
-      "mismatches": ec_mismatches,
-      "pass": len(ec_mismatches) == 0,
-    }
-    if ec_mismatches:
-      warnings.append(f"ecConfig orientation mismatches: {ec_mismatches}")
+  try:
+    ec = json.loads(ecconfig_path.read_text()) if ecconfig_path is not None else None
+    if ecconfig_path is not None and not isinstance(ec, dict):
+      raise ValueError("Expected a ROS ecConfig object")
+    leg5 = audit_leg5(model, ec, hal_ecconfig_path, policies, urdfs)
+    checks["leg5_coordinates"] = leg5
+    for name, axis in leg5["axes"].items():
+      for path, delta in axis["fk"]["standby"]["urdf_minus_mj_wheel2_mm"].items():
+        if np.linalg.norm(delta) > 1e-6:
+          warnings.append(f"{name} {path} URDF-MJ wheel centre delta (mm): {delta}")
+    if ec is None:
+      warnings.append("No ROS ecConfig checked")
+    if ecconfig_path is not None:
+      ec_mismatches: list[str] = []
+      group_prefix_map = {
+        "X2": "joint_left_arm",
+        "X3": "joint_right_arm",
+        "X4": "joint_waist",
+        "X5": "joint_left_leg",
+        "X6": "joint_right_leg",
+      }
+      for key, prefix in group_prefix_map.items():
+        if key not in ec:
+          ec_mismatches.append(f"Missing group {key}")
+          continue
+        prop = ec[key]["property"]
+        oriens = prop["orien"]
+        for idx, orien in enumerate(oriens, start=1):
+          jname = f"{prefix}{idx}" if prefix == "joint_waist" else f"{prefix}_{idx}"
+          exp_o = ECCONFIG_EXPECTED_ORIEN.get(jname)
+          if exp_o is not None and orien != exp_o:
+            ec_mismatches.append(f"{jname}: ecConfig orien={orien} != expected {exp_o}")
+      checks["ecconfig_cross_check"] = {
+        "path": str(ecconfig_path),
+        "mismatches": ec_mismatches,
+        "pass": len(ec_mismatches) == 0,
+      }
+      if ec_mismatches:
+        errors.append(f"ecConfig orientation mismatches: {ec_mismatches}")
+
+  except (
+    OSError,
+    ValueError,
+    TypeError,
+    KeyError,
+    IndexError,
+    AttributeError,
+    OverflowError,
+    ET.ParseError,
+    yaml.YAMLError,
+  ) as exc:
+    errors.append(f"Coordinate contract failed: {exc}")
 
   return {
     "xml_path": str(xml_path),
     "sysid_path": str(sysid_path),
+    "scope": "offline model and supplied file consistency only",
     "passed": len(errors) == 0,
+    "hardware_ready": False,
+    "hardware_blockers": [
+      "Physical stop, zero, encoder mode and drive limits unverified",
+      "Standby margin unqualified and residual actions can saturate at a stop",
+    ],
     "errors": errors,
     "warnings": warnings,
     "checks": checks,
@@ -302,7 +339,9 @@ def run_audit(
 
 
 ECCONFIG_ENV_VAR = "GENSONG_ECCONFIG_PATH"
-_ECCONFIG_REL = Path("robotframework_ros2") / "gsrobot_hw_real" / "cfg" / "ecConfig.json"
+_ECCONFIG_REL = (
+  Path("robotframework_ros2") / "gsrobot_hw_real" / "cfg" / "ecConfig.json"
+)
 
 
 def resolve_ecconfig_path(cli_path: Path | None = None) -> Path | None:
@@ -356,12 +395,39 @@ def main() -> None:
       f"${ECCONFIG_ENV_VAR} or local workspace auto-discovery."
     ),
   )
+  parser.add_argument(
+    "--hal-ecconfig", type=Path, help="Separate HAL reference for leg_5"
+  )
+  parser.add_argument(
+    "--policy", type=Path, action="append", default=[], help="4W ROS YAML (repeatable)"
+  )
+  parser.add_argument(
+    "--urdf",
+    type=Path,
+    action="append",
+    default=[],
+    help="ROS URDF for wheel FK (repeatable)",
+  )
+  parser.add_argument(
+    "--require-hardware-ready",
+    action="store_true",
+    help="Exit nonzero if hardware readiness is not established (always offline)",
+  )
   parser.add_argument("--save-json", type=Path, default=None)
   parser.add_argument("--check-strict", action="store_true")
   args = parser.parse_args()
 
   ec_path = resolve_ecconfig_path(args.ecconfig)
-  report = run_audit(xml_path=args.xml, sysid_path=args.sysid, ecconfig_path=ec_path)
+  if ec_path is None and (args.ecconfig or os.environ.get(ECCONFIG_ENV_VAR)):
+    parser.error("Explicit ROS ecConfig path does not exist")
+  report = run_audit(
+    xml_path=args.xml,
+    sysid_path=args.sysid,
+    ecconfig_path=ec_path,
+    hal_ecconfig_path=args.hal_ecconfig,
+    policies=tuple(args.policy),
+    urdfs=tuple(args.urdf),
+  )
 
   if args.save_json is not None:
     args.save_json.parent.mkdir(parents=True, exist_ok=True)
@@ -370,6 +436,8 @@ def main() -> None:
     )
 
   print(json.dumps(report, indent=2, ensure_ascii=False))
+  if args.require_hardware_ready and not report["hardware_ready"]:
+    sys.exit(2)
   if args.check_strict and not report["passed"]:
     sys.exit(1)
 

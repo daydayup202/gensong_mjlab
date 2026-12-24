@@ -43,6 +43,7 @@ from mjlab.asset_zoo.robots.gensong_gs.gensong_sim2real_cfg import (
   SIM2REAL_WHEEL_JOINTS,
   get_active_joint_gains,
 )
+from mjlab.asset_zoo.robots.gensong_gs.leg5_coordinates import validate_leg5_policy
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.tasks.gensong_sim2real.config.env_cfgs import (
@@ -374,6 +375,8 @@ def export_sim2real_bundle(
       }
     },
   }
+  if phase == "4w":
+    validate_leg5_policy(ros2_policy)
   ros2_yaml_path = out_dir / "ros2_policy.yaml"
   ros2_yaml_path.write_text(
     yaml.safe_dump(ros2_policy, sort_keys=False, allow_unicode=True),
@@ -382,6 +385,7 @@ def export_sim2real_bundle(
 
   env.close()
   return {
+    "hardware_ready": False,  # An offline export cannot establish physical calibration.
     "out_dir": str(out_dir),
     "compiled_scene_xml": str(compiled_xml_path),
     "policy_onnx": str(onnx_path),
