@@ -56,12 +56,19 @@ BODY_JOINTS = (
   ),
 )
 BODY_EFFORT_LIMITS = (169, 260, 169, 50, 50) + (84, 84, 30, 50, 9.6, 9.6, 9.6) * 2
+# Real Unit-00 HAL PT leg limits (bot001_wheel_save_full_allpt.yaml & unit00/task.info)
+# paired with rated continuous arm limits.
+BODY_EFFORT_LIMITS_HAL_LEGS = (
+  300.0,
+  360.0,
+  240.0,
+  70.0,
+  70.0,
+) + (84.0, 84.0, 30.0, 50.0, 9.6, 9.6, 9.6) * 2
 TIMESTEP = 0.002
 
 
-def fix_base_spec(
-  spec: mujoco.MjSpec, *, disable_wheel_contacts: bool = True
-) -> None:
+def fix_base_spec(spec: mujoco.MjSpec, *, disable_wheel_contacts: bool = True) -> None:
   """Lock base_link to its parent and disable over-constrained wheel-ground geoms.
 
   Deleting the planar base joints while keeping wheel cylinders in contact with
@@ -114,13 +121,32 @@ def _enable_self_collision_geoms(spec: mujoco.MjSpec) -> None:
       geom.group = 5
       geom.margin = 0.001
       enabled.add(geom.name.rsplit("/", 1)[-1])
-  missing = set(SELF_COLLISION_LINK_GEOMS) - enabled
+  missing = set(map(str, SELF_COLLISION_LINK_GEOMS)) - enabled
   if missing:
     raise ValueError(f"Missing self-collision geoms: {sorted(missing)}")
 
 
+def _apply_hal_leg_torque_limits(spec: mujoco.MjSpec) -> None:
+  """Align the 5 leg/waist actuators to real HAL PT torque limits (arms untouched)."""
+  leg_limits = dict(zip(BODY_JOINTS[:5], BODY_EFFORT_LIMITS_HAL_LEGS[:5], strict=True))
+  for j in spec.joints:
+    short = j.name.rsplit("/", 1)[-1]
+    if short in leg_limits:
+      lim = float(leg_limits[short])
+      j.actfrcrange = [-lim, lim]
+  for act in spec.actuators:
+    short = act.name.rsplit("/", 1)[-1]
+    for jname, lim in leg_limits.items():
+      if short == f"{jname}_motor":
+        act.ctrlrange = [-float(lim), float(lim)]
+
+
 def _configure_world(
-  spec: mujoco.MjSpec, *, mjwarp: bool, self_collision: bool = False
+  spec: mujoco.MjSpec,
+  *,
+  mjwarp: bool,
+  self_collision: bool = False,
+  hal_leg_limits: bool = False,
 ) -> None:
   # MjSpec.attach does not transfer global options from the entity.
   spec.option.timestep = TIMESTEP
@@ -138,15 +164,26 @@ def _configure_world(
   )
   if self_collision:
     _enable_self_collision_geoms(spec)
+  if hal_leg_limits:
+    _apply_hal_leg_torque_limits(spec)
 
 
 def get_unit00_scene_cfg(
-  *, mjwarp: bool = False, fixed_base: bool = False, self_collision: bool = False
+  *,
+  mjwarp: bool = False,
+  fixed_base: bool = False,
+  self_collision: bool = False,
+  hal_leg_limits: bool = False,
 ) -> SceneCfg:
   """Use mjwarp=True for mjlab Simulation, which lacks the NoSlip solver."""
   return SceneCfg(
     entities={"robot": get_unit00_robot_cfg(fixed_base=fixed_base)},
-    spec_fn=partial(_configure_world, mjwarp=mjwarp, self_collision=self_collision),
+    spec_fn=partial(
+      _configure_world,
+      mjwarp=mjwarp,
+      self_collision=self_collision,
+      hal_leg_limits=hal_leg_limits,
+    ),
   )
 
 

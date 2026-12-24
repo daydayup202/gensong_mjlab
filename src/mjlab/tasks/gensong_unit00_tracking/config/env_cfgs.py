@@ -1416,3 +1416,179 @@ def gensong_unit00_sim2real_p72_tracking_env_cfg(
   )
 
   return cfg
+
+
+# Upper-body links for P7.3 link inertia DR (excludes waist_link & left/right_elbow_link
+# which receive explicit two-tier rigid-body payload DR via unit00_p73_payload_dr).
+_P73_UPPER_LINK_BODIES: tuple[str, ...] = (
+  "ankle_link",
+  "knee_link",
+  "hip_pitch_link",
+  "hip_roll_link",
+  "left_shoulder_pitch_link",
+  "left_shoulder_roll_link",
+  "left_shoulder_yaw_link",
+  "left_wrist_roll_link",
+  "left_wrist_yaw_link",
+  "right_shoulder_pitch_link",
+  "right_shoulder_roll_link",
+  "right_shoulder_yaw_link",
+  "right_wrist_roll_link",
+  "right_wrist_yaw_link",
+)
+
+
+def gensong_unit00_sim2real_p73_tracking_env_cfg(
+  *,
+  play: bool = False,
+  decimation: int = 5,
+  num_envs: int = 4096,
+  enable_dr: bool = True,
+  enable_curriculum: bool = True,
+  enable_deploy_guard: bool = True,
+) -> ManagerBasedRlEnvCfg:
+  """Create P7.3 full-workspace & two-tier carrying-payload Unit-00 tracking env cfg.
+
+  Preserves 100% drop-in obs_dim=370 Actor ABI (identical obs_layout & 19-axis action
+  contract, zero C++ changes in gsrobot_cerebellum) while expanding:
+    1. Workspace to full MPC+WBC parity (dz -520..0 mm, dx 0..+250 mm, pitch 0..30 deg,
+       yaw +/-30 deg + full URDF yaw) via 3-stage curriculum (0 / 250 / 700 iters)
+       with GPU capsule/hull self-collision reference screening;
+    2. Leg torque envelope aligned to real HAL PT ([300, 360, 240, 70, 70] Nm) while
+       keeping arms strictly at rated continuous ([84, 84, 30, 50, 9.6] Nm);
+    3. Two-tier rigid-body payload DR (Tier A 0-4.0 kg/side cantilevered flange w/ box
+       inertia & wrist feasibility clamp; Tier B 0-15.0 kg/side 30 kg forearm-braced &
+       vertical-hang load-path DR + 0-12 kg torso DR) + GPU-native xfrc_applied dynamic
+       wrench DR (pickup/release ramp, slosh, impact impulse);
+    4. Expanded 446-dim Privileged Critic (+24 dims: payload, dynamic wrench, squat, ZMP)
+       for zero-init warm-start from P7.2-1000.
+  """
+  cfg = gensong_unit00_sim2real_p72_tracking_env_cfg(
+    play=play,
+    decimation=decimation,
+    num_envs=num_envs,
+    enable_dr=enable_dr,
+    enable_curriculum=False,
+    enable_deploy_guard=enable_deploy_guard,
+  )
+
+  use_s2r = enable_dr and not play
+
+  # 1. Scene: keep P7.2 10-hull self-collision + align leg actuators to real HAL PT limits.
+  scene = get_unit00_scene_cfg(
+    mjwarp=True,
+    fixed_base=False,
+    self_collision=True,
+    hal_leg_limits=True,
+  )
+  scene.num_envs = 1 if play else num_envs
+  scene.env_spacing = 3.0
+  scene.sensors = cfg.scene.sensors
+  cfg.scene = scene
+
+  # 2. Action: align leg effort_limit to REAL_UNIT00_PT_TAU_MAX (arms stay rated).
+  body_action = cfg.actions["body_residual"]
+  assert isinstance(body_action, mdp.Unit00Sim2RealResidualPDActionCfg)
+  body_action.effort_limit = mdp.REAL_UNIT00_PT_TAU_MAX
+
+  # 3. Command: P7.3 full-workspace closed-form sagittal IK + GPU self-collision screener.
+  episode_length_s = cfg.episode_length_s
+  use_curr = enable_curriculum and not play
+  cfg.commands["tracking"] = mdp.Unit00P73TrackingCommandCfg(
+    entity_name="robot",
+    resampling_time_range=(episode_length_s + 5.0, episode_length_s + 5.0),
+    preview_offsets_s=mdp.DEFAULT_PREVIEW_OFFSETS_S,
+    stage_probs=(0.20, 0.25, 0.55),
+    amplitude_scale=1.0,
+    freq_scale=1.0,
+    base_regime_probs=(0.30, 0.25, 0.20, 0.25)
+    if use_curr
+    else (0.25, 0.30, 0.20, 0.25),
+    base_vel_scale=1.0,
+    base_acc_scale=1.0,
+    causal_preview_prob=0.0 if play else 0.25,
+    init_pos_noise_std=0.0 if play else 0.015,
+    init_vel_noise_std=0.0 if play else 0.03,
+    horizon_s=episode_length_s + 0.5,
+    dz_min_m=-0.25 if use_curr else -0.52,
+    dx_min_m=-0.05,
+    dx_max_m=0.15 if use_curr else 0.25,
+    pitch_min_rad=-0.14,
+    pitch_max_rad=0.314159265 if use_curr else 0.523598776,
+    waist_yaw_focus_rad=0.610865238 if use_curr else 1.047197551,
+    nominal_upright_prob=0.20,
+    deep_squat_transition_prob=0.25,
+    payload_scale=0.50 if use_curr else 1.0,
+    enable_collision_screening=True,
+    collision_clearance_m=0.012,
+    collision_resample_rounds=3,
+    collision_traj_check_points=5,
+    center_blend_scale=0.65,
+  )
+
+  # 4. Privileged Critic expansion (+24 dims -> 446 dims); Actor stays 100% 370 dims!
+  cfg.observations["critic"].terms["p73_payload_privileged"] = ObservationTermCfg(
+    func=mdp.p73_payload_privileged,
+    params={"command_name": "tracking"},
+  )
+  cfg.observations["critic"].terms["p73_squat_zmp_privileged"] = ObservationTermCfg(
+    func=mdp.p73_squat_zmp_privileged,
+    params={"command_name": "tracking"},
+  )
+
+  # 5. Events: replace P7.2 0-1 kg flange point payload with P7.3 two-tier rigid-body
+  #    payload DR + GPU-native dynamic xfrc_applied wrench DR.
+  if use_s2r:
+    cfg.events.pop("flange_payload_dr", None)
+    cfg.events["upper_body_inertia_dr"] = EventTermCfg(
+      func=dr.pseudo_inertia,
+      mode="reset",
+      params={
+        "asset_cfg": SceneEntityCfg("robot", body_names=_P73_UPPER_LINK_BODIES),
+        "alpha_range": (-0.05, 0.05),
+        "t_range": (-0.01, 0.01),
+      },
+    )
+    cfg.events["p73_payload_dr"] = EventTermCfg(
+      func=mdp.unit00_p73_payload_dr,
+      mode="reset",
+      params={
+        "command_name": "tracking",
+        "unloaded_prob": 0.25,
+        "tier_a_prob": 0.45,
+        "tier_b_forearm_prob": 0.12,
+        "tier_b_hang_prob": 0.10,
+        "tier_a_max_kg": 4.0,
+        "tier_a_max_static_wrist_nm": 6.2,
+        "tier_b_max_kg": 15.0,
+        "torso_max_kg": 12.0,
+        "torso_prob": 0.35,
+      },
+    )
+    cfg.events["p73_dynamic_wrench"] = EventTermCfg(
+      func=mdp.unit00_p73_dynamic_wrench,
+      mode="step",
+      params={
+        "command_name": "tracking",
+        "pickup_prob": 0.25,
+        "slosh_prob": 0.15,
+        "impulse_prob": 0.10,
+        "pickup_max_kg": 2.5,
+        "slosh_max_n": 8.0,
+        "impulse_max_n": 25.0,
+      },
+    )
+
+  # 6. Curriculum: 3-stage workspace & two-tier payload progression (0 / 250 / 700 iters).
+  cfg.curriculum = {
+    "p73_workspace_payload": CurriculumTermCfg(
+      func=mdp.p73_workspace_payload_curriculum,
+      params={
+        "command_name": "tracking",
+        "stages": mdp.CURRICULUM_STAGES_P73_100HZ,
+        "enabled": use_curr,
+      },
+    ),
+  }
+
+  return cfg
