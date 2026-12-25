@@ -1,0 +1,29 @@
+{
+  "robot": "unit01_calibrated_twofinger_id",
+  "tool_id": "twofinger_id",
+  "left_tool_mass_kg": 1.650071,
+  "left_tool_com_m": [
+    0.030389,
+    3e-06,
+    0.001482
+  ],
+  "right_tool_mass_kg": 1.650071,
+  "right_tool_com_m": [
+    0.030389,
+    3e-06,
+    0.001482
+  ],
+  "sha256": {
+    "body/unit01_calibrated_body.urdf": "21dad50e49aeaa8e9b92b3a4b8e610a55c2dd7cec253f1f7730749d4d84ee216",
+    "tools/twofinger_id/fragment.urdf": "b28a14b6d538fbfcc876eec344406c3417d6396bff061588d7b180a24e132728",
+    "tools/twofinger_id/tool.json": "2945b84880551cae1a2c543f01a64648fb1b994049d3878f9539c4bb3200a74c",
+    "src/mjlab/asset_zoo/robots/gensong_unit01_twofinger_id/meshes/left_gripper_body_link.STL": "eb7c35e92c0fba042c3d6442d85d7c6c1386f5f29a7675ce6b40920d5849910e",
+    "src/mjlab/asset_zoo/robots/gensong_unit01_twofinger_id/meshes/left_gripper_finger1_link.STL": "53ce8854f58146a38f01fba98ee2f644d02365997bc53df84b80aeb0f491c308",
+    "src/mjlab/asset_zoo/robots/gensong_unit01_twofinger_id/meshes/left_gripper_finger2_link.STL": "f418a6c1331887b6be4ba60ed63cd6443f143ac4a0b10eed64dbdfb9778813ab",
+    "src/mjlab/asset_zoo/robots/gensong_unit01_twofinger_id/meshes/left_gripper_camera_link.STL": "efda758a6b32c4b9e174552a074a67360d7bb32c571a865cffdcef166c3b632d",
+    "src/mjlab/asset_zoo/robots/gensong_unit01_twofinger_id/meshes/right_gripper_body_link.STL": "d978c3a07f13ecf22d75d78a68f6932962c252e5ac152bae73ef1f6f4af7d9d8",
+    "src/mjlab/asset_zoo/robots/gensong_unit01_twofinger_id/meshes/right_gripper_finger1_link.STL": "ae457edd01381b4817ba010370b1ec50f9506d786d3859a571689c5a143979f7",
+    "src/mjlab/asset_zoo/robots/gensong_unit01_twofinger_id/meshes/right_gripper_finger2_link.STL": "ab3b9ed5b191c45fef907e6bea658503605b4097e8bef935188e15a7155b931f",
+    "src/mjlab/asset_zoo/robots/gensong_unit01_twofinger_id/meshes/right_gripper_camera_link.STL": "ca4c6862c6e4981adc8a64e3659e67c2453f15d1a3cdf5ca61197dc029dec7c4"
+  }
+}
