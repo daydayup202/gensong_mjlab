@@ -531,3 +531,187 @@ def gensong_unit01_sim2real_p72_tracking_env_cfg(
     decimation=decimation,
     episode_length_s=episode_length_s,
   )
+
+
+# Upper-body links for Unit-01 P7.3 link inertia DR (excludes waist_link &
+# left/right_elbow_link which receive explicit two-tier rigid-body payload DR).
+_UNIT01_P73_UPPER_LINK_BODIES: tuple[str, ...] = (
+  "ankle_link",
+  "knee_link",
+  "hip_pitch_link",
+  "hip_roll_link",
+  "left_shoulder_pitch_link",
+  "left_shoulder_roll_link",
+  "left_shoulder_yaw_link",
+  "wrist1_left_link",
+  "wrist2_left_link",
+  "wrist3_left_link",
+  "right_shoulder_pitch_link",
+  "right_shoulder_roll_link",
+  "right_shoulder_yaw_link",
+  "wrist1_right_link",
+  "wrist2_right_link",
+  "wrist3_right_link",
+)
+
+
+def gensong_unit01_sim2real_p73_tracking_env_cfg(
+  *,
+  play: bool = False,
+  decimation: int = 5,
+  num_envs: int = 4096,
+  enable_dr: bool = True,
+  enable_curriculum: bool = True,
+  enable_deploy_guard: bool = True,
+) -> ManagerBasedRlEnvCfg:
+  """Create Unit-01 V3 (twofinger_id) P7.3 full-workspace & two-tier payload env cfg.
+
+  Preserves 100% drop-in obs_dim=370 Actor ABI (v1) while expanding:
+    1. Full Unit-00 MPC+WBC workspace parity via Unit-01 flipped closed-form 2-link
+       GPU leg IK (forward-reach dz -520..0 mm, dx 0..+250 mm, pitch 0..30 deg,
+       yaw +/-30 deg + pure vertical squat dz -491..0 mm respecting hip_pitch stop
+       +1.3324 rad), 3-stage curriculum, and 16-hull GPU SC reference screener;
+    2. HAL-aligned leg effort limits [300, 360, 240, 70, 70] Nm (78% op-cap
+       [234.0, 280.8, 187.2, 54.6, 54.6] Nm) and conservative 9.6 Nm continuous
+       wrists ([84, 84, 30, 50, 9.6, 9.6, 9.6] Nm, 78% wrist cap 7.488 Nm);
+    3. Two-tier rigid-body payload DR on top of 1.650071 kg/hand twofinger_id gripper
+       (Tier A 0-2.5 kg/hand at +157 mm TCP + +/-25 mm CoM jitter + box inertia +
+       static wrist clamp + dynamic pickup/release/slosh wrench DR; Tier B 30 kg
+       total 0-15 kg/hand vertical-hang & forearm-braced strictly on upright/pure-
+       vertical squats dz in [-491, 0] mm, paced v_z <= 0.08 m/s + 0-10 kg torso DR);
+    4. Expanded 446-dim Privileged Critic (+24 dims: payload, dynamic wrench, squat,
+       ZMP) for zero-init warm-start from Unit-01 P7.2 model_2499.pt.
+  """
+  cfg = gensong_unit01_sim2real_p72_tracking_env_cfg(
+    play=play,
+    decimation=decimation,
+    num_envs=num_envs,
+    enable_dr=enable_dr,
+    enable_curriculum=False,
+    enable_deploy_guard=enable_deploy_guard,
+    self_collision=True,
+  )
+
+  use_s2r = enable_dr and not play
+
+  # 1. Scene: 16-hull self-collision + Unit-01 HAL PT leg actuator limits.
+  scene = get_unit01_scene_cfg(
+    mjwarp=True,
+    fixed_base=False,
+    self_collision=True,
+    hal_leg_limits=True,
+  )
+  scene.num_envs = 1 if play else num_envs
+  scene.env_spacing = 3.0
+  scene.sensors = cfg.scene.sensors
+  cfg.scene = scene
+
+  # 2. Action: align leg effort_limit to REAL_UNIT01_PT_TAU_MAX (arms stay 9.6 Nm wrists).
+  body_action = cfg.actions["body_residual"]
+  assert isinstance(body_action, mdp.Unit01Sim2RealResidualPDActionCfg)
+  body_action.effort_limit = mdp.REAL_UNIT01_PT_TAU_MAX
+
+  # 3. Command: Unit-01 P7.3 flipped 2-link sagittal IK + 16-hull GPU SC screener.
+  episode_length_s = cfg.episode_length_s
+  use_curr = enable_curriculum and not play
+  cfg.commands["tracking"] = mdp.Unit01P73TrackingCommandCfg(
+    entity_name="robot",
+    resampling_time_range=(episode_length_s + 5.0, episode_length_s + 5.0),
+    preview_offsets_s=mdp.DEFAULT_PREVIEW_OFFSETS_S,
+    stage_probs=(0.20, 0.25, 0.55),
+    amplitude_scale=1.0,
+    freq_scale=1.0,
+    base_regime_probs=(0.30, 0.25, 0.20, 0.25)
+    if use_curr
+    else (0.25, 0.30, 0.20, 0.25),
+    base_vel_scale=1.0,
+    base_acc_scale=1.0,
+    causal_preview_prob=0.0 if play else 0.25,
+    zero_posture_prob=0.25,
+    home_posture_prob=0.15,
+    init_pos_noise_std=0.0 if play else 0.015,
+    init_vel_noise_std=0.0 if play else 0.03,
+    horizon_s=episode_length_s + 0.5,
+    dz_min_m=-0.25 if use_curr else -0.52,
+    dx_min_m=-0.05,
+    dx_max_m=0.15 if use_curr else 0.25,
+    pitch_min_rad=-0.14,
+    pitch_max_rad=0.314159265 if use_curr else 0.523598776,
+    waist_yaw_focus_rad=0.610865238 if use_curr else 1.047197551,
+    nominal_upright_prob=0.20,
+    deep_squat_transition_prob=0.25,
+    payload_scale=0.50 if use_curr else 1.0,
+    enable_collision_screening=True,
+    collision_clearance_m=0.012,
+    collision_resample_rounds=3,
+    collision_traj_check_points=5,
+    center_blend_scale=0.65,
+  )
+
+  # 4. Privileged Critic expansion (+24 dims -> 446 dims); Actor stays 370 dims!
+  cfg.observations["critic"].terms["p73_payload_privileged"] = ObservationTermCfg(
+    func=mdp.unit01_p73_payload_privileged,
+    params={"command_name": "tracking"},
+  )
+  cfg.observations["critic"].terms["p73_squat_zmp_privileged"] = ObservationTermCfg(
+    func=mdp.unit01_p73_squat_zmp_privileged,
+    params={"command_name": "tracking"},
+  )
+
+  # 5. Events: replace P7.2 0-1 kg gripper point payload with P7.3 two-tier
+  #    rigid-body payload DR + GPU-native dynamic xfrc_applied wrench DR.
+  if use_s2r:
+    cfg.events.pop("gripper_payload_dr", None)
+    cfg.events["upper_body_inertia_dr"] = EventTermCfg(
+      func=dr.pseudo_inertia,
+      mode="reset",
+      params={
+        "asset_cfg": SceneEntityCfg("robot", body_names=_UNIT01_P73_UPPER_LINK_BODIES),
+        "alpha_range": (-0.05, 0.05),
+        "t_range": (-0.01, 0.01),
+      },
+    )
+    cfg.events["p73_payload_dr"] = EventTermCfg(
+      func=mdp.unit01_p73_payload_dr,
+      mode="reset",
+      params={
+        "command_name": "tracking",
+        "unloaded_prob": 0.25,
+        "tier_a_prob": 0.45,
+        "tier_b_forearm_prob": 0.12,
+        "tier_b_hang_prob": 0.10,
+        "tier_a_max_kg": 2.5,
+        "tier_a_com_jitter_m": 0.025,
+        "tier_a_max_static_wrist_nm": 6.8,
+        "tier_b_max_kg": 15.0,
+        "torso_max_kg": 10.0,
+        "torso_prob": 0.35,
+      },
+    )
+    cfg.events["p73_dynamic_wrench"] = EventTermCfg(
+      func=mdp.unit01_p73_dynamic_wrench,
+      mode="step",
+      params={
+        "command_name": "tracking",
+        "pickup_prob": 0.25,
+        "slosh_prob": 0.15,
+        "impulse_prob": 0.10,
+        "pickup_max_kg": 1.5,
+        "slosh_max_n": 5.0,
+        "impulse_max_n": 20.0,
+      },
+    )
+
+  # 6. Curriculum: 3-stage workspace & two-tier payload progression (0 / 250 / 700 iters).
+  cfg.curriculum = {
+    "p73_workspace_payload": CurriculumTermCfg(
+      func=mdp.unit01_p73_workspace_payload_curriculum,
+      params={
+        "command_name": "tracking",
+        "stages": mdp.CURRICULUM_STAGES_UNIT01_P73_100HZ,
+        "enabled": use_curr,
+      },
+    ),
+  }
+
+  return cfg
