@@ -8,6 +8,8 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added Unit-01 P7.4 teacher and student training, a history-conditioned
+  ONNX policy and native simulation benchmarks.
 - Added a Unit-00 bimanual variable-force clamp task with configurable tool
   frames and optional simulated wrist force and torque observations.
 - Added ``ActuatorCfg.viscous_damping`` for passive velocity proportional
