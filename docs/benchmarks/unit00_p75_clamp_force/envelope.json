@@ -1,0 +1,384 @@
+{
+  "0": [
+    {
+      "mass_kg": 0.0,
+      "feasible": true,
+      "max_N": 82.28983035292784,
+      "min_N": 0.0,
+      "limiting_joint": "right_shoulder_yaw_joint",
+      "width_m": 0.41500000000000004,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 0.0,
+        "0.6": 0.0,
+        "0.9": 0.0,
+        "1.0": 0.0
+      }
+    },
+    {
+      "mass_kg": 0.2,
+      "feasible": true,
+      "max_N": 82.29444578257717,
+      "min_N": 0.0,
+      "limiting_joint": "right_shoulder_yaw_joint",
+      "width_m": 0.41500000000000004,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 3.2232857142857143,
+        "0.6": 1.88025,
+        "0.9": 1.2535,
+        "1.0": 1.12815
+      }
+    },
+    {
+      "mass_kg": 0.5,
+      "feasible": true,
+      "max_N": 82.30136892705116,
+      "min_N": 0.0,
+      "limiting_joint": "right_shoulder_yaw_joint",
+      "width_m": 0.41500000000000004,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 8.058214285714286,
+        "0.6": 4.700625,
+        "0.9": 3.1337499999999996,
+        "1.0": 2.820375
+      }
+    },
+    {
+      "mass_kg": 2.0,
+      "feasible": true,
+      "max_N": 82.3359846494211,
+      "min_N": 0.0,
+      "limiting_joint": "right_shoulder_yaw_joint",
+      "width_m": 0.41500000000000004,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 32.23285714285714,
+        "0.6": 18.8025,
+        "0.9": 12.534999999999998,
+        "1.0": 11.2815
+      }
+    },
+    {
+      "mass_kg": 4.0,
+      "feasible": true,
+      "max_N": 82.38213894591436,
+      "min_N": 0.0,
+      "limiting_joint": "right_shoulder_yaw_joint",
+      "width_m": 0.41500000000000004,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 64.46571428571428,
+        "0.6": 37.605,
+        "0.9": 25.069999999999997,
+        "1.0": 22.563
+      }
+    },
+    {
+      "mass_kg": 6.0,
+      "feasible": true,
+      "max_N": 82.42829324240762,
+      "min_N": 0.0,
+      "limiting_joint": "right_shoulder_yaw_joint",
+      "width_m": 0.41500000000000004,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 96.69857142857143,
+        "0.6": 56.4075,
+        "0.9": 37.605,
+        "1.0": 33.8445
+      }
+    }
+  ],
+  "5": [
+    {
+      "mass_kg": 0.0,
+      "feasible": true,
+      "max_N": 70.93822479259495,
+      "min_N": 0.0,
+      "limiting_joint": "left_shoulder_yaw_joint",
+      "width_m": 0.4,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 0.0,
+        "0.6": 0.0,
+        "0.9": 0.0,
+        "1.0": 0.0
+      }
+    },
+    {
+      "mass_kg": 0.2,
+      "feasible": true,
+      "max_N": 70.94288319164781,
+      "min_N": 0.0,
+      "limiting_joint": "left_shoulder_yaw_joint",
+      "width_m": 0.4,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 3.2232857142857143,
+        "0.6": 1.88025,
+        "0.9": 1.2535,
+        "1.0": 1.12815
+      }
+    },
+    {
+      "mass_kg": 0.5,
+      "feasible": true,
+      "max_N": 70.94987079022712,
+      "min_N": 0.0,
+      "limiting_joint": "left_shoulder_yaw_joint",
+      "width_m": 0.4,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 8.058214285714286,
+        "0.6": 4.700625,
+        "0.9": 3.1337499999999996,
+        "1.0": 2.820375
+      }
+    },
+    {
+      "mass_kg": 2.0,
+      "feasible": true,
+      "max_N": 70.98480878312364,
+      "min_N": 0.0,
+      "limiting_joint": "left_shoulder_yaw_joint",
+      "width_m": 0.4,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 32.23285714285714,
+        "0.6": 18.8025,
+        "0.9": 12.534999999999998,
+        "1.0": 11.2815
+      }
+    },
+    {
+      "mass_kg": 4.0,
+      "feasible": true,
+      "max_N": 71.02669381603604,
+      "min_N": 0.0,
+      "limiting_joint": "left_shoulder_yaw_joint",
+      "width_m": 0.395,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 64.46571428571428,
+        "0.6": 37.605,
+        "0.9": 25.069999999999997,
+        "1.0": 22.563
+      }
+    },
+    {
+      "mass_kg": 6.0,
+      "feasible": true,
+      "max_N": 71.06000756685354,
+      "min_N": 0.0,
+      "limiting_joint": "left_shoulder_yaw_joint",
+      "width_m": 0.385,
+      "lift_m": 0.0,
+      "command_ceiling_N": 60.0,
+      "min_lift_N_by_mu": {
+        "0.35": 96.69857142857143,
+        "0.6": 56.4075,
+        "0.9": 37.605,
+        "1.0": 33.8445
+      }
+    }
+  ],
+  "10": [
+    {
+      "mass_kg": 0.0,
+      "feasible": true,
+      "max_N": 51.28353160231893,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.485,
+      "lift_m": 0.0,
+      "command_ceiling_N": 51.28353160231893,
+      "min_lift_N_by_mu": {
+        "0.35": 0.0,
+        "0.6": 0.0,
+        "0.9": 0.0,
+        "1.0": 0.0
+      }
+    },
+    {
+      "mass_kg": 0.2,
+      "feasible": true,
+      "max_N": 51.28353160231711,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.495,
+      "lift_m": 0.0,
+      "command_ceiling_N": 51.28353160231711,
+      "min_lift_N_by_mu": {
+        "0.35": 3.2232857142857143,
+        "0.6": 1.88025,
+        "0.9": 1.2535,
+        "1.0": 1.12815
+      }
+    },
+    {
+      "mass_kg": 0.5,
+      "feasible": true,
+      "max_N": 51.28353160231434,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.495,
+      "lift_m": 0.0,
+      "command_ceiling_N": 51.28353160231434,
+      "min_lift_N_by_mu": {
+        "0.35": 8.058214285714286,
+        "0.6": 4.700625,
+        "0.9": 3.1337499999999996,
+        "1.0": 2.820375
+      }
+    },
+    {
+      "mass_kg": 2.0,
+      "feasible": true,
+      "max_N": 51.283531602300506,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.495,
+      "lift_m": 0.0,
+      "command_ceiling_N": 51.283531602300506,
+      "min_lift_N_by_mu": {
+        "0.35": 32.23285714285714,
+        "0.6": 18.8025,
+        "0.9": 12.534999999999998,
+        "1.0": 11.2815
+      }
+    },
+    {
+      "mass_kg": 4.0,
+      "feasible": true,
+      "max_N": 51.28353160228205,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.495,
+      "lift_m": 0.0,
+      "command_ceiling_N": 51.28353160228205,
+      "min_lift_N_by_mu": {
+        "0.35": 64.46571428571428,
+        "0.6": 37.605,
+        "0.9": 25.069999999999997,
+        "1.0": 22.563
+      }
+    },
+    {
+      "mass_kg": 6.0,
+      "feasible": true,
+      "max_N": 51.2835316022636,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.495,
+      "lift_m": 0.0,
+      "command_ceiling_N": 51.2835316022636,
+      "min_lift_N_by_mu": {
+        "0.35": 96.69857142857143,
+        "0.6": 56.4075,
+        "0.9": 37.605,
+        "1.0": 33.8445
+      }
+    }
+  ],
+  "15": [
+    {
+      "mass_kg": 0.0,
+      "feasible": true,
+      "max_N": 38.20178496410184,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.5650000000000001,
+      "lift_m": 0.0,
+      "command_ceiling_N": 38.20178496410184,
+      "min_lift_N_by_mu": {
+        "0.35": 0.0,
+        "0.6": 0.0,
+        "0.9": 0.0,
+        "1.0": 0.0
+      }
+    },
+    {
+      "mass_kg": 0.2,
+      "feasible": true,
+      "max_N": 38.20178496409462,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.5650000000000001,
+      "lift_m": 0.0,
+      "command_ceiling_N": 38.20178496409462,
+      "min_lift_N_by_mu": {
+        "0.35": 3.2232857142857143,
+        "0.6": 1.88025,
+        "0.9": 1.2535,
+        "1.0": 1.12815
+      }
+    },
+    {
+      "mass_kg": 0.5,
+      "feasible": true,
+      "max_N": 38.2017849640838,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.5650000000000001,
+      "lift_m": 0.0,
+      "command_ceiling_N": 38.2017849640838,
+      "min_lift_N_by_mu": {
+        "0.35": 8.058214285714286,
+        "0.6": 4.700625,
+        "0.9": 3.1337499999999996,
+        "1.0": 2.820375
+      }
+    },
+    {
+      "mass_kg": 2.0,
+      "feasible": true,
+      "max_N": 38.20178496402967,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.5650000000000001,
+      "lift_m": 0.0,
+      "command_ceiling_N": 38.20178496402967,
+      "min_lift_N_by_mu": {
+        "0.35": 32.23285714285714,
+        "0.6": 18.8025,
+        "0.9": 12.534999999999998,
+        "1.0": 11.2815
+      }
+    },
+    {
+      "mass_kg": 4.0,
+      "feasible": true,
+      "max_N": 38.20178496395749,
+      "min_N": 0.0,
+      "limiting_joint": "left_wrist_pitch_joint",
+      "width_m": 0.5650000000000001,
+      "lift_m": 0.0,
+      "command_ceiling_N": 38.20178496395749,
+      "min_lift_N_by_mu": {
+        "0.35": 64.46571428571428,
+        "0.6": 37.605,
+        "0.9": 25.069999999999997,
+        "1.0": 22.563
+      }
+    },
+    {
+      "mass_kg": 6.0,
+      "feasible": false,
+      "width_m": 0.23500000000000001,
+      "lift_m": 0.0
+    }
+  ]
+}

@@ -82,6 +82,7 @@ class Unit00ResidualPDActionCfg(ActionTermCfg):
   command_name: str = "tracking"
   kp: tuple[float, ...] = UNIT00_PD_KP
   kd: tuple[float, ...] = UNIT00_PD_KD
+  effort_limit: tuple[float, ...] = BODY_EFFORT_LIMITS
   residual_scale: tuple[float, ...] = DEFAULT_RESIDUAL_SCALE
   action_scale_mult: float = 1.0
   action_clip: float = DEFAULT_ACTION_CLIP
@@ -118,14 +119,17 @@ class Unit00ResidualPDAction(ActionTerm):
       cfg.residual_scale, device=self.device, dtype=torch.float32
     ).unsqueeze(0)
     self._effort_limit = torch.tensor(
-      BODY_EFFORT_LIMITS, device=self.device, dtype=torch.float32
+      cfg.effort_limit, device=self.device, dtype=torch.float32
     ).unsqueeze(0)
     if (
       self._kp.shape != (1, 19)
       or self._kd.shape != (1, 19)
       or self._scale.shape != (1, 19)
+      or self._effort_limit.shape != (1, 19)
     ):
-      raise ValueError("kp, kd, and residual_scale must each have length 19")
+      raise ValueError(
+        "kp, kd, effort_limit, and residual_scale must each have length 19"
+      )
 
     # Mutable curriculum multiplier on residual authority.
     self.action_scale_mult: float = float(cfg.action_scale_mult)
