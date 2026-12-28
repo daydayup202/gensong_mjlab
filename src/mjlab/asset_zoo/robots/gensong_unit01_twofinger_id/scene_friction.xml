@@ -23,7 +23,7 @@
     <material name="target_highlight" rgba=".6 .3 .3 .4" />
     <material name="site" rgba=".5 .5 .5 .3" />
   </asset>
-  <compiler angle="radian" meshdir="." />
+  <compiler angle="radian" meshdir="meshes" />
   <statistic center="0.31010530194573666 -1.0638709099604704 0.65" extent="2.2" />
   <option timestep="0.002" integrator="implicitfast" noslip_iterations="1" noslip_tolerance="1e-6" />
   <default>
@@ -53,39 +53,39 @@
     </default>
   </default>
   <asset>
-    <mesh name="robot_mesh_base_link" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/base_link.STL" />
-    <mesh name="robot_mesh_left_wheel_drive_link" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/left_wheel_drive_link.STL" />
-    <mesh name="robot_mesh_right_wheel_drive_link" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/right_wheel_drive_link.STL" />
-    <mesh name="robot_mesh_left_wheel_driven_link" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/left_wheel_driven_link.STL" />
-    <mesh name="robot_mesh_right_wheel_driven_link" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/right_wheel_driven_link.STL" />
-    <mesh name="ankle_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/ankle_link.STL" />
-    <mesh name="knee_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/knee_link.STL" />
-    <mesh name="hip_pitch_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/hip_pitch_link.STL" />
-    <mesh name="hip_roll_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/hip_roll_link.STL" />
-    <mesh name="waist_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/waist_link.STL" />
-    <mesh name="camera_head_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/camera_head_link.STL" />
-    <mesh name="left_shoulder_pitch_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/left_shoulder_pitch_link.STL" />
-    <mesh name="left_shoulder_roll_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/left_shoulder_roll_link.STL" />
-    <mesh name="left_shoulder_yaw_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/left_shoulder_yaw_link.STL" />
-    <mesh name="left_elbow_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/left_elbow_link.STL" />
-    <mesh name="wrist1_left_link" content_type="model/stl" file="../../../../../gensong_asseets/gsrobot_description/meshes/wrist1_left_link.STL" />
-    <mesh name="wrist2_left_link" content_type="model/stl" file="../../../../../gensong_asseets/gsrobot_description/meshes/wrist2_left_link.STL" />
-    <mesh name="wrist3_left_link" content_type="model/stl" file="../../../../../gensong_asseets/gsrobot_description/meshes/wrist3_left_link.STL" />
-    <mesh name="left_gripper_body_link" content_type="model/stl" file="meshes/left_gripper_body_link.STL" />
-    <mesh name="left_gripper_finger1_link" content_type="model/stl" file="meshes/left_gripper_finger1_link.STL" />
-    <mesh name="left_gripper_finger2_link" content_type="model/stl" file="meshes/left_gripper_finger2_link.STL" />
-    <mesh name="left_gripper_camera_link" content_type="model/stl" file="meshes/left_gripper_camera_link.STL" />
-    <mesh name="right_shoulder_pitch_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/right_shoulder_pitch_link.STL" />
-    <mesh name="right_shoulder_roll_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/right_shoulder_roll_link.STL" />
-    <mesh name="right_shoulder_yaw_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/right_shoulder_yaw_link.STL" />
-    <mesh name="right_elbow_link" content_type="model/stl" file="../../../../../gensong_asseets/gensong_wheel_v3/meshes/right_elbow_link.STL" />
-    <mesh name="wrist1_right_link" content_type="model/stl" file="../../../../../gensong_asseets/gsrobot_description/meshes/wrist1_right_link.STL" />
-    <mesh name="wrist2_right_link" content_type="model/stl" file="../../../../../gensong_asseets/gsrobot_description/meshes/wrist2_right_link.STL" />
-    <mesh name="wrist3_right_link" content_type="model/stl" file="../../../../../gensong_asseets/gsrobot_description/meshes/wrist3_right_link.STL" />
-    <mesh name="right_gripper_body_link" content_type="model/stl" file="meshes/right_gripper_body_link.STL" />
-    <mesh name="right_gripper_finger1_link" content_type="model/stl" file="meshes/right_gripper_finger1_link.STL" />
-    <mesh name="right_gripper_finger2_link" content_type="model/stl" file="meshes/right_gripper_finger2_link.STL" />
-    <mesh name="right_gripper_camera_link" content_type="model/stl" file="meshes/right_gripper_camera_link.STL" />
+    <mesh name="robot_mesh_base_link" file="base_link.STL" />
+    <mesh name="robot_mesh_left_wheel_drive_link" file="left_wheel_drive_link.STL" />
+    <mesh name="robot_mesh_right_wheel_drive_link" file="right_wheel_drive_link.STL" />
+    <mesh name="robot_mesh_left_wheel_driven_link" file="left_wheel_driven_link.STL" />
+    <mesh name="robot_mesh_right_wheel_driven_link" file="right_wheel_driven_link.STL" />
+    <mesh name="ankle_link" content_type="model/stl" file="ankle_link.STL" />
+    <mesh name="knee_link" content_type="model/stl" file="knee_link.STL" />
+    <mesh name="hip_pitch_link" content_type="model/stl" file="hip_pitch_link.STL" />
+    <mesh name="hip_roll_link" content_type="model/stl" file="hip_roll_link.STL" />
+    <mesh name="waist_link" content_type="model/stl" file="waist_link.STL" />
+    <mesh name="camera_head_link" content_type="model/stl" file="camera_head_link.STL" />
+    <mesh name="left_shoulder_pitch_link" content_type="model/stl" file="left_shoulder_pitch_link.STL" />
+    <mesh name="left_shoulder_roll_link" content_type="model/stl" file="left_shoulder_roll_link.STL" />
+    <mesh name="left_shoulder_yaw_link" content_type="model/stl" file="left_shoulder_yaw_link.STL" />
+    <mesh name="left_elbow_link" content_type="model/stl" file="left_elbow_link.STL" />
+    <mesh name="wrist1_left_link" content_type="model/stl" file="wrist1_left_link.STL" />
+    <mesh name="wrist2_left_link" content_type="model/stl" file="wrist2_left_link.STL" />
+    <mesh name="wrist3_left_link" content_type="model/stl" file="wrist3_left_link.STL" />
+    <mesh name="left_gripper_body_link" content_type="model/stl" file="left_gripper_body_link.STL" />
+    <mesh name="left_gripper_finger1_link" content_type="model/stl" file="left_gripper_finger1_link.STL" />
+    <mesh name="left_gripper_finger2_link" content_type="model/stl" file="left_gripper_finger2_link.STL" />
+    <mesh name="left_gripper_camera_link" content_type="model/stl" file="left_gripper_camera_link.STL" />
+    <mesh name="right_shoulder_pitch_link" content_type="model/stl" file="right_shoulder_pitch_link.STL" />
+    <mesh name="right_shoulder_roll_link" content_type="model/stl" file="right_shoulder_roll_link.STL" />
+    <mesh name="right_shoulder_yaw_link" content_type="model/stl" file="right_shoulder_yaw_link.STL" />
+    <mesh name="right_elbow_link" content_type="model/stl" file="right_elbow_link.STL" />
+    <mesh name="wrist1_right_link" content_type="model/stl" file="wrist1_right_link.STL" />
+    <mesh name="wrist2_right_link" content_type="model/stl" file="wrist2_right_link.STL" />
+    <mesh name="wrist3_right_link" content_type="model/stl" file="wrist3_right_link.STL" />
+    <mesh name="right_gripper_body_link" content_type="model/stl" file="right_gripper_body_link.STL" />
+    <mesh name="right_gripper_finger1_link" content_type="model/stl" file="right_gripper_finger1_link.STL" />
+    <mesh name="right_gripper_finger2_link" content_type="model/stl" file="right_gripper_finger2_link.STL" />
+    <mesh name="right_gripper_camera_link" content_type="model/stl" file="right_gripper_camera_link.STL" />
   </asset>
   <actuator>
     <motor name="left_wheel_drive_joint_motor" joint="left_wheel_drive_joint" ctrllimited="true" ctrlrange="-169 169" gear="5" />
